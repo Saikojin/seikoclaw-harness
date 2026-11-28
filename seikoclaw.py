@@ -947,7 +947,7 @@ def main():
         "reflect", "wiki-sync", "kanban", "loop", "recap", "gate-skill", "skill",
         "ready", "claim", "task", "dep", "wisp", "gate", "health", "sync-tasks", "vault",
         "sync-history", "history-sync", "export-skills", "eval-skills", "import-skills",
-        "preflight"
+        "preflight", "build-agy-plugin"
     ])
     parser.add_argument("--task", type=str, help="Task ID or target")
     parser.add_argument("--skill", type=str, help="Skill name or file to test/gate")
@@ -1014,6 +1014,16 @@ def main():
     parser.add_argument("--approve", action="store_true", help="Approve human or verification gate")
     parser.add_argument("--purge", action="store_true", help="Purge completed ephemeral wisps")
     parser.add_argument("--notes", type=str, default="", help="Gate certification notes")
+
+    # SeikoAGY Antigravity Plugin Compiler flags
+    parser.add_argument("--out", type=str, help="Output directory for build-agy-plugin (default: ../SeikoAGY)")
+    parser.add_argument("--profile", type=str, choices=["modular", "full"], default="modular", help="Plugin bundle profile for build-agy-plugin")
+    parser.add_argument("--version", type=str, default="1.0.0", help="Semantic version for generated plugin.json")
+    parser.add_argument("--repo-url", type=str, default="https://github.com/Saikojin/SeikoAGY", help="Repository URL for generated plugin metadata")
+    parser.add_argument("--install", action="store_true", help="Install built SeikoAGY pack(s) into ~/.gemini/config/plugins/")
+    parser.add_argument("--packs", type=str, default="core", help="Comma-separated packs to install with --install (core,gamedev,blender,all)")
+    parser.add_argument("--install-dir", type=str, help="Override target Antigravity plugins directory for --install")
+    parser.add_argument("--init-git", action="store_true", help="Initialize a git repository in --out if not already initialized")
     
     args = parser.parse_args()
     claw = SeikoClaw(config_path=args.config, brain_dir=args.brain_dir)
@@ -1310,6 +1320,42 @@ def main():
         else:
             print(format_report(res))
         if args.fail_on_high and res["summary"]["high"] > 0:
+            sys.exit(1)
+    elif args.action == "build-agy-plugin":
+        from pathlib import Path
+        from scripts.build_agy_plugin import build_seikoagy, _DEFAULT_OUT
+        base_root = Path(os.path.dirname(os.path.abspath(__file__)))
+        out_path = Path(args.out) if args.out else _DEFAULT_OUT
+        packs = [p.strip() for p in args.packs.split(",") if p.strip()]
+        res = build_seikoagy(
+            source_root=base_root,
+            out_dir=out_path,
+            profile=args.profile,
+            version=args.version,
+            repo_url=args.repo_url,
+            install=args.install,
+            install_packs=packs,
+            install_dir=Path(args.install_dir) if args.install_dir else None,
+            init_git=args.init_git,
+        )
+        if args.json:
+            print(json.dumps(res, indent=2))
+        else:
+            print(f"[SEIKOAGY] Built profile={res['profile']} v{res['version']} -> {res['out_dir']}")
+            for p in res["plugins"]:
+                v = res["validation"][p["name"]]
+                status = "PASS" if v["ok"] else "FAIL"
+                print(
+                    f"  - {p['name']}: {p['skills']} skills | rules={p['has_rules']} | hooks={p['has_hooks']} "
+                    f"| validate={status} ({len(v['errors'])} errors, {len(v['warnings'])} warnings)"
+                )
+                for err in v["errors"]:
+                    print(f"      [ERROR] {err}")
+                for warn in v["warnings"]:
+                    print(f"      [WARN]  {warn}")
+            if res["installed"]:
+                print(f"  Installed to: {', '.join(res['installed'])}")
+        if not res["ok"]:
             sys.exit(1)
     elif args.action in ["eval-skills", "eval-routing"]:
         from scripts.eval_skill_routing import load_all_skills, detect_collisions, run_eval_cases, route_query
