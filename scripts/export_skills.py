@@ -61,12 +61,22 @@ def export_skills(source_dir: str, target_dir: str, use_symlinks: bool = False, 
     return exported_count
 
 
-def import_skills(source_dir: str, target_dir: str, namespace: Optional[str] = None, overwrite: bool = False) -> int:
+def import_skills(
+    source_dir: str,
+    target_dir: str,
+    namespace: Optional[str] = None,
+    overwrite: bool = False,
+    audit: bool = True,
+    allow_unsafe: bool = False,
+) -> int:
     """
     Imports skills from an external repository or directory into target_dir.
     Recursively discovers any directory containing SKILL.md (or skill.md).
     If namespace is provided, the imported skill directory is prefixed with '<namespace>-'
     and its frontmatter name is aligned to prevent collisions with canonical skills.
+    When audit=True, runs supply_chain_audit on each candidate skill and skips skills
+    with blocking threats (undeclared hooks/MCP, pipe-to-shell, obfuscated payloads,
+    binaries) unless allow_unsafe=True.
     """
     source_path = Path(source_dir).resolve()
     target_path = Path(target_dir).resolve()
@@ -74,6 +84,14 @@ def import_skills(source_dir: str, target_dir: str, namespace: Optional[str] = N
     if not source_path.exists():
         print(f"[ERROR] Source directory does not exist: {source_path}")
         return 0
+
+    if audit:
+        try:
+            from scripts.supply_chain_audit import audit_skill_directory
+        except ImportError:
+            from supply_chain_audit import audit_skill_directory
+    else:
+        audit_skill_directory = None
 
     target_path.mkdir(parents=True, exist_ok=True)
     imported_count = 0
@@ -105,6 +123,17 @@ def import_skills(source_dir: str, target_dir: str, namespace: Optional[str] = N
         if dest_name in seen_skills:
             continue
         seen_skills.add(dest_name)
+
+        if audit_skill_directory is not None:
+            report = audit_skill_directory(item)
+            for w in report["warnings"]:
+                print(f"[AUDIT WARN] {dest_name}: {w['detail']}")
+            if not report["ok"]:
+                for b in report["blocking"]:
+                    print(f"[AUDIT BLOCK] {dest_name}: {b['detail']}")
+                if not allow_unsafe:
+                    print(f"[BLOCKED] Skipping '{dest_name}' due to supply-chain audit findings (pass --allow-unsafe to override).")
+                    continue
 
         dest_item = target_path / dest_name
         if dest_item.exists() or dest_item.is_symlink():
@@ -150,6 +179,7 @@ def main():
     parser.add_argument("--namespace", type=str, help="Namespace prefix for imported skills (e.g. 'addy')")
     parser.add_argument("--symlink", action="store_true", help="Use symlinks instead of copying (export only)")
     parser.add_argument("--overwrite", action="store_true", help="Overwrite existing destination skills")
+    parser.add_argument("--allow-unsafe", action="store_true", help="Allow importing skills with supply-chain audit warnings/blocks")
 
     args = parser.parse_args()
     base_dir = Path(__file__).resolve().parent.parent
@@ -160,7 +190,13 @@ def main():
             print("[ERROR] --source <path> is required for import action.")
             sys.exit(1)
         target_dir = args.target or str(base_dir / ".agents" / "skills")
-        count = import_skills(source_dir, target_dir, namespace=args.namespace, overwrite=args.overwrite)
+        count = import_skills(
+            source_dir,
+            target_dir,
+            namespace=args.namespace,
+            overwrite=args.overwrite,
+            allow_unsafe=args.allow_unsafe,
+        )
         print(f"[IMPORT SUCCESS] Imported {count} skills into {target_dir} (namespace={args.namespace or 'none'})")
     else:
         source_dir = args.source or str(base_dir / ".agents" / "skills")

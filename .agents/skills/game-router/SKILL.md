@@ -36,7 +36,7 @@ Scans the project tree for root entry points:
 | `go.mod` (with `ebiten/v2`) | Ebitengine v2.10 | `gamedev-ebitengine-game` |
 | `Cargo.toml` (with `bevy`) | Bevy 0.15 | `gamedev-bevy-ecs` |
 | `package.json` (`phaser`) | Phaser 4.2 | `gamedev-phaser-core`, `gamedev-phaser-arcade-physics` |
-| `package.json` (`three`) | Three.js r186 | `gamedev-threejs-scene-setup`, `gamedev-threejs-materials-lighting` |
+| `package.json` (`three`) | Three.js r186 | `gamedev-threejs-scene-setup`, `gamedev-threejs-materials-lighting`, `gamedev-threejs-gltf-loading`, `gamedev-threejs-gameplay`, `gamedev-threejs-graphics`, `gamedev-threejs-vfx`, `gamedev-threejs-debug` |
 | `package.json` (`pixi.js`) | PixiJS 8.22 | `gamedev-pixijs-rendering` |
 | `game.project` | Defold | `gamedev-defold-core` |
 | `main.lua` (`love.*`) | LÖVE 11.5 | `gamedev-love2d-core` |
@@ -71,8 +71,9 @@ Injects modular gameplay fundamentals:
 - **Cameras**: `gamedev-camera-systems` (deadzones, look-ahead, screen shake)
 - **State & Saves**: `gamedev-save-systems` (schema migrations, cloud/slot serialization)
 - **Audio Design**: `gamedev-audio-design` (buses, ducking, adaptive layers)
-- **Shaders & VFX**: `gamedev-shader-programming`, `gamedev-godot-shaders` / `gamedev-unreal-niagara`
-- **Asset Production**: `gamedev-create-game-assets` + [`polyhaven-assets`](../polyhaven-assets/SKILL.md) + [`blender-developer`](../blender-developer/SKILL.md)
+- **Shaders & VFX**: `gamedev-shader-programming`, `gamedev-threejs-vfx`, `gamedev-godot-shaders` / `gamedev-unreal-niagara`
+- **Asset Production (Local-First + Gemini-First)**: `gamedev-create-game-assets` + [`effigy-asset-pipeline`](../effigy-asset-pipeline/SKILL.md) + [`vibe-motion`](../vibe-motion/SKILL.md) + [`polyhaven-assets`](../polyhaven-assets/SKILL.md) + [`blender-developer`](../blender-developer/SKILL.md) + [`game-cg-director`](../game-cg-director/SKILL.md) + `references/asset-recovery-and-routing.md`
+- **WebGL / Canvas QA**: [`seikojin-qa`](../seikojin-qa/SKILL.md) (`scripts/inspect_web_canvas.mjs` + `scripts/check_evidence.py` + `templates/bot-playtest.template.ts`)
 
 ---
 

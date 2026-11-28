@@ -31,6 +31,18 @@ Modular, scalable environment production for games. Storytelling through space. 
 4. **Performance** — Instancing, LODs, texture atlases
 5. **Composition** — Guide player eye with shapes and value
 
+## 3D Scene Strategy Decision Tree
+
+Before authoring or generating a full 3D environment, select the strategy by **visual specification and space enclosure** (adapted from OpenDCAI `GameFactory-3A`):
+
+| Situation | Preferred Route | Rationale |
+| :--- | :--- | :--- |
+| **No reference image / open visual look** | **Licence-checked CC0 / Engine Asset Library** (`polyhaven-assets`, BlendSwap CC0, Godot/Unity/UE5 kits) | Artist-made modular kits ship faster and cleaner than neural reconstruction; record source and licence. |
+| **Reference look specified (Outdoor / Open / Gameplay-driven layout)** | **Ground-first + placed foreground instances** (flat plane / heightmap terrain / modular road kit + `gen_3d_object` / Blender modular props) | Controllable, swappable, collision-clean; horizon and sky break depth-to-mesh neural reconstruction. |
+| **Reference look specified (Enclosed indoor room/cave/arena with high-fidelity photo match)** | **Bounded interior reconstruction** (only when walls/ceiling enclose the volume and single-shell fidelity justifies instability) | Enclosed volumes avoid sky curtains and infinite-horizon depth drift. |
+
+**Anti-Re-Roll Rule for Neural Scene Reconstruction:** If a reconstructed scene shows frame drift, stretched occlusion curtains, sky pulled into geometry, or holes, **do not keep re-rolling generation**. Name the failure as a reconstruction limitation, switch immediately to **ground-first modular composition** or a CC0 kit, and keep the failed reconstruction only as layout reference.
+
 ## Modular Kit Workflow
 
 ```
