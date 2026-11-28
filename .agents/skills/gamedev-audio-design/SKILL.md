@@ -177,6 +177,16 @@ for sample-accurate starts.
   them leaks. Use `max_polyphony`/`AudioStreamRandomizer`, free on `finished`, or
   pool them.
 
+## Asset Acquisition & Code-Driven Duration QA
+
+Before generating or importing offline WAV/OGG assets (adapted from OpenDCAI `GameFactory-3A`):
+
+1. **Source real recordings first for natural/mechanical one-shots**: For gunshots, thunder, rain, wind, footsteps, engines, doors, and physical impacts, prefer licence-checked CC0 / engine-library recordings over synthesized or AI-generated approximations. Reserve generation/synthesis for fictional cues (magic, sci-fi weapons, stylized UI) or missing assets, and record provenance/licence metadata.
+2. **Match clip length to exact game-code timing**: Derive `requested_duration_sec` directly from the code that triggers it (weapon fire-rate interval, animation clip length, ambience loop period) and verify actual delivered `duration_sec` before import.
+3. **One-shot hygiene**: Strip all leading silence so hits land on the exact trigger frame, and keep decay tails shorter than the retrigger interval so rapid fire does not turn into audio mush.
+4. **Looping ambience hygiene**: Verify seamless wrap points with zero click or level jump.
+5. **Fix length at the asset, never in gameplay code**: Trim, normalize, and fade clips in your audio tool/pipeline before engine import — never hack around bad clip durations by cutting playback mid-sound inside gameplay scripts.
+
 ## References
 
 - `references/adaptive-music.md` — vertical layering vs horizontal re-sequencing,

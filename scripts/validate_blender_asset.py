@@ -62,6 +62,48 @@ class ValidationResult:
         return json.dumps(self.to_dict(), indent=indent)
 
 
+def _check_chirality_pairs(entries: List[Tuple[str, Tuple[float, float, float], Tuple[float, float, float]]]) -> List[str]:
+    """
+    Detect chirality bugs on left/right sibling pairs (`-l`/`-r`, `_l`/`_r`, `.l`/`.r`).
+    A valid lateral mirror across X negates X while preserving Y and Z positions/extents.
+    Negating two axes (e.g., X and Z) is a 180-degree rotation rather than a mirror and
+    produces two same-handed parts (adapted from OpenDCAI GameFactory-3A chirality gate).
+    `entries` items are (name, center_xyz, scale_xyz).
+    """
+    import re
+    by_stem: Dict[str, Dict[str, Tuple[str, Tuple[float, float, float], Tuple[float, float, float]]]] = {}
+    pattern = re.compile(r"^(.*?)([._-])([lrLR])$")
+    for name, center, scale in entries:
+        m = pattern.match(name)
+        if not m:
+            continue
+        stem = m.group(1).lower()
+        side = m.group(3).lower()
+        by_stem.setdefault(stem, {})[side] = (name, center, scale)
+
+    errors: List[str] = []
+    for stem, sides in by_stem.items():
+        if "l" not in sides or "r" not in sides:
+            continue
+        lname, lpos, _ = sides["l"]
+        rname, rpos, _ = sides["r"]
+        # Only check off-center pairs
+        if abs(lpos[0]) < 1e-3 and abs(rpos[0]) < 1e-3:
+            continue
+        # If X is mirrored (opposite signs) AND Z is also opposite with significant magnitude -> likely 180-deg Y rotation
+        x_mirrored = (lpos[0] * rpos[0]) < -1e-6
+        z_opposite = (lpos[2] * rpos[2]) < -1e-6 and abs(lpos[2] - rpos[2]) > 0.02 and abs(abs(lpos[2]) - abs(rpos[2])) < 0.02
+        y_opposite = (lpos[1] * rpos[1]) < -1e-6 and abs(lpos[1] - rpos[1]) > 0.02 and abs(abs(lpos[1]) - abs(rpos[1])) < 0.02
+        if x_mirrored and (z_opposite or y_opposite):
+            axis = "Z" if z_opposite else "Y"
+            errors.append(
+                f"Chirality defect on pair ('{lname}', '{rname}'): both X and {axis} are negated "
+                f"(L={tuple(round(v, 3) for v in lpos)}, R={tuple(round(v, 3) for v in rpos)}). "
+                f"Negating two axes is a 180-deg rotation, not a lateral mirror — negate only the lateral axis."
+            )
+    return errors
+
+
 # ---------------------------------------------------------------------------
 # In-Engine BPY Validation (Executes inside Blender)
 # ---------------------------------------------------------------------------
@@ -73,7 +115,8 @@ def validate_bpy_mesh_object(
     allow_unapplied_rotation: bool = False,
     ground_tolerance: float = 0.005,
     check_manifold: bool = True,
-    no_ngons: bool = False
+    no_ngons: bool = False,
+    check_winding: bool = True
 ) -> ValidationResult:
     """Validates a single Blender MESH object inside bpy runtime."""
     res = ValidationResult(target_name=obj.name)
@@ -172,6 +215,16 @@ def validate_bpy_mesh_object(
         if ngons:
             res.add_error(f"Found {len(ngons)} n-gons (faces with > 4 vertices). Triangulate or quad-remesh.")
 
+    # Winding / signed volume check for closed meshes (catches inside-out inverted normals)
+    if check_winding and len(bm.faces) >= 4 and len(non_manifold_edges) == 0:
+        signed_vol = bm.calc_volume(signed=True)
+        res.set_metric("signed_volume", round(signed_vol, 6))
+        if signed_vol < -1e-7:
+            res.add_error(
+                f"Inverted face winding detected (signed_volume={signed_vol:.6f} < 0). "
+                f"Mesh will render inside-out under backface culling — recalculate normals outward."
+            )
+
     bm.free()
 
     # 5. UV Mapping
@@ -224,7 +277,9 @@ def validate_active_scene(
     allow_unapplied_rotation: bool = False,
     ground_tolerance: float = 0.005,
     check_manifold: bool = True,
-    no_ngons: bool = False
+    no_ngons: bool = False,
+    check_winding: bool = True,
+    check_chirality: bool = True
 ) -> Dict[str, Any]:
     """Validates all MESH objects in the active Blender scene."""
     if not HAS_BPY:
@@ -237,6 +292,7 @@ def validate_active_scene(
     total_verts = 0
     all_passed = True
     object_reports = []
+    chirality_entries = []
 
     for obj in mesh_objects:
         obj_report = validate_bpy_mesh_object(
@@ -246,13 +302,27 @@ def validate_active_scene(
             allow_unapplied_rotation=allow_unapplied_rotation,
             ground_tolerance=ground_tolerance,
             check_manifold=check_manifold,
-            no_ngons=no_ngons
+            no_ngons=no_ngons,
+            check_winding=check_winding
         )
         if not obj_report.passed:
             all_passed = False
         total_tris += obj_report.metrics.get("triangle_count", 0)
         total_verts += obj_report.metrics.get("vertex_count", 0)
         object_reports.append(obj_report.to_dict())
+        if obj.bound_box:
+            corners = [obj.matrix_world @ mathutils.Vector(c) for c in obj.bound_box]
+            cx = sum(c.x for c in corners) / 8.0
+            cy = sum(c.y for c in corners) / 8.0
+            cz = sum(c.z for c in corners) / 8.0
+            chirality_entries.append((obj.name, (cx, cy, cz), tuple(obj.scale)))
+
+    scene_errors: List[str] = []
+    if check_chirality and chirality_entries:
+        c_errs = _check_chirality_pairs(chirality_entries)
+        if c_errs:
+            all_passed = False
+            scene_errors.extend(c_errs)
 
     overall_status = "PASS" if (all_passed and len(mesh_objects) > 0) else "FAIL"
     if len(mesh_objects) == 0:
@@ -265,6 +335,7 @@ def validate_active_scene(
         "mesh_object_count": len(mesh_objects),
         "total_triangle_count": total_tris,
         "total_vertex_count": total_verts,
+        "scene_errors": scene_errors,
         "objects": object_reports
     }
 
@@ -273,7 +344,91 @@ def validate_active_scene(
 # Standalone glTF / GLB Binary Validation (Pure Python, No BPY Required)
 # ---------------------------------------------------------------------------
 
-def validate_glb_file(filepath: str, max_tris: Optional[int] = None) -> ValidationResult:
+def _read_glb_accessor(
+    json_data: Dict[str, Any],
+    bin_bytes: Optional[bytes],
+    accessor_idx: int
+) -> Optional[List[Tuple[float, ...]]]:
+    """Read raw scalar or VEC3 numeric values from a GLB binary chunk (pure stdlib)."""
+    if not bin_bytes:
+        return None
+    accessors = json_data.get("accessors", [])
+    buffer_views = json_data.get("bufferViews", [])
+    if accessor_idx >= len(accessors):
+        return None
+    acc = accessors[accessor_idx]
+    bv_idx = acc.get("bufferView")
+    if bv_idx is None or bv_idx >= len(buffer_views):
+        return None
+    bv = buffer_views[bv_idx]
+    comp_type = acc.get("componentType")
+    acc_type = acc.get("type")
+    count = acc.get("count", 0)
+    fmt_map = {5120: ("b", 1), 5121: ("B", 1), 5122: ("h", 2), 5123: ("H", 2), 5125: ("I", 4), 5126: ("f", 4)}
+    num_map = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4}
+    if comp_type not in fmt_map or acc_type not in num_map:
+        return None
+    ch, csize = fmt_map[comp_type]
+    ncomp = num_map[acc_type]
+    elem_size = csize * ncomp
+    stride = bv.get("byteStride") or elem_size
+    offset = bv.get("byteOffset", 0) + acc.get("byteOffset", 0)
+    if offset + (count - 1) * stride + elem_size > len(bin_bytes) and count > 0:
+        return None
+    item_fmt = "<" + (ch * ncomp)
+    out = []
+    for i in range(count):
+        pos = offset + i * stride
+        out.append(struct.unpack_from(item_fmt, bin_bytes, pos))
+    return out
+
+
+def _check_glb_winding(
+    positions: List[Tuple[float, ...]],
+    indices: List[int]
+) -> Tuple[bool, float]:
+    """
+    Compute signed volume for a triangle mesh and detect whether it is closed.
+    Returns (is_closed, signed_volume). A closed mesh with negative signed volume
+    has inside-out (inverted) triangle windings and will fail backface culling.
+    """
+    if len(indices) < 12 or len(indices) % 3 != 0:
+        return False, 0.0
+    # Weld coincident positions slightly so UV-split closed meshes still register as closed
+    def vkey(v: Tuple[float, ...]) -> Tuple[int, int, int]:
+        return (round(v[0] * 10000), round(v[1] * 10000), round(v[2] * 10000))
+
+    directed_edges: Dict[Tuple[Tuple[int, int, int], Tuple[int, int, int]], int] = {}
+    vol6 = 0.0
+    for i in range(0, len(indices), 3):
+        i0, i1, i2 = indices[i], indices[i + 1], indices[i + 2]
+        if i0 >= len(positions) or i1 >= len(positions) or i2 >= len(positions):
+            return False, 0.0
+        a, b, c = positions[i0], positions[i1], positions[i2]
+        # Signed volume contribution = dot(a, cross(b, c)) / 6
+        cx = b[1] * c[2] - b[2] * c[1]
+        cy = b[2] * c[0] - b[0] * c[2]
+        cz = b[0] * c[1] - b[1] * c[0]
+        vol6 += a[0] * cx + a[1] * cy + a[2] * cz
+        ka, kb, kc = vkey(a), vkey(b), vkey(c)
+        for u, v in ((ka, kb), (kb, kc), (kc, ka)):
+            if u != v:
+                directed_edges[(u, v)] = directed_edges.get((u, v), 0) + 1
+
+    # A closed orientable manifold has every directed edge matched by its reverse
+    is_closed = len(directed_edges) > 0 and all(
+        directed_edges.get((v, u), 0) == cnt for (u, v), cnt in directed_edges.items()
+    )
+    return is_closed, vol6 / 6.0
+
+
+def validate_glb_file(
+    filepath: str,
+    max_tris: Optional[int] = None,
+    check_winding: bool = True,
+    check_chirality: bool = True,
+    orientation_meta: Optional[str] = None
+) -> ValidationResult:
     """Validates a binary glTF (.glb) file against the glTF 2.0 specification."""
     res = ValidationResult(target_name=os.path.basename(filepath))
 
@@ -288,6 +443,7 @@ def validate_glb_file(filepath: str, max_tris: Optional[int] = None) -> Validati
         res.add_error("File too small to contain valid glTF 2.0 header (< 12 bytes).")
         return res
 
+    bin_data: Optional[bytes] = None
     with open(filepath, "rb") as f:
         # Read 12-byte header: magic (4), version (4), length (4)
         magic, version, total_length = struct.unpack("<4sII", f.read(12))
@@ -333,6 +489,7 @@ def validate_glb_file(filepath: str, max_tris: Optional[int] = None) -> Validati
                 if chunk_type not in (b"BIN\x00", b"BIN "):
                     res.add_warning(f"Second chunk has non-standard type: {chunk_type!r}")
                 res.set_metric("bin_chunk_bytes", chunk_len)
+                bin_data = chunk_bytes
 
             chunk_index += 1
 
@@ -351,24 +508,79 @@ def validate_glb_file(filepath: str, max_tris: Optional[int] = None) -> Validati
     res.set_metric("mesh_count", len(meshes))
     res.set_metric("material_count", len(materials))
 
-    # Calculate total triangle count from accessors
+    # Calculate total triangle count & optionally verify closed-mesh winding
     total_tris = 0
-    for mesh in meshes:
-        for prim in mesh.get("primitives", []):
+    inverted_primitives = 0
+    for m_idx, mesh in enumerate(meshes):
+        mesh_name = mesh.get("name", f"mesh_{m_idx}")
+        for p_idx, prim in enumerate(mesh.get("primitives", [])):
             indices_idx = prim.get("indices")
+            pos_idx = prim.get("attributes", {}).get("POSITION")
             if indices_idx is not None and indices_idx < len(accessors):
                 acc = accessors[indices_idx]
                 count = acc.get("count", 0)
                 total_tris += count // 3
-            else:
-                # Non-indexed geometry
-                pos_idx = prim.get("attributes", {}).get("POSITION")
-                if pos_idx is not None and pos_idx < len(accessors):
-                    acc = accessors[pos_idx]
-                    count = acc.get("count", 0)
-                    total_tris += count // 3
+            elif pos_idx is not None and pos_idx < len(accessors):
+                acc = accessors[pos_idx]
+                count = acc.get("count", 0)
+                total_tris += count // 3
+
+            # Winding check when raw binary geometry is present
+            if check_winding and bin_data and pos_idx is not None and prim.get("mode", 4) == 4:
+                positions = _read_glb_accessor(json_data, bin_data, pos_idx)
+                if positions:
+                    if indices_idx is not None:
+                        idx_raw = _read_glb_accessor(json_data, bin_data, indices_idx)
+                        indices = [int(x[0]) for x in idx_raw] if idx_raw else []
+                    else:
+                        indices = list(range(len(positions)))
+                    is_closed, signed_vol = _check_glb_winding(positions, indices)
+                    if is_closed and signed_vol < -1e-7:
+                        inverted_primitives += 1
+                        res.add_error(
+                            f"Inverted winding on '{mesh_name}' primitive {p_idx} "
+                            f"(closed signed_volume={signed_vol:.6f} < 0). Flip face normals outward."
+                        )
 
     res.set_metric("total_triangle_count", total_tris)
+    if check_winding and bin_data:
+        res.set_metric("inverted_winding_primitives", inverted_primitives)
+
+    # Chirality check on named node pairs (`-l`/`-r`, `_l`/`_r`, `.l`/`.r`)
+    if check_chirality:
+        nodes = json_data.get("nodes", [])
+        chirality_entries: List[Tuple[str, Tuple[float, float, float], Tuple[float, float, float]]] = []
+        for node in nodes:
+            name = node.get("name")
+            trans = node.get("translation")
+            if name and isinstance(trans, list) and len(trans) == 3:
+                scale = tuple(node.get("scale", [1.0, 1.0, 1.0]))
+                chirality_entries.append((name, (float(trans[0]), float(trans[1]), float(trans[2])), scale))
+        for err in _check_chirality_pairs(chirality_entries):
+            res.add_error(err)
+
+    # Optional orientation metadata verification (5-view vision check contract)
+    if orientation_meta:
+        if not os.path.exists(orientation_meta):
+            res.add_error(f"Orientation metadata file not found: {orientation_meta}")
+        else:
+            try:
+                with open(orientation_meta, "r", encoding="utf-8") as mf:
+                    meta = json.load(mf)
+                valid_axes = {"+x", "-x", "+y", "-y", "+z", "-z"}
+                fwd = str(meta.get("forward_axis", "")).lower()
+                verified_by = meta.get("verified_by", "")
+                scale_m = meta.get("scale_hint_metres")
+                if fwd not in valid_axes:
+                    res.add_error(f"Orientation metadata missing valid forward_axis ({sorted(valid_axes)}), got: {fwd!r}")
+                if not verified_by:
+                    res.add_error("Orientation metadata missing verified_by (expected 'agent_vision' or 'spec').")
+                if scale_m is not None and (not isinstance(scale_m, (int, float)) or scale_m <= 0):
+                    res.add_error(f"Orientation metadata scale_hint_metres must be positive, got: {scale_m!r}")
+                res.set_metric("orientation_forward_axis", fwd)
+                res.set_metric("orientation_verified_by", verified_by)
+            except Exception as exc:
+                res.add_error(f"Failed to parse orientation metadata '{orientation_meta}': {exc}")
 
     if max_tris and total_tris > max_tris:
         res.add_error(f"glTF triangle count ({total_tris}) exceeds limit ({max_tris}).")
@@ -415,6 +627,21 @@ def main() -> int:
         help="Fail if n-gons (> 4 vertices) are present"
     )
     parser.add_argument(
+        "--skip-winding",
+        action="store_true",
+        help="Skip closed-mesh face winding / signed-volume check"
+    )
+    parser.add_argument(
+        "--skip-chirality",
+        action="store_true",
+        help="Skip left/right pair chirality mirror check"
+    )
+    parser.add_argument(
+        "--orientation-meta",
+        default=None,
+        help="Optional path to assets/metadata/<asset>.json to validate forward_axis and verified_by"
+    )
+    parser.add_argument(
         "--json",
         action="store_true",
         help="Force JSON output to stdout"
@@ -425,7 +652,13 @@ def main() -> int:
     # Mode 1: File validation (.glb / .gltf)
     if args.target:
         if args.target.lower().endswith(".glb") or args.target.lower().endswith(".gltf"):
-            report = validate_glb_file(args.target, max_tris=args.max_tris)
+            report = validate_glb_file(
+                args.target,
+                max_tris=args.max_tris,
+                check_winding=not args.skip_winding,
+                check_chirality=not args.skip_chirality,
+                orientation_meta=args.orientation_meta
+            )
             print(report.to_json())
             return 0 if report.passed else 1
         else:
@@ -438,7 +671,9 @@ def main() -> int:
             max_tris=args.max_tris,
             allow_unapplied_scale=args.allow_scale,
             allow_unapplied_rotation=args.allow_rotation,
-            no_ngons=args.no_ngons
+            no_ngons=args.no_ngons,
+            check_winding=not args.skip_winding,
+            check_chirality=not args.skip_chirality
         )
         print(json.dumps(scene_report, indent=2))
         return 0 if scene_report["passed"] else 1

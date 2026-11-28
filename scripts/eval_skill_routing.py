@@ -295,10 +295,86 @@ def run_eval_cases(skills: Dict[str, Dict[str, Any]], cases_path: str) -> Dict[s
     }
 
 
+def strip_fenced_blocks(markdown: str) -> str:
+    """Return markdown lines outside fenced code blocks."""
+    kept: List[str] = []
+    fence_marker: Optional[str] = None
+    fence_length = 0
+    for line in markdown.splitlines():
+        fence = re.match(r"^[ \t]*(?:(?:[-+*]|\d+[.)])[ \t]+)?(`{3,}|~{3,})(.*)$", line)
+        if fence:
+            marker = fence.group(1)
+            if fence_marker is None:
+                fence_marker = marker[0]
+                fence_length = len(marker)
+            elif marker[0] == fence_marker and len(marker) >= fence_length and not fence.group(2).strip():
+                fence_marker = None
+                fence_length = 0
+            continue
+        if fence_marker is None:
+            kept.append(line)
+    return "\n".join(kept)
+
+
+def validate_skill_links(skills_dir: str, include_candidates: bool = False) -> Dict[str, List[str]]:
+    """Checks local reference/script paths and relative sibling SKILL.md links across all skills."""
+    base_path = Path(skills_dir).resolve()
+    link_errors: Dict[str, List[str]] = {}
+    if not base_path.exists():
+        return {str(base_path): ["Directory does not exist"]}
+
+    for item in sorted(base_path.iterdir()):
+        if not item.is_dir():
+            continue
+        if item.name.startswith(".") and not (include_candidates and item.name == ".candidates"):
+            continue
+        skill_file = item / "SKILL.md"
+        if not skill_file.exists():
+            continue
+
+        try:
+            content = skill_file.read_text(encoding="utf-8-sig").replace("\r\n", "\n")
+        except Exception as exc:
+            link_errors[item.name] = [f"Failed to read SKILL.md: {exc}"]
+            continue
+
+        match = re.match(r"^---\s*\n(.*?)\n---\s*(?:\n|$)(.*)$", content, re.DOTALL)
+        body = match.group(2) if match else content
+        prose = strip_fenced_blocks(body)
+        errors: List[str] = []
+
+        # 1. Local skill references mentioned in prose (references/*.md)
+        for m in re.finditer(r"(?<![A-Za-z0-9_/-])(references/[A-Za-z0-9._/-]+\.md)\b", prose):
+            rel = m.group(1)
+            local_target = item / rel
+            repo_target = base_path.parent.parent / rel
+            if not local_target.is_file() and not repo_target.is_file():
+                errors.append(f"Missing referenced file: {rel}")
+
+        # 2. Explicit <this-skill-dir>/<path> references anywhere in body
+        for m in re.finditer(r"<this-skill-dir>/([A-Za-z0-9._/-]+)", body):
+            rel = m.group(1).rstrip("/.,);:")
+            if not (item / rel).exists():
+                errors.append(f"Missing <this-skill-dir>/{rel}")
+
+        # 3. Relative markdown links to sibling skills or local files
+        for m in re.finditer(r"\[[^\]]+\]\((\.\.?/[^)\s#]+)(?:#[^)]*)?\)", prose):
+            rel = m.group(1)
+            target = (item / rel).resolve()
+            if not target.exists():
+                errors.append(f"Broken relative markdown link: {rel}")
+
+        if errors:
+            link_errors[item.name] = sorted(set(errors))
+
+    return link_errors
+
+
 def main():
     parser = argparse.ArgumentParser(description="Tier 2 Skill Routing & Collision Evaluation Engine")
     parser.add_argument("--skills-dir", type=str, default=".agents/skills", help="Path to skills directory")
     parser.add_argument("--check-lint", action="store_true", help="Run YAML frontmatter schema linter")
+    parser.add_argument("--check-links", action="store_true", help="Validate local reference/script paths and relative links")
     parser.add_argument("--detect-collisions", action="store_true", help="Detect description vocabulary collisions")
     parser.add_argument("--collision-threshold", type=float, default=0.65, help="Jaccard similarity threshold for collision detection")
     parser.add_argument("--query", type=str, help="Route a single query and print top skill matches")
@@ -326,6 +402,23 @@ def main():
                 has_errors = True
             else:
                 print(f"[OK] All {len(skills)} skills have valid frontmatter (name, description).")
+
+    if args.check_links:
+        link_errors = validate_skill_links(args.skills_dir)
+        output["links"] = {
+            "total_skills": len(skills),
+            "errors": link_errors,
+            "passed": len(link_errors) == 0
+        }
+        if not args.json:
+            print(f"\n=== 🔗 Skill Link & Reference Integrity ({len(skills)} skills checked) ===")
+            if link_errors:
+                print(f"[FAIL] Found {len(link_errors)} skills with broken references:")
+                for s_name, errs in link_errors.items():
+                    print(f"  - {s_name}: {', '.join(errs)}")
+                has_errors = True
+            else:
+                print(f"[OK] All local references and relative links resolve cleanly.")
 
     if args.detect_collisions:
         collisions = detect_collisions(skills, threshold=args.collision_threshold)

@@ -268,7 +268,22 @@ assert report["passed"], f"DCC Validation Failed: {report}"
 - **Scale Applied**: `(1.0, 1.0, 1.0)` on all meshes (unapplied scale distorts physics, UVs, and modifiers).
 - **Ground Alignment**: Lowest mesh vertex snapped to ground plane ($Z = 0 \pm 0.005$).
 - **Watertightness**: 0 non-manifold edges, 0 loose vertices/edges, 0 zero-area faces.
+- **Face Winding (`windings`)**: Closed meshes must have positive signed volume (zero inside-out inverted normals under backface culling).
+- **Mirror Chirality (`chirality`)**: Left/right sibling pairs (`-l`/`-r`, `.L`/`.R`) must mirror across only the lateral axis (negating two axes is a 180° rotation, producing two same-handed parts).
 - **Shaders & Textures**: Every slot has an active `BSDF_PRINCIPLED` node; zero missing/pink textures (`image.filepath` verified on disk).
+
+### Step 1.5: 5-View Axis-Labelled Orientation & Scale Review (Mandatory for Imported/Generated Meshes)
+Because glTF/FBX fixes the up-axis and unit but says nothing binding about **forward facing** (`+Z` vs `-Z` vs `+X`), geometric checks alone cannot stop a character from running backwards or a chest from opening away from the player. Run this visual check immediately after importing or generating any 3D mesh (adapted from OpenDCAI `GameFactory-3A`):
+1. **Render 5 Axis-Labelled Orthographic Views** (`+Z`, `-Z`, `+X`, `-X`, `+Y` top). Caption each view strictly by camera axis (e.g., `camera on +z | screen right = -x`) — **never** label a view `"Front"` before inspection.
+2. **Identify the Facing Axis (`forward_axis`)** using subject cues:
+   - *Humanoid*: eyes, nose, chest, belt buckle, toe tips.
+   - *Quadruped*: snout and ears (tail opposite).
+   - *Vehicle*: bonnet, grille, headlights, windscreen rake.
+   - *Firearm*: muzzle pointing along barrel.
+   - *Door/Arch/Chest*: entry opening or front latch (hinge opposite).
+3. **Cross-Check Perpendicular View**: A mesh facing `+Z` must show its face on the right of the `-X` view and the left of the `+X` view.
+4. **Verify Up-Axis & Scale**: In the `+Y` (top) view, a standing figure must read as a compact silhouette (if full-length, record `pitch_offset_degrees: ±90` before yaw). Compare bounding-box height against real-world target (`scale_hint_metres`, e.g., `1.8` for a humanoid).
+5. **Lock Orientation in Metadata (Never Patch in Gameplay Code)**: Record `{ "forward_axis": "+z", "pitch_offset_degrees": 0, "scale_hint_metres": 1.8, "verified_by": "agent_vision", "notes": "..." }` in `assets/metadata/<asset>.json` and pass `--orientation-meta` to `scripts/validate_blender_asset.py`. Apply the derived import yaw at asset import/instantiation — never scatter compensating rotations across gameplay scripts.
 
 ### Step 2: Plain English Description Intake & Web Reference Acquisition
 Save the plain English description used to author the asset and query ground-truth visual references from public image catalogs (e.g., Wikimedia Commons / museum collections):

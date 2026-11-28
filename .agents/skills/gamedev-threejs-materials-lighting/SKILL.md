@@ -173,6 +173,8 @@ renderer.toneMappingExposure = 1.0;
 
 ## Related skills
 
-- `threejs-scene-setup` — renderer, camera, and loop (set `shadowMap`, tone mapping).
-- `threejs-gltf-loading` — models arrive with PBR materials this skill tunes.
-- `shader-programming` — custom shader effects (engine-agnostic concept).
+- `gamedev-threejs-scene-setup` — renderer, camera, and loop (set `shadowMap`, tone mapping).
+- `gamedev-threejs-gltf-loading` — models arrive with PBR materials this skill tunes.
+- `gamedev-threejs-graphics` — `onBeforeCompile` shader cookbook, `RoomEnvironment` IBL, render budgets, and visual scorecard.
+- `gamedev-threejs-vfx` — depth-softened particles, HDR selective bloom, and optical impact passes.
+- `gamedev-shader-programming` — custom shader effects (engine-agnostic concept).

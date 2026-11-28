@@ -275,6 +275,9 @@ Automate standalone player compilation and installer creation without touching t
     - Synthesize procedural audio (`OnAudioFilterRead` or `AudioClip.Create`) so mechanics have immediate audible feedback without relying on uncommitted audio files.
 11. **World Physicality & Collider Preservation**:
     - Never destroy primitive colliders on environment props without replacement; ensure rigidbodies, colliders, and `OnCollisionEnter` reciprocal damage handlers exist.
+12. **VFX Prefab Reuse, URP Particle Hygiene & Lifecycle Cleanup**:
+    - Search `Assets/` for reviewed `ParticleSystem` or compiled VFX Graph prefabs before falling back to procedural particle scripts. Never substitute bare glowing spheres or untextured white quads for fire, smoke, or explosions.
+    - When assigning flipbook/smoke particle materials under URP, tune exposed instance properties (or instance-level alpha-blend overrides) without mutating source package materials. Always stop and destroy/return pooled looping VFX on actor defeat or scene transition.
 
 ---
 

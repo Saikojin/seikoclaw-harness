@@ -54,6 +54,13 @@ one production tool inside a controlled pipeline, never as proof that an asset i
 | No generation/edit tool is available | Build the brief and manifest; source licensed assets or keep explicit greybox placeholders |
 | Audio asset | Route sound implementation and mixing to `audio-design`; still track source/license in the manifest |
 
+## Local-First & Gemini-First Sourcing & Recovery
+
+SeikoClaw defaults to **zero-extra-key local models (`llmworkbench` prompt expansion + local Effigy/Blender/Poly Haven)** and the user's **Gemini subscription** (`image-generator`), with optional cloud connectors (Gemini API CLI, Sorceress MCP, Tripo v3, ElevenLabs) documented in `references/asset-recovery-and-routing.md`.
+
+- Run `python scripts/probe_asset_credentials.py --check-local` to inspect local backend reachability and optional cloud key presence (`SET|MISSING`) without leaking secrets.
+- Always inspect generated concepts/models between dependent stages (`concept → model → rig → anim`) and classify failures per `references/asset-recovery-and-routing.md` before falling back.
+
 ## Image-generation handoff
 
 When a capable image generation or editing tool is installed, use it for live visual creation. If

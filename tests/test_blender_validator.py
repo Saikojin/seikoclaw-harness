@@ -160,6 +160,101 @@ class TestGLBValidator:
         assert report.passed is False
         assert any("File not found" in err for err in report.errors)
 
+    def _build_unit_cube_glb(self, invert_winding: bool = False, nodes: list = None) -> bytes:
+        """Build a closed 8-vertex, 12-triangle unit cube GLB with real binary buffers."""
+        verts = [
+            (-0.5, -0.5, -0.5), (0.5, -0.5, -0.5), (0.5, 0.5, -0.5), (-0.5, 0.5, -0.5),
+            (-0.5, -0.5,  0.5), (0.5, -0.5,  0.5), (0.5, 0.5,  0.5), (-0.5, 0.5,  0.5),
+        ]
+        # Outward CCW triangles
+        tris = [
+            (0, 2, 1), (0, 3, 2),  # -Z
+            (4, 5, 6), (4, 6, 7),  # +Z
+            (0, 1, 5), (0, 5, 4),  # -Y
+            (2, 3, 7), (2, 7, 6),  # +Y
+            (0, 4, 7), (0, 7, 3),  # -X
+            (1, 2, 6), (1, 6, 5),  # +X
+        ]
+        if invert_winding:
+            tris = [(a, c, b) for (a, b, c) in tris]
+
+        pos_bytes = b"".join(struct.pack("<3f", *v) for v in verts)
+        idx_bytes = b"".join(struct.pack("<3H", *t) for t in tris)
+        bin_data = pos_bytes + idx_bytes
+
+        manifest = {
+            "asset": {"version": "2.0", "generator": "UnitTestCube"},
+            "buffers": [{"byteLength": len(bin_data)}],
+            "bufferViews": [
+                {"buffer": 0, "byteOffset": 0, "byteLength": len(pos_bytes)},
+                {"buffer": 0, "byteOffset": len(pos_bytes), "byteLength": len(idx_bytes)},
+            ],
+            "accessors": [
+                {"bufferView": 0, "componentType": 5126, "count": len(verts), "type": "VEC3"},
+                {"bufferView": 1, "componentType": 5123, "count": len(tris) * 3, "type": "SCALAR"},
+            ],
+            "meshes": [{"name": "Cube", "primitives": [{"attributes": {"POSITION": 0}, "indices": 1}]}],
+        }
+        if nodes is not None:
+            manifest["nodes"] = nodes
+        return self._create_synthetic_glb(manifest, bin_content=bin_data)
+
+    def test_winding_pass_outward_cube(self, tmp_path):
+        filepath = os.path.join(tmp_path, "outward_cube.glb")
+        with open(filepath, "wb") as f:
+            f.write(self._build_unit_cube_glb(invert_winding=False))
+        report = validate_glb_file(filepath)
+        assert report.passed is True
+        assert report.metrics["inverted_winding_primitives"] == 0
+
+    def test_winding_fails_inside_out_cube(self, tmp_path):
+        filepath = os.path.join(tmp_path, "inverted_cube.glb")
+        with open(filepath, "wb") as f:
+            f.write(self._build_unit_cube_glb(invert_winding=True))
+        report = validate_glb_file(filepath)
+        assert report.passed is False
+        assert report.metrics["inverted_winding_primitives"] == 1
+        assert any("Inverted winding" in err for err in report.errors)
+
+    def test_chirality_detects_double_axis_rotation(self, tmp_path):
+        nodes = [
+            {"name": "headlight-l", "translation": [-0.6, 0.5, 1.2]},
+            {"name": "headlight-r", "translation": [0.6, 0.5, -1.2]},  # X and Z both negated (180-deg rot, not mirror)
+        ]
+        filepath = os.path.join(tmp_path, "bad_chirality.glb")
+        with open(filepath, "wb") as f:
+            f.write(self._build_unit_cube_glb(invert_winding=False, nodes=nodes))
+        report = validate_glb_file(filepath)
+        assert report.passed is False
+        assert any("Chirality defect" in err for err in report.errors)
+
+    def test_chirality_passes_true_lateral_mirror(self, tmp_path):
+        nodes = [
+            {"name": "headlight-l", "translation": [-0.6, 0.5, 1.2]},
+            {"name": "headlight-r", "translation": [0.6, 0.5, 1.2]},
+        ]
+        filepath = os.path.join(tmp_path, "good_chirality.glb")
+        with open(filepath, "wb") as f:
+            f.write(self._build_unit_cube_glb(invert_winding=False, nodes=nodes))
+        report = validate_glb_file(filepath)
+        assert report.passed is True
+
+    def test_orientation_metadata_validation(self, tmp_path):
+        filepath = os.path.join(tmp_path, "char.glb")
+        meta_ok = os.path.join(tmp_path, "char.meta.json")
+        meta_bad = os.path.join(tmp_path, "char_bad.meta.json")
+        with open(filepath, "wb") as f:
+            f.write(self._build_unit_cube_glb(invert_winding=False))
+        with open(meta_ok, "w", encoding="utf-8") as f:
+            json.dump({"forward_axis": "+z", "scale_hint_metres": 1.8, "verified_by": "agent_vision"}, f)
+        with open(meta_bad, "w", encoding="utf-8") as f:
+            json.dump({"forward_axis": "front", "verified_by": ""}, f)
+
+        assert validate_glb_file(filepath, orientation_meta=meta_ok).passed is True
+        bad_report = validate_glb_file(filepath, orientation_meta=meta_bad)
+        assert bad_report.passed is False
+        assert any("forward_axis" in err for err in bad_report.errors)
+
 
 class TestReferenceAcquisitionAndSxS:
     def test_clean_keywords_extraction(self):

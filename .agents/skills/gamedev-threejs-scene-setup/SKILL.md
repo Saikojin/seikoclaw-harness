@@ -225,7 +225,11 @@ targets or postprocessing buffers consistently with the renderer.
 
 ## Related skills
 
-- `threejs-materials-lighting` — give surfaces a lit look (lights, shadows, PBR).
-- `threejs-gltf-loading` — load 3D models and play their animations.
-- `pixijs-rendering` — 2D rendering in the browser.
-- `fps-shooter` — a 3D genre template that composes three.js skills.
+- `gamedev-threejs-materials-lighting` — give surfaces a lit look (lights, shadows, PBR).
+- `gamedev-threejs-gltf-loading` — load 3D models and play their animations.
+- `gamedev-threejs-gameplay` — Vite/TS/Three.js starter scaffold, Rapier physics, game feel, and responsive HUD.
+- `gamedev-threejs-graphics` — shader cookbook, render budgets, and visual scorecard.
+- `gamedev-threejs-vfx` — real-time AAA VFX starter kit, 2-pass DepthTexture particles, and ImpactPostPass.
+- `gamedev-threejs-debug` — WebGL/Three.js triage playbook and performance profiler.
+- `gamedev-pixijs-rendering` — 2D rendering in the browser.
+- `gamedev-fps-shooter` — a 3D genre template that composes three.js skills.

@@ -197,6 +197,7 @@ new GLTFLoader().load('assets/car.glb', (gltf) => {
 
 ## Related skills
 
-- `threejs-scene-setup` — the renderer, camera, and loop this model renders into.
-- `threejs-materials-lighting` — lighting/environment so PBR models look right.
-- `fps-shooter` — a 3D genre that composes three.js skills.
+- `gamedev-threejs-scene-setup` — the renderer, camera, and loop this model renders into.
+- `gamedev-threejs-materials-lighting` — lighting/environment so PBR models look right.
+- `gamedev-threejs-debug` — diagnosing GLB spurious `COLOR_0` black submeshes and Blender Z-up Hips Mixamo bind mismatches.
+- `gamedev-fps-shooter` — a 3D genre that composes three.js skills.

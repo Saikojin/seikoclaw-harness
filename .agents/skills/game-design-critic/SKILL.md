@@ -59,6 +59,17 @@ When evaluating a design concept, the Critic automatically pulls the correspondi
 4. **Asset Resolution & Pixel Density**: Consistent texel density. No mixing low-res pixel art with high-res smooth vector graphics or mismatched tile grids.
 5. **Motion Polish & Feedback Juice**: Impact sparks, camera recoil/shake, hit freeze frames, and telegraph cues that match commercial polish.
 
+### Measured Evidence & Genre-Equivalent Calibration (Web / 3D / VFX)
+When evaluating browser, WebGL, or 3D games (paired with `scripts/inspect_web_canvas.mjs` and `gamedev-threejs-graphics/references/visual-scorecard.md`):
+- **Cite Objective Pixel Metrics (Advisory Guardrails)**:
+  - `colorEntropyBits < 3.0` or `dominantColorShare > 0.6` signals a sparse/flat scene (evidence against World/Materials passing).
+  - `edgeDensity < 0.04` signals primitive-dominant or empty framing (evidence against Silhouette/World passing).
+  - `luminance.contrast < 60` signals fog/darkness compression (evidence against Lighting passing).
+  - `renderBudget` overruns (`calls`, `triangles`, `geometries`, `textures`) require an explicit documented tradeoff.
+  - Never add clutter or noise solely to game metrics; deliberate minimal art must justify low values through composition and material finish.
+- **Genre-Equivalent Interpretation**: Map rubric terms to the actual genre before scoring (e.g., in pool/snooker: Hero = table/cue/balls, Obstacles = rails/pockets; in puzzles: board, constraints, pieces). Never invent enemies, loot, or neon trim just to fill generic categories.
+- **Unpaused Motion Mandate**: Stills cannot certify rigged animations or multi-phase VFX. Whenever locomotion, character rigs, or combat/ability VFX are in scope, require unpaused motion captures inspecting clip transitions, foot sliding, rig deformation, and 5-beat VFX timing (*anticipation → impact → aftermath*).
+
 ### Verdict Protocol & Output Format
 When evaluating a round's captures against `refs-locked/`:
 

@@ -38,7 +38,10 @@ Saves to `docs/design/GDD.md`:
 
 ### Adaptive Modules (Included Only When Relevant):
 - **Progression & Economy Module** (RPGs, Strategy): XP curves, stat scaling, drop rates, item sinks.
-- **Narrative & Lore Module** (Narrative, RPG): Lore hooks, dialogue trees, character profiles.
+- **Narrative, Chronological Chapters & Item-by-Item Traceability Module** (Narrative, Campaign, RPG):
+  - Maintain a compact **canon record** separating user-supplied facts from agent-proposed additions.
+  - Decompose chapters chronologically with explicit fields: `id`, `order`, `title`, `requirement_ids`, `beat_ids`, `play_time_minutes` (elapsed gameplay estimate — kept distinct from fictional `story_time`), `entry_conditions`, `goal`, `beats` (setup → complication → decision → consequence → payoff), `exit_conditions`/`next` branches, `retry`/`checkpoint` state retention, shared `asset_refs` (defined once, referenced across chapters with explicit stateful variants), `screen_refs`, and `acceptance`.
+  - Run a **Mandatory Item-by-Item Review** before marking the next chapter design-ready: list each requirement, chapter, asset, screen, and task row with status `confirmed`, `missing`, or `not_applicable` (with reason) — never substitute a blanket "everything covered" claim.
 - **Multiplayer & Networking Module** (Co-op, PvP): Netcode profile, player lobby flows.
 
 ## Workflow

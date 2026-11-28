@@ -4,6 +4,7 @@ import uuid
 from datetime import datetime
 import chromadb
 from .context_engine import ContextEngine
+from .secret_scrubber import mask_secrets
 
 class MemoryEngine:
     def __init__(self, db_path="openbrain.db", chroma_path="./chroma_db"):
@@ -81,8 +82,10 @@ class MemoryEngine:
             self.chroma_client = None
             self.collection = None
 
-    def save_memory(self, text: str, tier: str = "Shortterm", source: str = "user", tags: str = "", created_at: str = None):
-        """Saves a memory to both SQLite (meta) and ChromaDB (vector)."""
+    def save_memory(self, text: str, tier: str = "Shortterm", source: str = "user", tags: str = "", created_at: str = None, scrub_secrets: bool = True):
+        """Saves a memory to both SQLite (meta) and ChromaDB (vector), scrubbing secrets at the boundary by default."""
+        if scrub_secrets and isinstance(text, str):
+            text = mask_secrets(text)
         mem_id = str(uuid.uuid4())
         
         # 1. Save to SQLite
@@ -387,8 +390,13 @@ class MemoryEngine:
     ) -> str:
         """
         Records a structured decision trail into SQLite and vector indexes into ChromaDB.
+        Scrubs secret values at the persistence boundary.
         """
         import uuid
+        decision_summary = mask_secrets(decision_summary)
+        rationale = mask_secrets(rationale)
+        alternatives = mask_secrets(alternatives)
+        tradeoffs = mask_secrets(tradeoffs)
         trail_id = str(uuid.uuid4())
         conn = sqlite3.connect(self.sqlite_path)
         cur = conn.cursor()

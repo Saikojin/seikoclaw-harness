@@ -214,6 +214,11 @@ The following engineering rules address critical failure modes identified during
   2. `Launch_Host_ListenServer.bat`: Hosts on UDP port 7777 (`Map?listen -WINDOWED -ResX=1600 -ResY=900`).
   3. `Launch_Join_LAN.bat`: Prompts for host IP and connects.
 
+### H. Niagara VFX Template Reuse, Parameter Safety & Dry-Run Socket Binding
+- **Rule:** Prefer reviewed project Niagara System (`NS_`) templates over untextured fallback primitives, and verify exposed `User.*` parameters before writing to them (Niagara silently ignores writes to non-existent parameters).
+- **Stylized VFX:** Implement stylized looks (`ink`, `frost`, `cyber`) via dedicated multi-layer material instances and post-processing rather than overriding stock `NS_Fire` colors alone.
+- **Animation Binding:** When attaching Niagara AnimNotifyStates to strike/motion sockets, run peak-velocity timing detection in dry-run mode first (`Apply=false`), verify trigger window and scale, then apply to an approved animation asset and pair every looping spawn with explicit `Deactivate()` cleanup. See `gamedev-unreal-niagara`.
+
 ---
 
 ## 6. Troubleshooting & Common Failure Modes

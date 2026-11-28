@@ -946,7 +946,8 @@ def main():
         "plan", "execute", "usage", "doctor", "sync-global", "memory", 
         "reflect", "wiki-sync", "kanban", "loop", "recap", "gate-skill", "skill",
         "ready", "claim", "task", "dep", "wisp", "gate", "health", "sync-tasks", "vault",
-        "sync-history", "history-sync", "export-skills", "eval-skills", "import-skills"
+        "sync-history", "history-sync", "export-skills", "eval-skills", "import-skills",
+        "preflight"
     ])
     parser.add_argument("--task", type=str, help="Task ID or target")
     parser.add_argument("--skill", type=str, help="Skill name or file to test/gate")
@@ -957,6 +958,9 @@ def main():
     parser.add_argument("--target", type=str, help="Target directory for export-skills (when harness is custom or path is explicit)")
     parser.add_argument("--symlink", action="store_true", help="Use symlinks instead of copying when exporting skills")
     parser.add_argument("--overwrite", action="store_true", help="Overwrite existing destination skills during export")
+    parser.add_argument("--allow-unsafe", action="store_true", help="Override supply-chain audit blocks during import-skills")
+    parser.add_argument("--verify-checksums", action="store_true", help="Fail doctor check if CHECKSUMS.txt or vendored hashes drift")
+    parser.add_argument("--fail-on-high", action="store_true", help="Exit 1 on high-severity findings during preflight health check")
     parser.add_argument("--list-candidates", action="store_true", help="List staged candidate skills")
     parser.add_argument("--diff", action="store_true", help="Show diff for candidate skill vs production")
     parser.add_argument("--promote", action="store_true", help="Promote candidate skill to production")
@@ -1289,8 +1293,24 @@ def main():
             print("[ERROR] --source <path_or_dir> is required for import-skills.")
             sys.exit(1)
         target_dir = args.target or os.path.join(os.path.dirname(os.path.abspath(__file__)), ".agents", "skills")
-        count = import_skills(args.source, target_dir, namespace=args.namespace, overwrite=args.overwrite)
+        count = import_skills(
+            args.source,
+            target_dir,
+            namespace=args.namespace,
+            overwrite=args.overwrite,
+            allow_unsafe=args.allow_unsafe,
+        )
         print(f"[IMPORT SUCCESS] Imported {count} external skills into {target_dir} (namespace={args.namespace or 'none'})")
+    elif args.action == "preflight":
+        from scripts.preflight_health import run_preflight, format_report
+        target_root = args.target or os.getcwd()
+        res = run_preflight(target_root)
+        if args.json:
+            print(json.dumps(res, indent=2))
+        else:
+            print(format_report(res))
+        if args.fail_on_high and res["summary"]["high"] > 0:
+            sys.exit(1)
     elif args.action in ["eval-skills", "eval-routing"]:
         from scripts.eval_skill_routing import load_all_skills, detect_collisions, run_eval_cases, route_query
         skills_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".agents", "skills")
@@ -1374,6 +1394,37 @@ def main():
             print(f"Blender DCC & Visual Asset Suite: [{'OK' if dcc_ok else 'WARN'}]")
         except Exception as e:
             print(f"Blender DCC & Visual Asset Suite: Check failed ({e}) [WARN]")
+
+        # Secret Scrubber & Supply-Chain Integrity check
+        checksums_failed = False
+        try:
+            from pathlib import Path as _Path
+            from openbrain.secret_scrubber import mask_secrets
+            from scripts.checksums import check_checksums
+            from scripts.supply_chain_audit import verify_vendored_hashes
+
+            repo_root = _Path(__file__).resolve().parent
+            # Verify scrubber with a dynamically assembled synthetic key (no sequential placeholder digits)
+            _probe = "_".join(["sk", "live", "9xK2mP7qR4vW8nZ3cB6yT1aD"])
+            scrubber_ok = mask_secrets(_probe) == "«hidden»"
+            print(f"OpenBrain Secret Scrubber: [{'OK' if scrubber_ok else 'FAIL'}]")
+
+            vendor_mismatches = verify_vendored_hashes(repo_root)
+            print(f"Vendored Asset Hashes: [{'OK' if not vendor_mismatches else 'FAIL'}]")
+
+            ck_ok, ck_diffs, ck_total = check_checksums(repo_root, repo_root / "CHECKSUMS.txt")
+            ck_status = "OK" if ck_ok else "DRIFT"
+            print(f"Core Checksums (CHECKSUMS.txt): {ck_total} tracked [{ck_status}]")
+            if args.verify_checksums and (not ck_ok or vendor_mismatches or not scrubber_ok):
+                checksums_failed = True
+        except Exception as e:
+            print(f"Supply-Chain Integrity: Check failed ({e}) [WARN]")
+            if args.verify_checksums:
+                checksums_failed = True
+
+        if checksums_failed:
+            print("[FAIL] Diagnostics failed strict supply-chain / checksum verification.")
+            sys.exit(1)
 
         print("[SUCCESS] Diagnostics complete.")
     elif args.action == "execute":

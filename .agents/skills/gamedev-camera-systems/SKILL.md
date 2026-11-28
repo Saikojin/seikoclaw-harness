@@ -147,12 +147,22 @@ func _apply(final_focus: Vector2) -> void:
 - **Per-axis vs radial deadzone confusion** — a box deadzone feels different from a circular one;
   pick deliberately.
 
+## Declarative Camera-View Schema & Playable Feel Invariants
+
+For reproducible cutscenes, automated playtest recordings, and verified framing (adapted from OpenDCAI `GameFactory-3A`):
+
+1. **Single Camera Writer & Base-Aim Authority**: Exactly one final camera writer owns the base pose plus transient additive offsets. **Never** integrate last frame's shake back into the base pose, and always compute aiming/raycasts from the unshaken base pose rather than the vibrating display pose. Disable competing `OrbitControls`/`PointerLock`/cinematic writers during active gameplay.
+2. **Reduced-Motion Compliance**: Honor platform reduced-motion settings with an independent player toggle. Zero optional motion suppresses shake, head-bob, roll, and FOV pulses while keeping health, direction, and confirmed combat outcomes readable via static cues (no strobing flashes).
+3. **Confirmed-Event Triggers Only**: Drive impact recoil, camera punch, and action camera arcs from **confirmed** `mechanic_contract.json` events (`damaged`, `parry_succeeded`, `airborne`, `landing`), never from unconfirmed button presses.
+4. **Declarative `camera_view.json` (`references/camera-view.schema.json`)**: Author deterministic shots (`fixed`, `follow`, `follow_move`, `orbit`, `move`, `recorded`) in `Y_UP_RIGHT_HANDED` coordinates with explicit `framing: { required_targets, safe_margin }`. Expose `window.__GAME_TEST_HOOKS__.inspectCameraTargets()` in web/Three.js builds so `scripts/inspect_web_canvas.mjs` automatically records whether required subjects stay inside the safe frame.
+
 ## References
 
 - For the exponential-smoothing/spring derivation, a complete deadzone+look-ahead+bounds 2D rig,
   3D spring-arm/orbit details, first-person look, multi-target/group framing and split-screen,
   cinematic camera blends, and the Cinemachine 3 / Godot Camera2D / PhantomCamera mapping, read
   `references/follow-and-framing.md`.
+- For the declarative Camera View 2.0 JSON Schema (`fixed`/`follow`/`follow_move`/`orbit`/`move`/`recorded` + `framing.safe_margin`), see `references/camera-view.schema.json`.
 
 ## Related skills
 

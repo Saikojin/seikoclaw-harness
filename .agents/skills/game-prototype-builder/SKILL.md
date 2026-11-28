@@ -29,7 +29,11 @@ Consumes:
 Creates `.scratch/<project>/prototype.html` (or `prototypes/prototype.html`):
 
 1. **Self-Contained File**: CSS + HTML + JS all inside one `.html` file.
-2. **Visual Style**: Clean retro vector art (geometric shapes with glow effects, particle effects for impacts, telegraph indicators for enemy attacks).
+2. **Visual Style & Whitebox Semantic-Color Legend**: Clean geometric placeholders with **distinct, consistent functional colors** (never an undifferentiated grey/white soup). Define a project-local color legend before coding and reuse it identically in world objects, HUD icons, and debug legends:
+   - Record `{semantic_id, meaning, color, secondary_cue, applies_to, visibility}` (e.g., player vs. hazard vs. interactable vs. resource node).
+   - Keep non-interactive environment geometry neutral/low-emphasis.
+   - **Separate visual channels**: functional tint on the body, faction ownership on a ring/banner, temporary status (stun/invuln/cooldown) on an outline or icon, and selection on its own highlight.
+   - Always pair significant color differences with a non-color cue (shape/silhouette, symbol, or text label) and **never leak hidden game state** (disguises, hidden traps) through diagnostic whitebox colors in player-facing views.
 3. **Control Legend**: On-screen overlay showing controls.
 4. **Instant Restart**: Press 'R' to instantly reset the 30–90s micro-loop.
 

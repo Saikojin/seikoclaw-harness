@@ -22,6 +22,7 @@ Before generating or running tests, the QA Strategist detects the target applica
 | Target Surface / Stack | Primary Automation Engine | Secondary / Fallback Engine | Rationale |
 | :--- | :--- | :--- | :--- |
 | **Web UI (TypeScript / React / Next.js / Vite)** | **`tester-army/e2e`** (`@e2e-dev/web --headed`) | Playwright (`--headed`) / Vitest | Goal-directed actions (`agent.act`), visible browser window, deterministic replay cache, auto-wait states. |
+| **WebGL / Three.js / Canvas Browser Games** | **`scripts/inspect_web_canvas.mjs`** (`--manifest` + `channel: 'chromium'`) + **`scripts/check_evidence.py`** | Playwright (`templates/bot-playtest.template.ts`) | Real-GPU enforcement (anti-SwiftShader), objective pixel metrics (`colorEntropyBits`, `edgeDensity`, `contrast`), render-budget audit, deterministic `__GAME_TEST_HOOKS__` / `__THREE_GAME_TEST_HOOKS__`, and scripted bot softlock/progression checks. |
 | **Mobile Apps (React Native / Expo / iOS / Android)** | **`tester-army/e2e`** (`@e2e-dev/mobile`) | Pure ADB (Python) / Appium | Real simulator/emulator execution with native accessibility tree traversal. |
 | **Godot Games (2D / 3D)** | **Godot Windowed Runner** (`godot --windowed`) | Godot-MCP / `gamedev-mcp-server` | Live viewport rendering, real input injection, viewport screenshot capture (`save_png`). |
 | **Unity Games (URP / Standalone)** | **Unity Windowed Runner** (`-screen-fullscreen 0`) | `unity-harness.ps1` (PlayMode) / Unity-MCP | Validates URP shaders, new Input System, audio submixes, and physics equilibrium in real window. |
@@ -104,6 +105,7 @@ Headless tests run in synthetic, offscreen environments that frequently mask fat
 | Surface / Technology | Non-Headless Launch Command | Input & Driving Mechanism | Evidence Capture Destination |
 | :--- | :--- | :--- | :--- |
 | **Web Applications (React, Vite, Next.js)** | `npx e2e run --headed` or `npx playwright test --headed` | Goal-directed `agent.act(...)` or Playwright locators | Auto-capture screenshots to `captures/` + DOM snapshot |
+| **WebGL / Three.js / Canvas Games** | `node scripts/inspect_web_canvas.mjs --manifest artifacts/evidence.json --url <url>` (uses `channel: 'chromium'` real GPU) | `window.__GAME_TEST_HOOKS__` (`setState`, `seed`, `setPausedForScreenshot`) + `templates/bot-playtest.template.ts` | Declared manifest reports + CSS-scale PNGs verified by `python scripts/check_evidence.py <project> --manifest artifacts/evidence.json` (`references/evidence-manifest.md`) |
 | **Godot Engine 3D/2D** | `godot --windowed --resolution 1280x720 res://scenes/Main.tscn` | Godot-MCP / input event injection / GDScript runner | Viewport capture via `save_png("captures/...")` + engine logs |
 | **Unity Engine** | `build/windows/GameTitle.exe -screen-fullscreen 0 -screen-width 1280 -screen-height 720` or `scripts/unity-harness.ps1 test -PlayMode` | Unity-MCP (`gamedev-mcp-server`) / standalone test input loop | `ScreenCapture.CaptureScreenshot("captures/...")` + logs |
 | **Unreal Engine** | `Saved/Package/Windows/GameTitle.exe -WINDOWED -ResX=1280 -ResY=720` | UnrealMCP / batch launcher / Python test script | Frame grab to `captures/` + `Saved/Logs/` |

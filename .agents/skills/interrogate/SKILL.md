@@ -1,6 +1,11 @@
 ﻿---
 name: interrogate
 description: "Use for \"interrogate\", \"adversarial review\", \"multi-model review\", \"challenge this\", \"stress test this code\", \"find blind spots\", or \"tear this apart\". Multiple LLM reviewers challenge changes from independent angles."
+triggers:
+  - find blind spots
+  - adversarial review
+  - stress-test
+  - tear this apart
 ---
 
 # Interrogate

@@ -114,6 +114,19 @@ On the returned component:
 - **Module order bugs** — a Force/Velocity module placed before the one that initializes the
   value reads zero. Mind the top-to-bottom stack order.
 
+## Stylized VFX Layer Contracts & Dry-Run Action Binding
+
+When building stylized combat/environmental Niagara effects or attaching VFX to character animations (adapted from OpenDCAI `GameFactory-3A`):
+
+1. **Reuse Reviewed Templates First**: Search project assets for an existing Niagara System matching the silhouette and timing before building from scratch. Never substitute a glowing sphere or untextured white sprites for smoke or fire.
+2. **Respect Exposed Parameters (Avoid Silent No-Ops)**: Unreal silently accepts writes to unused Niagara parameter names without error. Always verify the exact `User.*` parameter exists on the target system and preview a single instance before batch-applying overrides.
+3. **Stylized Multi-Layer Contracts** (swap renderer material instances — tweaking a stock `NS_Fire` parameter is not equivalent):
+   - **Ink**: Quantized 4-step value body + slow two-phase flow-distorted wash + ink droplets (near-black and paper-lit gray).
+   - **Frost**: Cold core + faceted crystal shards + world-space noise camera glints (cyan-white and deep blue, low distortion).
+   - **Cyber**: 4-step quantized moving energy body + fast pulse/glitch + data streaks (cyan and magenta).
+4. **Dry-Run Action Socket Binding (`Apply=false` First)**: When attaching timed Niagara AnimNotifyStates to combat strikes (e.g., high-speed hand/weapon swing peaks on `RightHand` / weapon socket), first run peak-velocity detection in **dry-run mode** to inspect exact trigger time, duration, and scale before mutating an animation sequence — and apply to an approved copy.
+5. **Deterministic Cleanup**: Always pair looping `UNiagaraComponent` spawns (`bAutoDestroy=false`) with explicit `Deactivate()` + destroy lifecycle hooks on pause, actor death, or scene unload.
+
 ## References
 
 - Primary docs: "Overview of Niagara Effects"

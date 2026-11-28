@@ -323,5 +323,15 @@
     "category": "security_audit",
     "query": "Perform codebase security audit with coverage ledger and candidate vulnerability disproof",
     "expected": "cloudflare-security-audit"
+  },
+  {
+    "category": "architecture_map",
+    "query": "Draw an interactive floorplan node-graph map of this codebase showing how the frontend talks to backend HTTP routes",
+    "expected": "floorplan"
+  },
+  {
+    "category": "architecture_map",
+    "query": "Make a floorplan blueprint from this PRD showing every subsystem file and endpoint before any code exists",
+    "expected": "floorplan"
   }
 ]

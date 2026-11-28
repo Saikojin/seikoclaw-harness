@@ -62,6 +62,15 @@ Game Forge maintains a single canonical manifest at `docs/design/game_manifest.j
 
 ---
 
+## 1.5 Scope Proportionality & Phase-Gated Loading
+
+Scale ceremony to the user's request—never force a full 5-stage pipeline onto a narrow fix:
+- **Full Game / Broad Upgrade ("build a game", "premium", "AAA", "release-ready")**: Run Stage A–E sequentially, loading specialist skills and their `references/` only when entering each phase (never dump every reference upfront). Track continuity, active constraints, completed assets, and pending local/cloud job IDs in `artifacts/game-progress.md`.
+- **Small Arcade / Quick Slice**: Prove the playable loop cleanly with core mechanics and real-input verification without over-scoping unnecessary meta-systems or asset quotas.
+- **Narrow Edit (e.g., "fix HUD spacing", "upgrade explosion VFX", "debug black canvas")**: Load only the affected specialist skill(s) and run targeted verification on the changed viewport/state—preserve unrelated systems and completed assets.
+
+---
+
 ## 2. The 5-Stage Autonomous Pipeline
 
 ### Stage A: Brief, Locked References & Deep Plan (Autonomous $\rightarrow$ HITL Gate 1)
@@ -98,7 +107,7 @@ Game Forge maintains a single canonical manifest at `docs/design/game_manifest.j
 2. **Execute `game-prototype-builder` & Rapid Greybox Protocols**:
    - Apply [`gamedev-prototype-fast`](../gamedev-prototype-fast/SKILL.md), [`gamedev-physics-tuning`](../gamedev-physics-tuning/SKILL.md), and [`gamedev-input-systems`](../gamedev-input-systems/SKILL.md).
    - Build a self-contained, zero-dependency `prototypes/prototype.html` (HTML5 Canvas + Web Audio synth).
-   - Use clean geometric placeholders (boxes/capsules) to focus purely on core loop feel.
+   - Use clean geometric placeholders with a **Whitebox Semantic-Color Legend** (distinct functional colors + non-color cues; separate functional tint, faction ring, and status outline; never leak hidden state) to focus purely on core loop feel.
    - Embed an on-screen Debug HUD and **Live Parameter Tuning Sliders** (e.g. `Speed`, `Cooldown`, `ParryWindow`).
    - *3D Prototyping Option*: For 3D titles, trigger `blender-developer` to generate blockout arenas, collision geometry, and export `.glb` to `prototypes/assets/`. Must pass `[GATE: BLENDER_VALIDATION]` (0 non-manifold edges, applied scale, min Z=0).
 3. **Execute `game-systems-modeler` & `obsidian-bases`**:
@@ -114,15 +123,20 @@ Game Forge maintains a single canonical manifest at `docs/design/game_manifest.j
 *Triggered upon loop sign-off.*
 
 1. **Execute `playtest-feedback-loop`**: Map qualitative feedback into parameter changes.
-2. **Execute Staged Art Pipeline (C0..C5)**:
+2. **Enforce Local-First & Gemini-First Asset Routing & Recovery**:
+   - Follow [`references/asset-recovery-and-routing.md`](../../../references/asset-recovery-and-routing.md) as the default asset sourcing and job-recovery policy:
+     - **Zero-Extra-Key Default**: Use local **`llmworkbench`** (`expand_game_prompt_local`) for prompt contracts, **Gemini** (`image-generator`) for 2D concepts/textures/skies/UI art, local **Effigy GPU Foundry** (`effigy-asset-pipeline`) / **Blender MCP** / **Poly Haven CC0** for 3D models & rigs, and procedural **Web Audio** (+ optional Sorceress MCP) for SFX/music.
+     - **Optional Cloud Connectors**: Run `python scripts/probe_asset_credentials.py --check-local` before assuming any local service or optional key (`GEMINI_API_KEY`, `TRIPO_API_KEY`, `ELEVENLABS_API_KEY`) is missing. Classify failures before falling back; never silently downgrade hero art on a single transient error, and inspect outputs between stages (`concept → model → rig → anim`).
+3. **Execute Staged Art Pipeline (C0..C5)**:
    - `C0 - Palettes & Shading`: Generate color ramps and lighting models using [`gamedev-shader-programming`](../gamedev-shader-programming/SKILL.md).
    - `C1 - Environment & Terrain`: Modular tilesets / backdrops into `assets/`. For 3D or isometric environments, use `blender-developer` to query [`polyhaven-assets`](../polyhaven-assets/SKILL.md) for CC0 textures/HDRIs or generate procedural blockouts and props (protected by `[GATE: BLENDER_VALIDATION]`).
       - *Parametric Top-Down Architecture Foundry (CPU-Ready, Zero-GPU)*: For 2D top-down, isometric, and HD-2D environments (villages, castles, pagodas, steampunk factories, dungeons), invoke [`topdown-pixel-architecture`](../topdown-pixel-architecture/SKILL.md) (`scripts/topdown_architecture.py`). Generates 1/2/4/8-direction building sprites and Godot `.tscn` prefabs with ground collision and roof occlusion in 0.3s.
-   - `C2 - Hero & Enemy Sprites/Models`: Character layers, animations, or meshes via [`gamedev-create-game-assets`](../gamedev-create-game-assets/SKILL.md).
+   - `C2 - Hero & Enemy Sprites/Models`: Route 3D assets by topology (`composed` → procedural spec/Blender, `nested` → hybrid host + attachments, `surface` → Effigy/neural 3D per `references/asset-recovery-and-routing.md`) via [`gamedev-create-game-assets`](../gamedev-create-game-assets/SKILL.md).
       - *Local Neural Foundry Option (GPU-Ready)*: For workstation hosts with NVIDIA GPUs, execute [`effigy-asset-pipeline`](../effigy-asset-pipeline/SKILL.md) paired with `llmworkbench` prompt expansion (`expand_game_prompt_local` mode `3d_character_rigging`). Effigy synthesizes textured 3D meshes (TRELLIS.2 / Pixal3D), heals topology, bakes PBR maps, auto-fits 52-joint or creature skeletons, applies skinning, and retargets CC0 or Kimodo motion clips. For 2D titles, Effigy projects animated 3D meshes into pixel-art sprite sheets (`sprites` ➔ `pixelize` ➔ Godot `SpriteFrames` / Unreal `Paper2D`).
-     - *For 3D Games*: Use `blender-developer` for procedural mesh modeling, Poly Pizza low-poly imports, armature rigging, and `.glb` exports. Every asset prompt/description is stored in `assets/metadata/<asset>.json`, and the asset must pass `[GATE: BLENDER_VALIDATION]`.
+      - *Deterministic CPU Rigging & Motion (Any Morphology)*: Invoke [`vibe-motion`](../vibe-motion/SKILL.md) (`scripts/vibe_motion.py`) for quadrupeds, winged creatures, mechanical chains, or precision-timed multi-phase actions requiring BVH/animated GLB + `vibe_report.json` verification with zero GPU.
+     - *For 3D Games*: Use `blender-developer` for procedural mesh modeling, Poly Pizza low-poly imports, armature rigging, and `.glb` exports. Every imported/generated mesh must pass **5-View Axis-Labelled Orientation Review** (`forward_axis`, `scale_hint_metres`, `verified_by: "agent_vision"` in `assets/metadata/<asset>.json`) and `[GATE: BLENDER_VALIDATION]` (including winding & chirality checks).
       - *For 2D Games*: Use `blender-developer` to render 8-directional isometric sprite sheets from 3D models at locked pixel resolutions and palette specs, or [`asset-generator`](../asset-generator/SKILL.md) for 2D paperdoll layers.
-   - `C3 - VFX & Particles`: Impact sparks, hit trails, screen shake shaders via [`gamedev-game-feel`](../gamedev-game-feel/SKILL.md) and [`gamedev-camera-systems`](../gamedev-camera-systems/SKILL.md).
+   - `C3 - VFX, Cutscenes & Particles`: Impact sparks, hit trails, screen shake shaders via [`gamedev-game-feel`](../gamedev-game-feel/SKILL.md) and [`gamedev-camera-systems`](../gamedev-camera-systems/SKILL.md) (`camera-view.schema.json`). For opening/cutscene/ultimate/promo CG clips, generate validated directing envelopes via [`game-cg-director`](../game-cg-director/SKILL.md).
    - `C4 - Audio & UI HUD`: Procedural SFX, theme music, tactile HUD styling via [`gamedev-audio-design`](../gamedev-audio-design/SKILL.md) and [`gamedev-game-ui-ux`](../gamedev-game-ui-ux/SKILL.md).
    - `C5 - Asset Ledger`: Verify all assets match `art/BAR.md` resolution and palette specs, tracking deliverables in `docs/design/assets.base`. No asset may be entered without certified validation report.
 3. **Execute `game-developer` (Tooling Architecture)**:
@@ -145,7 +159,7 @@ Game Forge maintains a single canonical manifest at `docs/design/game_manifest.j
      - *Builder Round*: Implement targeted visual fixes for punch items using in-scene BPY recipes.
      - *Re-capture & Re-score*: Log delta in `captures/rounds.log`.
 2. **Stuck-Loop Diagnoser ($D^*$ Protocol)**:
-   - If 3+ consecutive rounds fail the hard gate without visual convergence, pause Builder punches.
+   - Track bounded revision stop reasons (`repeating`, `oscillating`, `no_progress`). If 3 consecutive rounds fail the hard gate or hit a stop reason without visual convergence, pause Builder punches immediately.
    - Spin up a Diagnoser subagent to inspect render traces, shader code, and draw order before resuming.
 3. **Post-WIN Harsh Visual Read ($D^{**}$ Gate)**:
    - After Critic returns `WIN`, Orchestrator independently reviews full-res stills and SxS composites.
@@ -154,7 +168,7 @@ Game Forge maintains a single canonical manifest at `docs/design/game_manifest.j
 ---
 
 ### Stage E: Autonomous Engine Build, Verification & Handoff
-1. **Execute `architect` / `seikoclaw-architect`**: Decompose full engine implementation into `task.md` with explicit `[GATE: VISUAL_CRITIC]` and `[GATE: QA]` contracts.
+1. **Execute `architect` / `seikoclaw-architect`**: Decompose full engine implementation into `task.md` with explicit `[GATE: VISUAL_CRITIC]` and `[GATE: QA]` contracts. Enforce the unidirectional `UI → Mechanic → runtime framework` boundary via [`references/mechanic-contract.md`](../../../references/mechanic-contract.md) — finalize and headlessly test `mechanic_contract.json` (`state`, `events`, `commands`) before binding UI or presentation feedback.
 2. **Execute `implement` / `seikoclaw-executor` + Engine Skills Loop**:
    - Automatically dispatches the detected engine skills resolved by `game-router`:
      - **Godot**: [`gamedev-godot-gdscript`](../gamedev-godot-gdscript/SKILL.md), [`gamedev-godot-nodes-scenes`](../gamedev-godot-nodes-scenes/SKILL.md), [`gamedev-godot-tilemap`](../gamedev-godot-tilemap/SKILL.md), [`gamedev-godot-gdscript-headless-testing`](../gamedev-godot-gdscript-headless-testing/SKILL.md), [`godot-developer`](../godot-developer/SKILL.md).
@@ -162,8 +176,8 @@ Game Forge maintains a single canonical manifest at `docs/design/game_manifest.j
      - **Unreal**: [`gamedev-unreal-blueprints`](../gamedev-unreal-blueprints/SKILL.md), [`gamedev-unreal-cpp-gameplay`](../gamedev-unreal-cpp-gameplay/SKILL.md), [`gamedev-unreal-niagara`](../gamedev-unreal-niagara/SKILL.md), [`unreal-developer`](../unreal-developer/SKILL.md).
      - **Rust / Bevy**: [`gamedev-bevy-ecs`](../gamedev-bevy-ecs/SKILL.md).
      - **Go / Ebitengine**: [`gamedev-ebitengine-game`](../gamedev-ebitengine-game/SKILL.md).
-     - **Web Engines**: [`gamedev-phaser-core`](../gamedev-phaser-core/SKILL.md), [`gamedev-pixijs-rendering`](../gamedev-pixijs-rendering/SKILL.md), [`gamedev-threejs-scene-setup`](../gamedev-threejs-scene-setup/SKILL.md).
-3. **Execute `seikojin-qa`**: Run full automated regression suites and visual defect certifications.
+     - **Web Engines**: [`gamedev-phaser-core`](../gamedev-phaser-core/SKILL.md), [`gamedev-pixijs-rendering`](../gamedev-pixijs-rendering/SKILL.md), [`gamedev-threejs-scene-setup`](../gamedev-threejs-scene-setup/SKILL.md), [`gamedev-threejs-gameplay`](../gamedev-threejs-gameplay/SKILL.md), [`gamedev-threejs-graphics`](../gamedev-threejs-graphics/SKILL.md), [`gamedev-threejs-vfx`](../gamedev-threejs-vfx/SKILL.md), [`gamedev-threejs-debug`](../gamedev-threejs-debug/SKILL.md).
+3. **Execute `seikojin-qa`**: Run full automated regression suites and visual defect certifications (for web/Three.js games: declare `artifacts/evidence.json` and run `scripts/inspect_web_canvas.mjs --manifest` + `scripts/check_evidence.py` + `templates/bot-playtest.template.ts`).
 4. **Publish / Handoff**: Deploy to platform via [`gamedev-steam-publish`](../gamedev-steam-publish/SKILL.md) or [`gamedev-itch-publish`](../gamedev-itch-publish/SKILL.md), delivering verified game build, source tree, locked assets, and `rounds.log`.
 
 ---

@@ -157,6 +157,8 @@ func _on_health_changed(current: int, max_health: int) -> void:
 - For stretch/scale modes per engine, the safe-area math, a complete focus-navigation and
   screen-stack pattern, diegetic vs non-diegetic UI, accessibility (text size, contrast,
   colorblind-safe state), and localization-ready layout, read `references/layout-and-flow.md`.
+- **Genre JSON Layout Templates (`references/layout-templates/`)**: Reusable `1600x900` percentage-rect spatial wireframes (`action_rpg.json`, `rts.json`) covering `login`, `in_game`, `roster`, and `equipment` screens with explicit `protected_view` world-visibility zones and `required_bindings` (`state` / `commands`). Design login/entry over the game world (never force a web sign-in form on an offline single-player title), and keep player-facing `roster`/`equipment` views separated from production asset dashboards.
+- **`UI → Mechanic` Public Contract (`references/mechanic-contract.md`)**: UI owns presentation and bindings only — never duplicate gameplay state, cast to private actor/controller classes, or invent bindings not published in `mechanic_contract.json`. Test every screen state (`loading`, `empty`, `active`, `disabled`, `error`, `victory`, `defeat`) against a mock implementing the published contract.
 
 ## Related skills
 
