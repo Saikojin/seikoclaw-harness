@@ -152,6 +152,13 @@ python seikoclaw.py export-skills --harness claude --symlink
 
 # Ingest external skill pack into SeikoClaw with namespace protection
 python seikoclaw.py import-skills --source ../agent-skills --namespace addy
+
+# Compile modular Antigravity (AGY) plugin suite into sibling SeikoAGY repo (keeps this repo platform-agnostic)
+python seikoclaw.py build-agy-plugin --out ../SeikoAGY --init-git
+
+# Optional: build unified single plugin or also install selected packs locally into ~/.gemini/config/plugins/
+python seikoclaw.py build-agy-plugin --out ../SeikoAGY --install --packs core,gamedev
+python seikoclaw.py build-agy-plugin --out ../SeikoAGY-Full --profile full
 ```
 
 ### 5. Deterministic Skill Routing, Link Integrity & Collision Evaluation

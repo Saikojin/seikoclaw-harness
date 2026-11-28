@@ -1,0 +1,110 @@
+name: Sync SeikoAGY Antigravity Plugin Repo
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Plugin semantic version (e.g. 1.0.0)"
+        required: false
+        default: "1.0.0"
+      profile:
+        description: "Build profile (modular or full)"
+        required: false
+        default: "modular"
+        type: choice
+        options:
+          - modular
+          - full
+  schedule:
+    # Weekly Monday 06:00 UTC periodic refresh
+    - cron: "0 6 * * 1"
+  push:
+    branches: ["main"]
+    paths:
+      - ".agents/skills/**"
+      - ".agents/rules/**"
+      - ".agents/hooks/**"
+      - "scripts/build_agy_plugin.py"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: "sync-seikoagy"
+  cancel-in-progress: false
+
+jobs:
+  build-and-sync:
+    runs-on: ubuntu-latest
+    env:
+      TARGET_REPO: "Saikojin/SeikoAGY"
+      PLUGIN_VERSION: ${{ inputs.version || '1.0.0' }}
+      PLUGIN_PROFILE: ${{ inputs.profile || 'modular' }}
+    steps:
+      - name: Checkout SeikoClaw-Harness
+        uses: actions/checkout@v4
+        with:
+          path: seikoclaw-harness
+
+      - name: Setup Python & Node.js
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Checkout SeikoAGY target repo (if SEIKOAGY_PUSH_TOKEN is configured)
+        id: checkout_target
+        if: ${{ secrets.SEIKOAGY_PUSH_TOKEN != '' }}
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.TARGET_REPO }}
+          token: ${{ secrets.SEIKOAGY_PUSH_TOKEN }}
+          path: seikoagy
+          ref: main
+
+      - name: Compile & Validate SeikoAGY Plugin Suite
+        run: |
+          python seikoclaw-harness/scripts/build_agy_plugin.py \
+            --source seikoclaw-harness \
+            --out seikoagy \
+            --profile "${PLUGIN_PROFILE}" \
+            --version "${PLUGIN_VERSION}"
+
+      - name: Smoke-Test Compiled Antigravity Guard Hook
+        run: |
+          HOOK_DIR="seikoagy/seikoagy-core"
+          if [ "${PLUGIN_PROFILE}" = "full" ]; then
+            HOOK_DIR="seikoagy"
+          fi
+          OUT=$(printf '{"command":"rm -rf /"}' | node "${HOOK_DIR}/scripts/agy_guard.mjs")
+          echo "Guard response: ${OUT}"
+          echo "${OUT}" | grep -q '"decision":"deny"'
+          SAFE=$(printf '{"command":"git status"}' | node "${HOOK_DIR}/scripts/agy_guard.mjs")
+          echo "Safe response: ${SAFE}"
+          test "${SAFE}" = "{}"
+
+      - name: Commit & Push to Saikojin/SeikoAGY (when token present and changes detected)
+        if: ${{ secrets.SEIKOAGY_PUSH_TOKEN != '' }}
+        working-directory: seikoagy
+        run: |
+          git config user.name "seikoclaw-bot"
+          git config user.email "seikoclaw-bot@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No changes to sync to ${TARGET_REPO}."
+            exit 0
+          fi
+          SRC_SHA=$(git -C ../seikoclaw-harness rev-parse --short=12 HEAD)
+          git commit -m "chore(seikoagy): sync from SeikoClaw-Harness@${SRC_SHA} (v${PLUGIN_VERSION})"
+          git push origin main
+
+      - name: Upload SeikoAGY Build Artifact (fallback when push token is not set)
+        if: ${{ secrets.SEIKOAGY_PUSH_TOKEN == '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: seikoagy-${{ env.PLUGIN_PROFILE }}
+          path: seikoagy
+          retention-days: 14

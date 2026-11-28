@@ -72,9 +72,9 @@
     "semantic_hash": ""
   },
   "openbrain/memory_engine.py": {
-    "mtime": 1794275674.1111045,
-    "seen": 1794373094.6895697,
-    "ast_hash": "a8d7bfeaca92728a76bb42466551affd",
+    "mtime": 1795829562.5009224,
+    "seen": 1795829868.339001,
+    "ast_hash": "3a452d84cf62310b960ce20fee5c52ba",
     "semantic_hash": ""
   },
   "openbrain/schema.sql": {
@@ -125,9 +125,9 @@
     "semantic_hash": ""
   },
   "seikoclaw.py": {
-    "mtime": 1794275674.1147678,
-    "seen": 1794373094.6913435,
-    "ast_hash": "c9f929856afaeffb20e24c27c54dca44",
+    "mtime": 1795829759.7748106,
+    "seen": 1795829868.3406882,
+    "ast_hash": "4365278050e309b5860afa45e66b90da",
     "semantic_hash": ""
   },
   "tests/test_gates.py": {
@@ -407,9 +407,9 @@
     "semantic_hash": ""
   },
   ".agents/skills/seikoclaw-harness/SKILL.md": {
-    "mtime": 1795828670.1072245,
-    "seen": 1795828807.072124,
-    "ast_hash": "6e9c2f48a3412e7705ad212564c62294",
+    "mtime": 1795829454.7293484,
+    "seen": 1795829868.4346502,
+    "ast_hash": "b65ec19faca0b608508fd40f37539a16",
     "semantic_hash": ""
   },
   ".agents/skills/seikoclaw-ingestor/SKILL.md": {
@@ -611,9 +611,9 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1795828677.1008997,
-    "seen": 1795828807.076387,
-    "ast_hash": "7558fae656fbc2e346c2457e57df2e3f",
+    "mtime": 1795829713.6269007,
+    "seen": 1795829868.441779,
+    "ast_hash": "243e83aff3287a88994e1f82bb5c9d27",
     "semantic_hash": ""
   },
   "docs/ARCHITECTURE_EVALUATION.md": {
@@ -719,9 +719,9 @@
     "semantic_hash": ""
   },
   "CREDITS.md": {
-    "mtime": 1795828674.0716195,
-    "seen": 1795828807.0763254,
-    "ast_hash": "80ddb8877b7ffa213057998b8659d773",
+    "mtime": 1795829710.3406105,
+    "seen": 1795829868.441686,
+    "ast_hash": "838ba0051cf51c8bcee4aff4afcff3a9",
     "semantic_hash": ""
   },
   ".agents/hooks/session-start.ps1": {
@@ -749,9 +749,9 @@
     "semantic_hash": ""
   },
   "scripts/export_skills.py": {
-    "mtime": 1793401982.0706596,
-    "seen": 1793469776.679919,
-    "ast_hash": "a256acb4da8c72bbd762b4fa5c99aa69",
+    "mtime": 1795829659.1014397,
+    "seen": 1795829868.3397353,
+    "ast_hash": "707ecd193a007c5fdf0c8f8c5caedbc3",
     "semantic_hash": ""
   },
   "tests/test_decision_trails.py": {
@@ -1517,9 +1517,9 @@
     "semantic_hash": ""
   },
   "evals/routing/routing_cases.json": {
-    "mtime": 1794275674.023224,
-    "seen": 1794373094.688607,
-    "ast_hash": "c454106924576809dd9ecc7292d6c860",
+    "mtime": 1795829455.4372544,
+    "seen": 1795829868.3386335,
+    "ast_hash": "e554522541ce252e9e12bd22890d9f71",
     "semantic_hash": ""
   },
   "scripts/eval_skill_routing.py": {
@@ -7946,6 +7946,348 @@
     "mtime": 1795828554.4319394,
     "seen": 1795828807.0784638,
     "ast_hash": "68f4644f5f13cbda45204fb84637cb30",
+    "semantic_hash": ""
+  },
+  ".agents/skills/floorplan/assets/graph-query.js": {
+    "mtime": 1795829129.5079741,
+    "seen": 1795829868.309293,
+    "ast_hash": "ece8dba965b6fa814f61685880527625",
+    "semantic_hash": ""
+  },
+  ".agents/skills/floorplan/assets/page-safety.mjs": {
+    "mtime": 1795829129.50847,
+    "seen": 1795829868.309295,
+    "ast_hash": "82d3191f52039b656d13ef69dea9c3be",
+    "semantic_hash": ""
+  },
+  ".agents/skills/floorplan/assets/query-cli.mjs": {
+    "mtime": 1795829129.5089753,
+    "seen": 1795829868.3092964,
+    "ast_hash": "02c9071d599172938d6398a2e6915565",
+    "semantic_hash": ""
+  },
+  ".agents/skills/floorplan/assets/serve.mjs": {
+    "mtime": 1795829129.5089753,
+    "seen": 1795829868.3092973,
+    "ast_hash": "93be74c8186a32b301ced0139fda2927",
+    "semantic_hash": ""
+  },
+  ".agents/skills/floorplan/assets/ui/05-theme.js": {
+    "mtime": 1795829129.5099895,
+    "seen": 1795829868.3092985,
+    "ast_hash": "8159606cfc243298649042375ff2f2a0",
+    "semantic_hash": ""
+  },
+  ".agents/skills/floorplan/assets/ui/06-blueprint.js": {
+    "mtime": 1795829129.5099895,
+    "seen": 1795829868.3092992,
+    "ast_hash": "079f43f75b2c9899db4a57b8e6ac9f00",
+    "semantic_hash": ""
+  },
+  ".agents/skills/floorplan/assets/ui/10-glossary.js": {
+    "mtime": 1795829129.5108285,
+    "seen": 1795829868.3093004,
+    "ast_hash": "9c7e764731eb47ac56dae6ddff28ece5",
+    "semantic_hash": ""
+  },
+  ".agents/skills/floorplan/assets/ui/20-health.js": {
+    "mtime": 1795829129.5113306,
+    "seen": 1795829868.3093011,
+    "ast_hash": "8539309bfcec2aceec09e17f40e579e0",
+    "semantic_hash": ""
+  },
+  ".agents/skills/floorplan/assets/ui/25-recent.js": {
+    "mtime": 1795829129.511829,
+    "seen": 1795829868.309302,
+    "ast_hash": "32b29bae97a15f473438084340869b80",
+    "semantic_hash": ""
+  },
+  ".agents/skills/floorplan/assets/ui/30-screens.js": {
+    "mtime": 1795829129.512331,
+    "seen": 1795829868.3093026,
+    "ast_hash": "43e5843233008b113c3d6eccd07ec325",
+    "semantic_hash": ""
+  },
+  ".agents/skills/floorplan/assets/ui/40-tour.js": {
+    "mtime": 1795829129.512331,
+    "seen": 1795829868.3093035,
+    "ast_hash": "5ca9078065ecd722c4c50c62245b1c07",
+    "semantic_hash": ""
+  },
+  ".agents/skills/floorplan/assets/ui/50-cloud.js": {
+    "mtime": 1795829129.5128267,
+    "seen": 1795829868.3093045,
+    "ast_hash": "e76df4b60e35a131b12362bec368f364",
+    "semantic_hash": ""
+  },
+  ".agents/skills/floorplan/assets/ui/60-export.js": {
+    "mtime": 1795829129.5128267,
+    "seen": 1795829868.3093057,
+    "ast_hash": "2e13b83004e1af73d01e3023f18c9533",
+    "semantic_hash": ""
+  },
+  ".agents/skills/floorplan/assets/vendor/elk.bundled.js": {
+    "mtime": 1795829129.519066,
+    "seen": 1795829868.3093066,
+    "ast_hash": "33923d8535f81b7f8be09222a211b30a",
+    "semantic_hash": ""
+  },
+  ".agents/skills/floorplan/scripts/build.mjs": {
+    "mtime": 1795829129.5255873,
+    "seen": 1795829868.3093078,
+    "ast_hash": "ad860b93973160c823628fd5fe6a2e50",
+    "semantic_hash": ""
+  },
+  ".agents/skills/floorplan/scripts/describe.mjs": {
+    "mtime": 1795829129.5260887,
+    "seen": 1795829868.3093088,
+    "ast_hash": "67bd52637ff588427075d4d84e834d26",
+    "semantic_hash": ""
+  },
+  ".agents/skills/floorplan/scripts/lib/agent.mjs": {
+    "mtime": 1795829129.5265877,
+    "seen": 1795829868.3093097,
+    "ast_hash": "8266d24b0f35fe460c2c56adb31ccdd7",
+    "semantic_hash": ""
+  },
+  ".agents/skills/floorplan/scripts/lib/blueprint.mjs": {
+    "mtime": 1795829129.5265877,
+    "seen": 1795829868.3093107,
+    "ast_hash": "4958a3f2e1e0c6c73469ef87b2c537b7",
+    "semantic_hash": ""
+  },
+  ".agents/skills/floorplan/scripts/lib/claudemd.mjs": {
+    "mtime": 1795829129.527086,
+    "seen": 1795829868.3093114,
+    "ast_hash": "c772ccb69c57c1158aec172298407e3d",
+    "semantic_hash": ""
+  },
+  ".agents/skills/floorplan/scripts/lib/common.mjs": {
+    "mtime": 1795829129.527588,
+    "seen": 1795829868.3093123,
+    "ast_hash": "5d7c2afc4a6716edd9a013d9329b08fe",
+    "semantic_hash": ""
+  },
+  ".agents/skills/floorplan/scripts/lib/extract.mjs": {
+    "mtime": 1795829129.5280874,
+    "seen": 1795829868.3093133,
+    "ast_hash": "d8cce8d037371fbfe34359a6c25a861f",
+    "semantic_hash": ""
+  },
+  ".agents/skills/floorplan/scripts/lib/health-csharp.mjs": {
+    "mtime": 1795829129.5285864,
+    "seen": 1795829868.309314,
+    "ast_hash": "4cd849efa9878cd0da360983a6916089",
+    "semantic_hash": ""
+  },
+  ".agents/skills/floorplan/scripts/lib/health.mjs": {
+    "mtime": 1795829129.5290864,
+    "seen": 1795829868.3093147,
+    "ast_hash": "79d098a12cce84be98e0f34ef2b92a91",
+    "semantic_hash": ""
+  },
+  ".agents/skills/floorplan/scripts/lib/names.mjs": {
+    "mtime": 1795829129.53009,
+    "seen": 1795829868.3093157,
+    "ast_hash": "6989b996025501a8978830910b342b24",
+    "semantic_hash": ""
+  },
+  ".agents/skills/floorplan/scripts/lib/nuxt.mjs": {
+    "mtime": 1795829129.53009,
+    "seen": 1795829868.3093162,
+    "ast_hash": "31fadb8552ffb2efee49a9de323047a1",
+    "semantic_hash": ""
+  },
+  ".agents/skills/floorplan/scripts/lib/resolve.mjs": {
+    "mtime": 1795829129.5305965,
+    "seen": 1795829868.309317,
+    "ast_hash": "b30f1e00e4e8ab8edebe8b4937626ecb",
+    "semantic_hash": ""
+  },
+  ".agents/skills/floorplan/scripts/lib/route-tables.mjs": {
+    "mtime": 1795829129.531099,
+    "seen": 1795829868.309318,
+    "ast_hash": "ea5bbb86c042773863770152d25ce048",
+    "semantic_hash": ""
+  },
+  ".agents/skills/floorplan/scripts/lib/routes.mjs": {
+    "mtime": 1795829129.5315971,
+    "seen": 1795829868.309319,
+    "ast_hash": "be10982247f5e5829538585a349d4f9a",
+    "semantic_hash": ""
+  },
+  ".agents/skills/floorplan/scripts/lib/screens.mjs": {
+    "mtime": 1795829129.5315971,
+    "seen": 1795829868.3093197,
+    "ast_hash": "25ff5b490db1439634933d45a4d9dd9d",
+    "semantic_hash": ""
+  },
+  ".agents/skills/floorplan/scripts/lib/serverless.mjs": {
+    "mtime": 1795829129.532449,
+    "seen": 1795829868.3093204,
+    "ast_hash": "da3cced561413371117b0a966c2cc286",
+    "semantic_hash": ""
+  },
+  ".agents/skills/floorplan/scripts/lib/supabase-functions.mjs": {
+    "mtime": 1795829129.5329468,
+    "seen": 1795829868.3093214,
+    "ast_hash": "c0c2b79acf9d99e20802236a4b22036d",
+    "semantic_hash": ""
+  },
+  ".agents/skills/floorplan/scripts/open.mjs": {
+    "mtime": 1795829129.5339715,
+    "seen": 1795829868.3093226,
+    "ast_hash": "b2a25c82f5b5509f0cc2340bb45c2cc7",
+    "semantic_hash": ""
+  },
+  ".agents/skills/floorplan/scripts/plan.mjs": {
+    "mtime": 1795829129.534798,
+    "seen": 1795829868.309323,
+    "ast_hash": "9bf6ad8d66d82adbc53af54edaab004c",
+    "semantic_hash": ""
+  },
+  ".agents/skills/floorplan/scripts/recent.mjs": {
+    "mtime": 1795829129.5357854,
+    "seen": 1795829868.3093238,
+    "ast_hash": "887b93f136c0d9c24bf5482d831dce3b",
+    "semantic_hash": ""
+  },
+  ".agents/skills/floorplan/scripts/refresh.mjs": {
+    "mtime": 1795829129.5362854,
+    "seen": 1795829868.3093247,
+    "ast_hash": "2bee314bc75f0453f7aa1fc1097ccb8d",
+    "semantic_hash": ""
+  },
+  ".agents/skills/floorplan/scripts/scan.mjs": {
+    "mtime": 1795829129.5367851,
+    "seen": 1795829868.3093252,
+    "ast_hash": "3cacfec694352a9d74ab869feabba60a",
+    "semantic_hash": ""
+  },
+  ".agents/skills/floorplan/scripts/status.mjs": {
+    "mtime": 1795829129.5372872,
+    "seen": 1795829868.3093264,
+    "ast_hash": "dc487d226ae64bdb32d7f98451419c69",
+    "semantic_hash": ""
+  },
+  ".agents/skills/floorplan/workflow.json": {
+    "mtime": 1795829129.5372872,
+    "seen": 1795829868.3093274,
+    "ast_hash": "f9c8939cdec34c997ed51d29fdbdccb7",
+    "semantic_hash": ""
+  },
+  "openbrain/secret_scrubber.py": {
+    "mtime": 1795829560.2047834,
+    "seen": 1795829868.3390617,
+    "ast_hash": "54a0baa4709b807eca6481154871af4a",
+    "semantic_hash": ""
+  },
+  "scripts/checksums.py": {
+    "mtime": 1795829653.0692043,
+    "seen": 1795829868.3396678,
+    "ast_hash": "a7d9b0cd0a6ff5be5045a0284230d01b",
+    "semantic_hash": ""
+  },
+  "scripts/preflight_health.py": {
+    "mtime": 1795829563.3156002,
+    "seen": 1795829868.3400905,
+    "ast_hash": "e8ae3819d0f77c6a8b5ca4ba7aad3af3",
+    "semantic_hash": ""
+  },
+  "scripts/supply_chain_audit.py": {
+    "mtime": 1795829652.564785,
+    "seen": 1795829868.3403287,
+    "ast_hash": "8eb10fc0c71fe2fae2cb4dd996f6142b",
+    "semantic_hash": ""
+  },
+  "tests/test_secret_scrubber_and_preflight.py": {
+    "mtime": 1795829662.8017962,
+    "seen": 1795829868.350475,
+    "ast_hash": "9b91d7d99750f298b1fd7a1c21c17f3e",
+    "semantic_hash": ""
+  },
+  "tests/test_supply_chain.py": {
+    "mtime": 1795829663.601206,
+    "seen": 1795829868.3506112,
+    "ast_hash": "8386d383e419a24e2bbf31d97b27443d",
+    "semantic_hash": ""
+  },
+  ".agents/skills/floorplan/SKILL.md": {
+    "mtime": 1795829453.9835615,
+    "seen": 1795829868.3932037,
+    "ast_hash": "b5dc51716cf477c2b880792a7139b17e",
+    "semantic_hash": ""
+  },
+  ".agents/skills/floorplan/agents/openai.yaml": {
+    "mtime": 1795829129.5074697,
+    "seen": 1795829868.3932061,
+    "ast_hash": "fb3a50f0aad9738af4c9dcaceb142e0b",
+    "semantic_hash": ""
+  },
+  ".agents/skills/floorplan/assets/vendor/elkjs-LICENSE.md": {
+    "mtime": 1795829129.519066,
+    "seen": 1795829868.3932068,
+    "ast_hash": "ea4acee3427f1248c7f8a5a56091d41e",
+    "semantic_hash": ""
+  },
+  ".agents/skills/floorplan/assets/vendor/fonts/inter-LICENSE.txt": {
+    "mtime": 1795829129.5200727,
+    "seen": 1795829868.3932078,
+    "ast_hash": "2eeb2b3ada55f38ae966db32bcb1f92a",
+    "semantic_hash": ""
+  },
+  ".agents/skills/floorplan/assets/vendor/fonts/jetbrains-mono-LICENSE.txt": {
+    "mtime": 1795829129.5215883,
+    "seen": 1795829868.393209,
+    "ast_hash": "85183f249e4d7a1dc1a19abe9c0e3887",
+    "semantic_hash": ""
+  },
+  ".agents/skills/floorplan/assets/viewer.html": {
+    "mtime": 1795829129.5230882,
+    "seen": 1795829868.3932102,
+    "ast_hash": "44fb8f1c6463d74a0ca3c4251f0030b5",
+    "semantic_hash": ""
+  },
+  ".agents/skills/floorplan/references/blueprint.md": {
+    "mtime": 1795829129.523586,
+    "seen": 1795829868.3932111,
+    "ast_hash": "d093a51b62e31d1e9c365c068ae1bdc3",
+    "semantic_hash": ""
+  },
+  ".agents/skills/floorplan/references/choosing-boundaries.md": {
+    "mtime": 1795829129.5240886,
+    "seen": 1795829868.3932126,
+    "ast_hash": "f2fc67f7745822f1088625377946ffc2",
+    "semantic_hash": ""
+  },
+  ".agents/skills/floorplan/references/schema.md": {
+    "mtime": 1795829129.5240886,
+    "seen": 1795829868.393214,
+    "ast_hash": "263d4712f72f57f4311928d896b1ca56",
+    "semantic_hash": ""
+  },
+  ".agents/skills/floorplan/references/writing-descriptions.md": {
+    "mtime": 1795829129.524587,
+    "seen": 1795829868.393215,
+    "ast_hash": "7463593a4f87dc39ddb3c77e464afece",
+    "semantic_hash": ""
+  },
+  "CHECKSUMS.txt": {
+    "mtime": 1795829761.3009858,
+    "seen": 1795829868.4416833,
+    "ast_hash": "5bbbde36864b0f6d5dc6bb3d1be20954",
+    "semantic_hash": ""
+  },
+  ".agents/skills/floorplan/assets/favicon.png": {
+    "mtime": 1795829129.5079741,
+    "seen": 1795829868.446503,
+    "ast_hash": "3114eb4d3cf4ac966e6f7efba6dee929",
+    "semantic_hash": ""
+  },
+  ".agents/skills/floorplan/assets/logo.png": {
+    "mtime": 1795829129.50847,
+    "seen": 1795829868.446505,
+    "ast_hash": "ccc715c3aab7bc680a5ab83a1646da9c",
     "semantic_hash": ""
   }
 }
