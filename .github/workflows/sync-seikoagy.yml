@@ -24,7 +24,15 @@ on:
       - ".agents/skills/**"
       - ".agents/rules/**"
       - ".agents/hooks/**"
+      - "references/**"
+      - "templates/bot-playtest.template.ts"
       - "scripts/build_agy_plugin.py"
+      - "scripts/app_probe.mjs"
+      - "scripts/check_contract_sync.py"
+      - "scripts/check_evidence.py"
+      - "scripts/check_spec_coverage.py"
+      - "scripts/inspect_web_canvas.mjs"
+      - "scripts/validate_blender_asset.py"
 
 permissions:
   contents: read

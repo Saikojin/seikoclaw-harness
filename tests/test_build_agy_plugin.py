@@ -71,6 +71,32 @@ def mock_harness(tmp_path: Path) -> Path:
         encoding="utf-8",
     )
 
+    # Top-level references, templates, and portable standalone scripts
+    top_refs = root / "references"
+    (top_refs / "standards").mkdir(parents=True, exist_ok=True)
+    (top_refs / "app-contract.md").write_text("# App Contract\n", encoding="utf-8")
+    (top_refs / "deterministic-app-hooks.md").write_text("# Deterministic Hooks\n", encoding="utf-8")
+    (top_refs / "evidence-manifest.md").write_text("# Evidence Manifest\n", encoding="utf-8")
+    (top_refs / "mechanic-contract.md").write_text("# Mechanic Contract\n", encoding="utf-8")
+    (top_refs / "asset-recovery-and-routing.md").write_text("# Asset Routing\n", encoding="utf-8")
+    (top_refs / "standards" / "feature-spec-standard.md").write_text("# Spec Standard\n", encoding="utf-8")
+
+    templates = root / "templates"
+    templates.mkdir(parents=True, exist_ok=True)
+    (templates / "bot-playtest.template.ts").write_text("// bot playtest\n", encoding="utf-8")
+
+    scripts = root / "scripts"
+    scripts.mkdir(parents=True, exist_ok=True)
+    for name in (
+        "app_probe.mjs",
+        "check_contract_sync.py",
+        "check_evidence.py",
+        "check_spec_coverage.py",
+        "inspect_web_canvas.mjs",
+        "validate_blender_asset.py",
+    ):
+        (scripts / name).write_text(f"// {name}\n", encoding="utf-8")
+
     return root
 
 
@@ -108,11 +134,27 @@ def test_modular_build_and_validation(mock_harness: Path, tmp_path: Path):
         assert val["errors"] == []
         assert val["warnings"] == []
 
-    # Core owns rules + hooks; blender owns shared references
+    # Core owns rules + hooks + portable scripts + top-level references
     assert (out_dir / "seikoagy-core" / "rules" / "AGENTS.md").is_file()
     assert (out_dir / "seikoagy-core" / "hooks.json").is_file()
+    assert (out_dir / "seikoagy-core" / "scripts" / "check_contract_sync.py").is_file()
+    assert (out_dir / "seikoagy-core" / "scripts" / "check_spec_coverage.py").is_file()
+    assert (out_dir / "seikoagy-core" / "scripts" / "app_probe.mjs").is_file()
+    assert (out_dir / "seikoagy-core" / "references" / "app-contract.md").is_file()
+    assert (out_dir / "seikoagy-core" / "references" / "deterministic-app-hooks.md").is_file()
+    assert (out_dir / "seikoagy-core" / "references" / "standards" / "feature-spec-standard.md").is_file()
+
+    # Gamedev owns portable game QA/contract scripts + game references & playtest template
     assert not (out_dir / "seikoagy-gamedev" / "hooks.json").exists()
+    assert (out_dir / "seikoagy-gamedev" / "scripts" / "inspect_web_canvas.mjs").is_file()
+    assert (out_dir / "seikoagy-gamedev" / "scripts" / "check_evidence.py").is_file()
+    assert (out_dir / "seikoagy-gamedev" / "scripts" / "app_probe.mjs").is_file()
+    assert (out_dir / "seikoagy-gamedev" / "references" / "mechanic-contract.md").is_file()
+    assert (out_dir / "seikoagy-gamedev" / "references" / "bot-playtest.template.ts").is_file()
+
+    # Blender owns shared 3D references + standalone asset validator
     assert (out_dir / "seikoagy-blender" / "references" / "polycount-budgets.md").is_file()
+    assert (out_dir / "seikoagy-blender" / "scripts" / "validate_blender_asset.py").is_file()
 
     # Root Remote-Agent discovery pointer & installers exist
     skills_json = json.loads((out_dir / ".agents" / "skills.json").read_text(encoding="utf-8"))
@@ -132,6 +174,11 @@ def test_full_profile_single_plugin(mock_harness: Path, tmp_path: Path):
     assert (out_dir / "skills" / "code-review" / "SKILL.md").is_file()
     assert (out_dir / "skills" / "gamedev-platformer" / "SKILL.md").is_file()
     assert (out_dir / "skills" / "bld-lighting" / "SKILL.md").is_file()
+    assert (out_dir / "scripts" / "app_probe.mjs").is_file()
+    assert (out_dir / "scripts" / "validate_blender_asset.py").is_file()
+    assert (out_dir / "references" / "app-contract.md").is_file()
+    assert (out_dir / "references" / "polycount-budgets.md").is_file()
+    assert (out_dir / "references" / "bot-playtest.template.ts").is_file()
     val = res["validation"]["seikoagy"]
     assert val["errors"] == []
     assert val["warnings"] == []
