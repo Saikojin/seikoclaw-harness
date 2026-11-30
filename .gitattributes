@@ -1,0 +1,3 @@
+# Preserve exact upstream bytes for SHA-256 pinned vendored bundles across Windows/macOS/Linux
+.agents/skills/*/assets/vendor/** -text
+*.bundled.js -text

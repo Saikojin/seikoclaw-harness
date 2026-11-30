@@ -39,13 +39,15 @@ Write `artifacts/evidence.json` in the target web game project before capturing:
 
 ## 2. Deterministic Test-Hook Contract
 
-Web/Three.js games expose `window.__GAME_TEST_HOOKS__` (or `window.__THREE_GAME_TEST_HOOKS__`) and `window.__GAME_DIAGNOSTICS__` (or `window.__THREE_GAME_DIAGNOSTICS__`):
+Web/Three.js games expose `window.__GAME_TEST_HOOKS__` (or `window.__THREE_GAME_TEST_HOOKS__`) and `window.__GAME_DIAGNOSTICS__` (or `window.__THREE_GAME_DIAGNOSTICS__`). For general web/desktop apps, see [references/deterministic-app-hooks.md](deterministic-app-hooks.md) (`window.__APP_TEST_HOOKS__`).
 
 ```ts
 window.__GAME_TEST_HOOKS__ = {
   seed: (value: number) => void,                     // deterministic seeded RNG
   setState: (name: string) => { state: string },     // throws on unknown state; returns { state: name }
   setPausedForScreenshot: (paused: boolean) => void, // freezes sim immediately while keeping rendering alive
+  stepFrames?: (count: number, heldKeys?: string[]) => { frame: number; dt: number }, // fixed-timestep stepping (no wall-clock drift)
+  renderOfflineAudio?: (durationMs: number, triggerEvent?: string) => Promise<{ rms: number; peak: number; clipped: boolean }>,
   setReducedMotion?: (enabled: boolean) => void,     // stabilizes ambient motion for baselines
   hideDebugUi?: (hidden: boolean) => void,           // hides lil-gui / FPS overlay during capture
 };

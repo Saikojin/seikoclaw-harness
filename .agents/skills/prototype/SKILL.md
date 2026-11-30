@@ -14,8 +14,9 @@ Identify which question is being answered — from the user's prompt, the surrou
 
 - **"Does this logic / state model feel right?"** → [LOGIC.md](LOGIC.md). Build a tiny interactive terminal app that pushes the state machine through cases that are hard to reason about on paper.
 - **"What should this look like?"** → [UI.md](UI.md). Generate several radically different UI variations on a single route, switchable via a URL search param and a floating bottom bar.
+- **"Can I interact with this feature as a standalone HTML page before wiring it into the real project/game?"** → [SANDBOX.md](SANDBOX.md). Build a zero-install, single-file `.scratch/<feature>/prototype.html` with Scenario/Stress presets (`Happy`, `Empty`, `Error`, `break-ui Worst-Case`, `10× Scale`), live parameter sliders, state/perf HUD, `window.__APP_TEST_HOOKS__`, and a one-click "Export Settled Decisions" button that feeds straight into `app_contract.json`.
 
-The two branches produce very different artifacts — getting this wrong wastes the whole prototype. If the question is genuinely ambiguous and the user isn't reachable, default to whichever branch better matches the surrounding code (a backend module → logic; a page or component → UI) and state the assumption at the top of the prototype.
+The three branches produce very different artifacts — getting this wrong wastes the whole prototype. If the question is genuinely ambiguous and the user isn't reachable, default to whichever branch better matches the surrounding code (a backend module → logic; an existing page tweak → UI; a new interactive feature or game subsystem to iron out before integration → SANDBOX) and state the assumption at the top of the prototype.
 
 ## Rules that apply to both
 

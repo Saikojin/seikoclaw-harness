@@ -1,17 +1,17 @@
-# Graph Report - SeikoClaw-Harness  (2026-11-27)
+# Graph Report - SeikoClaw-Harness  (2026-11-30)
 
 ## Corpus Check
-- 1307 files · ~1,676,257 words
+- 1315 files · ~1,685,205 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 26 file(s) not represented in the graph (top: (none) 11, .css 5, .woff2 4)
 
 ## Summary
-- 20958 nodes · 52294 edges · 855 communities (639 shown, 216 thin omitted)
-- Extraction: 93% EXTRACTED · 7% INFERRED · 0% AMBIGUOUS · INFERRED: 3831 edges (avg confidence: 0.86)
+- 21032 nodes · 52472 edges · 857 communities (627 shown, 230 thin omitted)
+- Extraction: 93% EXTRACTED · 7% INFERRED · 0% AMBIGUOUS · INFERRED: 3843 edges (avg confidence: 0.87)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `37e4fd44`
+- Built from commit: `6ab4ab5a`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -33,20 +33,20 @@
 - SeikoClaw
 - validate_glb_file
 - 🏛️ Core Principles
-- Process
-- Arena
+- HARNESS_UPGRADES_REPORT.md
+- BlendSwapClient
 - Seikojin QA Skill & Automated Gatekeeper
 - Animation Audit Playbook
 - test_skill_evals.py
 - Apple Design
-- xh
+- nu
 - scan_generated_skill.py
 - index-bLOoi8X5.js
 - Anb
 - Glossary
 - Breaking UI
 - template.sh
-- t
+- Decoration
 - validate-findings.test.cjs
 - template.ps1
 - Finding Animation Opportunities
@@ -60,12 +60,12 @@
 - Triage
 - references/patterns.md
 - seikoclaw-harness/SKILL.md
-- child
+- qu
 - ZD
 - Process
 - Steps
 - wayfinder/SKILL.md
-- gh
+- Why
 - 3. Core Tool Reference
 - Core Engineering Reference: Testing Patterns & Methodologies
 - index-Bym1AQwo.js
@@ -86,11 +86,11 @@
 - Blender Director
 - Game Systems Modeler
 - reviewer-prompt.md
-- r
-- Swarm
+- requireDom
+- Arena
 - to-spec/SKILL.md
 - apply
-- .get
+- .push
 - 5. Production Guardrails & Gameplay Architecture Patterns
 - index-0jVwK8iL.js
 - hib
@@ -102,7 +102,7 @@
 - Interrogate
 - Modernize Skill
 - Status Skill
-- synthesizer-prompt.md
+- epistemics.md
 - .resolve
 - Process
 - 🎙️ SeikoClaw Interviewer Workflow
@@ -129,9 +129,9 @@
 - Mood Board Curator (Reference & Mood Board Skill)
 - manifest.py
 - Sections
-- .copy
+- ViewDesc
 - yob
-- has
+- .toString
 - Issue tracker: Local Markdown
 - confirmed
 - Poly Haven Asset Pipeline & Cross-Engine Bridge
@@ -140,7 +140,7 @@
 - .dispatch
 - t
 - checkAndRepair
-- .push
+- compileCharString
 - check_defold_project.py
 - TemplateNamespace
 - XFAObject
@@ -151,7 +151,7 @@
 - requireReactDom_production_min
 - check_unity_project.py
 - Executor Workflow
-- process
+- .getObj
 - SeikoClaw High-Rigor Operating Directive
 - SeikoClaw Task Recap
 - SeikoClaw Task Board & DAG Frontier
@@ -164,7 +164,7 @@
 - synthesizer.md
 - Persona: Seikojin QA Engineer (The Hands)
 - health.mjs
-- 5. Production Guardrails & Gameplay Architecture Patterns
+- discovery_tax.py
 - add
 - build.mjs
 - check
@@ -176,10 +176,10 @@
 - test_outline_pick.js
 - Step
 - XFAObjectArray
-- pdf_inspector_integration.py
+- screens.mjs
 - utils.py
 - Export Pipeline
-- TaskGraph
+- TestTaskGraph
 - serve.mjs
 - readBit
 - book-to-skill
@@ -187,9 +187,9 @@
 - Section
 - tb.js
 - 1. The 12 Configurable Foundation Pillars
-- je
+- w
 - World
-- he
+- Hr
 - Mapping
 - unrealMCP
 - rationale-template.md
@@ -201,10 +201,10 @@
 - package.json
 - PartialEvaluator
 - Roblox simulator economy
-- w
+- ic
 - refresh.mjs
-- writeSync
-- Yl
+- Do
+- ue
 - replay.py
 - Mmc
 - Fragment
@@ -214,7 +214,7 @@
 - check_godot_project.py
 - Client-Side and Browser Hunting
 - The Quality Frontier: The SeikoClaw Harness Odyssey
-- Feeling Native On Mobile
+- ._check_independent_reviewer
 - Reference Image Match Workflow
 - .margin
 - camera-view.schema.json
@@ -223,7 +223,7 @@
 - Create Game Assets
 - Obsidian Bases Skill
 - Checker
-- Node
+- Behavior Trees & Utility AI
 - Defold Core
 - Master Router — Game-Development Skill Dispatcher
 - Bevy queries & scheduling detail (0.20)
@@ -232,7 +232,7 @@
 - Patterns
 - Game CG Director
 - assets.go
-- pygame Core
+- Arcade body anatomy & collision detail (Phaser 4.2)
 - Performance optimization
 - Patterns
 - Script
@@ -247,7 +247,7 @@
 - gamedev-ebitengine-game/SKILL.md
 - FPS Shooter
 - Game Jam
-- state
+- Game UI/UX
 - Area
 - LÖVE (Love2D) Core
 - Phaser 4 Arcade Physics
@@ -273,17 +273,17 @@
 - Godot 2D Movement (4.x)
 - Godot Animation (4.x)
 - .createDocumentHandler
-- architecture.json schema
+- Godot C# / .NET (4.x)
 - Godot Export & Builds (4.x)
 - Godot GDScript (4.x)
 - Godot Multiplayer (4.x high-level)
 - Godot Nodes & Scenes (4.x)
 - Godot Resources (4.x)
-- readDOMChange
+- synthesizer-prompt.md
 - Godot Shaders (4.x)
 - Godot Signals & Groups (4.x)
 - Godot TileMap (4.7 TileMapLayer)
-- Control layout & theming reference (Godot 4.7)
+- Godot UI / Control nodes (4.x)
 - Input systems
 - itch.io Publish (butler)
 - Display object types
@@ -314,7 +314,7 @@
 - Unreal Enhanced Input
 - Unreal Packaging & Cooking
 - Behavior Tree core — Blackboard, nodes, leaves, composites, decorators
-- Text and UI
+- Writing names and descriptions
 - Layout, scaling & flow — depth for `game-ui-ux`
 - Audio buses & effects reference (Godot 4.7)
 - Godot C# setup & interop reference (Godot 4.7 .NET)
@@ -323,7 +323,7 @@
 - bindEvents
 - Resource patterns reference (Godot 4.7)
 - Signal & group patterns reference (Godot 4.7)
-- Choosing boundaries
+- architecture.json schema
 - Fixed timestep, interpolation, CCD, and stability
 - Noise for terrain, biomes, and scatter
 - Puzzle board models and resolution (depth)
@@ -351,28 +351,28 @@
 - SteamPipe: advanced build scripts, branches, CI/CD, troubleshooting
 - Survival needs, crafting trees, and building (depth)
 - Tower defense balancing and pathing (depth)
-- screens.mjs
+- nuxt.mjs
 - 🧠 One-Call Dispatch Algorithm
 - Best practices & pitfalls — performance, memory, hybrid AI
 - Raster, sprite, tile, background, and UI pipeline
 - input.go
-- Game.ts
-- sync_gameplay_atlas.py
+- Game Feel
+- From a passable demo to a store that closes sales
 - config.js
 - validate_output.py
 - 3D scene & environment reference (Godot 4.7)
-- Desktop, Mobile, and Local IPC Hunting
+- ATTACK-CLASSES.md
 - Input buffering, game feel, devices, and accessibility
 - exportAll
 - Dungeon and level generation
-- ul
+- build_assets.py
 - Roblox physics queries, collision policy, and ownership
-- 2. The 5-Stage Autonomous Pipeline
+- test_economy_math.luau
 - ui_test.js
 - Roblox UI input, selection, and motion
 - RPG stats, combat, and quests (depth)
-- ViewDesc
-- init
+- .eq
+- Roblox Studio verification evidence
 - MonoBehaviour lifecycle & coroutines (Unity 6.3 LTS)
 - 4. Non-headless visual verification captures (`seikojin-qa`)
 - 🚀 Core CLI Commands
@@ -401,27 +401,27 @@
 - Utility AI system — curves, considerations, evaluator
 - Adaptive (dynamic) music
 - Art direction brief
-- get
-- .mark
-- write_numbers_iwa
+- state
+- geometry.js
+- Shader And Material Cookbook
 - Audio
 - Zoom Out Standard
 - parseTilePackets
 - Interactive rebinding & local multiplayer (Input System 1.x)
 - Event channels & runtime sets (Unity 6.3 LTS ScriptableObjects)
 - Custom BTTask in C++ (UE 5.8)
-- Selection
+- DropCursorView
 - Physics tuning
 - createGraphQuery
 - Asset rights and provenance
 - Working with custom and proprietary engines
-- parse_vdf
+- Node
 - Geometry Nodes
 - serverless.mjs
-- FontInfo
+- .parse
 - Seikojin Rules: The QA Constitution
 - Hard Surface Artist
-- LocalWriter
+- Resource Exhaustion and Availability Hunting
 - three.js scene graph, cameras & cleanup (r150+)
 - Feature Specification Standard
 - Comprehension Standard
@@ -431,7 +431,7 @@
 - .compile
 - Rhythm
 - Asset Optimization
-- Game
+- Game.ts
 - Horror Style Specialist
 - Rendering
 - Rigging
@@ -443,7 +443,7 @@
 - Realistic Style Specialist
 - Sculpting
 - Texture Workflow
-- Performance & Cost
+- Architecture
 - Animation
 - Character Artist
 - Creature Artist
@@ -511,7 +511,7 @@
 - Palette Examples
 - ORM Packing
 - Trim Sheets
-- N
+- th
 - Cartoon Style
 - Engine Import
 - Scatter Systems
@@ -522,7 +522,7 @@
 - Texel Density
 - Vehicle Proportion Blockout
 - Effigy Asset Pipeline: Local Neural 2D/3D Game Asset Foundry
-- ParseContext
+- Control layout & theming reference (Godot 4.7)
 - LOD Strategies
 - Body Proportions
 - Pins & Collision
@@ -701,70 +701,70 @@
 - bld-visual-console-eras/SKILL.md
 - voxel-characters.md
 - voxel-grid.md
-- ATTACK-CLASSES.md
-- BodyBlocks
-- ResolvedPos
+- Memory Safety, Binary, and Kernel Hunting
+- collectRoleTextures
+- AI, LLM, and Agent Hunting
 - Project
 - Show me your work
 - Godot Shading Language reference (Godot 4.7)
-- LabCS
+- ColorSpace
 - Topdown Pixel Architecture: Parametric 3D-to-2D Asset Foundry
-- geometry.js
+- .box
 - Eclipse Public License - v 2.0
 - Security Audit & Coverage Ledger Standard
 - inspect_web_canvas.mjs
 - pr/CREDITS.md
 - Word64
 - loop-me/SKILL.md
-- r
-- floorplan/SKILL.md
+- ContentMatch
+- Choosing boundaries
 - ConfigNamespace
 - The Anatomy of an Honest Office Suite: The LocalOffice Odyssey
 - inspect
 - Debug And Profile Playbook
-- requireDocuments
+- r
 - Physics bodies & space queries reference (Godot 4.7)
-- _bindElement
+- 2. The 5-Stage Autonomous Pipeline
 - Ebitengine game
 - retro/SKILL.md
-- houseIdentity4
+- Architecture and testing
 - ChunkedStream
 - XMLParserBase
 - status.py
 - Agent Self-Scheduling & Recurring Heartbeats
-- The Build Sequence
-- .eq
-- CalRGBCS
 - Building Animations
+- WidgetViewDesc
+- CalRGBCS
+- create_threejs_game.py
 - world_test.go
 - write_num_flt
 - 30-screens.js
 - tools/selftest.js
 - ELKNode
-- Patterns
+- Obsidian Atlas VTT Bridge & Scene Specification
 - ref_fs
-- .constructor
+- Obsidian CLI
 - godot.js
 - NullOptimizer
 - inspect-threejs-canvas.mjs
 - Improving Animations
 - Scope Surgeon (Minimum Fun Identifier)
 - Agent Authoring: Writing Skills, Workflows & Documents for Agents
-- requireDomParser
+- EMBEDS.md
 - 10-glossary.js
-- Build and run with Bob (Defold 1.14.0)
+- Color
 - VfxShaders.ts
-- .debug
+- Roblox DataStores: sessions, limits & metadata (current engine)
 - TextState
-- EngineAdapters
-- PolyHavenAPI
-- Schedules and ordering
+- Empty
+- Swarm
+- Create a verification skill
 - Datasets
-- Mechanic-to-UI Public Contract (`mechanic_contract.v1`)
-- Genre & Competitor Analysis
+- Mandatory Fields
+- graph-query.js
 - cc
-- Assets that belong to one game
-- CI and release automation
+- Publishing and platforms
+- balance.luau
 - Veo model profile (Gemini / Google Veo 3)
 - png.js
 - 60-export.js
@@ -772,17 +772,17 @@
 - renderEditor
 - WS
 - debug_render.js
-- z
+- databricks.md
 - VfxGeometry.ts
 - Patterns
 - investigator-prompt.md
 - test_views.js
-- Game Feel
+- .seed
 - compilerOptions
-- collectOrderedListItems
-- Learnings Skill
+- rest
+- MarkViewDesc
 - test_all_types.js
-- 5. Phased Implementation Roadmap & Verification Gates
+- AnnotationBorderStyle
 - Animation Standards Reference
 - Prompt principles
 - InputController
@@ -794,7 +794,7 @@
 - Security Audit
 - Camera systems
 - Game feel (juice)
-- PolyHavenCache
+- H3 model profile
 - pngmeta.js
 - parametric-topdown-pixel-architecture/README.md
 - Parametric 2D Topdown Pixel Architecture (Web App)
@@ -802,25 +802,25 @@
 - ProceduralVfxTextures.ts
 - 3. Core GLSL Building Blocks
 - toast
-- Shader And Material Cookbook
+- .color
 - AAA VFX Geometry, Dynamic Trails, Character Coupling & Audio Sync
-- Agent
+- pi-tools.md
 - .resolve
-- Protocols, RPC, and Messaging Hunting
-- Behavior trees, FSMs, and the blackboard
+- Ads, purchases and store services
+- linear.md
 - AAA VFX Architecture — Choreography, Topologies, and HDR 2-Pass Pipeline
-- match_local_path
-- Why
+- CompositionViewDesc
+- transform
 - check_class_names
 - Camera vocabulary
 - SeikoClaw Goal Prompter & Contract Enforcer
 - Supply Chain and Release Hunting
 - HTTP-Protocol and Authentication Hunting
 - Bevy ECS
-- Arcade body anatomy & collision detail (Phaser 4.2)
+- Core Engineering Reference: Accessibility (a11y) Checklist
 - Seikoclaw Operating Map
 - Seikoclaw Red Team (Assumption Checker)
-- LocalMindProvider
+- HeuristicFallbackProvider
 - TestGameplayAtlasDB
 - Technical Art For Three.js Games
 - Visual Scorecard
@@ -837,23 +837,24 @@
 - Genre Design Patterns
 - Test-Driven Development
 - Three.js AAA VFX Builder & Starter Kit
-- Seikoclaw Browser QA Workflow
+- Deterministic App & Game Test Hooks (`__APP_TEST_HOOKS__` / `__GAME_TEST_HOOKS__`)
 - SeikoClaw Harness Router
-- code-archaeology.md
-- datadog.md
-- sentry.md
-- DeviceCmykCS
+- orientation.py
+- .ext_target
+- Maintain a verification skill
+- Ref
 - Agent Guardrails & Command Denylist
 - args.js
 - Before Building (Instant Gut-Check)
 - Three.js Debug & Performance Profiler
 - Interviewer Skill
-- View Types
-- Playtest Feedback Loop
+- read_text
+- TestVibeMotionSidecar
 - Architect Workflow
-- SelectionState
-- dispose.ts
+- is_hidden
+- Issue
 - 1. Harness Evaluation, Intentional Decisions, and Architectural Consolidation
+- strip_comment
 
 ## God Nodes (most connected - your core abstractions)
 1. `Anb()` - 383 edges
@@ -882,7 +883,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (855 total, 216 thin omitted)
+## Communities (857 total, 230 thin omitted)
 
 ### Community 0 - "3. Core Tool Reference"
 Cohesion: 0.10
@@ -905,20 +906,20 @@ Cohesion: 0.11
 Nodes (19): 1. System Architecture & Connection Protocol, 2. Project Setup & Quickstart, 3. Core Tool Reference, 4. Production Pipelines, 5. Execution Rules & Best Practices, 6. Troubleshooting & Health Checks, A. GameObject & Hierarchy Management, B. Component Authoring & Property Manipulation (+11 more)
 
 ### Community 5 - "🎖️ Upstream Creators & Maintainers"
-Cohesion: 0.08
-Nodes (23): wayfinder(), 10. Dave Rensin, Jim Quinn, Elise Ewing & The Google Elephant-Goldfish Model Contributors ([google/elephant-goldfish-model](https://github.com/google/elephant-goldfish-model)), 11. Arjun ([@arjun988](https://github.com/arjun988)) & the blender-skills Contributors ([arjun988/blender-skills](https://github.com/arjun988/blender-skills)), 13. Steph Ango ([@kepano](https://github.com/kepano)) & the Obsidian Team ([kepano/obsidian-skills](https://github.com/kepano/obsidian-skills)), 14. SifuInTheShell & the Effigy Contributors ([SifuInTheShell/Effigy](https://github.com/SifuInTheShell/Effigy)), 16. Majid Manzarpour ([@majidmanzarpour](https://github.com/majidmanzarpour)) & the `threejs-game-skills` Contributors ([majidmanzarpour/threejs-game-skills](https://github.com/majidmanzarpour/threejs-game-skills)), 17. OpenDCAI & the `GameFactory-3A` (`3AGameFactory` / `3AGameFactory-Motion`) Contributors ([OpenDCAI/GameFactory-3A](https://github.com/OpenDCAI/GameFactory-3A)), 1. Matt Pocock ([@mattpocockuk](https://github.com/mattpocock)) (+15 more)
+Cohesion: 0.13
+Nodes (15): wayfinder(), 10. Dave Rensin, Jim Quinn, Elise Ewing & The Google Elephant-Goldfish Model Contributors ([google/elephant-goldfish-model](https://github.com/google/elephant-goldfish-model)), 11. Arjun ([@arjun988](https://github.com/arjun988)) & the blender-skills Contributors ([arjun988/blender-skills](https://github.com/arjun988/blender-skills)), 13. Steph Ango ([@kepano](https://github.com/kepano)) & the Obsidian Team ([kepano/obsidian-skills](https://github.com/kepano/obsidian-skills)), 14. SifuInTheShell & the Effigy Contributors ([SifuInTheShell/Effigy](https://github.com/SifuInTheShell/Effigy)), 16. Majid Manzarpour ([@majidmanzarpour](https://github.com/majidmanzarpour)) & the `threejs-game-skills` Contributors ([majidmanzarpour/threejs-game-skills](https://github.com/majidmanzarpour/threejs-game-skills)), 1. Matt Pocock ([@mattpocockuk](https://github.com/mattpocock)), 2. David Andrej ([@davidandrej](https://github.com/davidandrej)) (+7 more)
 
 ### Community 6 - "Game Tooling Catalog & Architectural Blueprints"
 Cohesion: 0.04
 Nodes (44): Pillar 1: Spatial & World Authoring, Pillar 2: Visual Asset Preprocessing & Generation, Pillar 3: Sensory & Audio Workbenches, Pillar 4: Animation, Puppets & Rigging, Pillar 5: Content, Lore & Data Validation, Pillar 6: Developer Staging, Math Simulators & Test Infrastructure, Second-Layer Technical Question Bank, 1. Biome & Map Generator Workbench (`generator_workbench.html`) (+36 more)
 
 ### Community 7 - "source-playbook.md"
-Cohesion: 0.07
-Nodes (21): Common pitfalls, How to search it, Investigation patterns that tend to pay off, What good evidence looks like here, What this source contains, What to return, Common pitfalls, How to search it (+13 more)
+Cohesion: 0.06
+Nodes (25): Common pitfalls, How to search it, What good evidence looks like here, What this source contains, What to return, Common pitfalls, How to search it, What good evidence looks like here (+17 more)
 
 ### Community 8 - "book-to-skill/README.md"
-Cohesion: 0.12
-Nodes (14): 404 — this page turned to a blank chapter, ❓ FAQ, ⚙️ How it works, 🏢 Beyond books, ⚖️ Copyright & fair use, ❓ FAQ, ⚙️ How it works, 📥 Install (+6 more)
+Cohesion: 0.09
+Nodes (17): 404 — this page turned to a blank chapter, ❓ FAQ, ⚙️ How it works, 📤 Publish your generated skill (optional), 🚀 Usage, 💬 What people do with it, 🏢 Beyond books, ⚖️ Copyright & fair use (+9 more)
 
 ### Community 9 - "8. Task specifications"
 Cohesion: 0.06
@@ -941,44 +942,44 @@ Cohesion: 0.06
 Nodes (23): Game Design Critic — Game-Aware Grilling Persona, Key Architectural Decisions Made:, Question, Resolution, Key Architectural Decisions Made:, Key Architectural Decisions Made:, Question, Resolution (+15 more)
 
 ### Community 15 - "SeikoClaw"
-Cohesion: 0.04
-Nodes (14): 1. Autonomous Loop Architecture (`loop_until_goal`), 2. Watchdog & Circuit-Breaker Integration (`HealthPatrol`), 3. Secrets Vault & SQLite Schema Alignment, 4. Workspace Portability & Environment Configuration, 5. Persistence Layer Consolidation, 6. Hybrid DAG Gating Enforcement on Frontier, 7. Dependency Manifestation & Packaging, 8. LLM Abstraction for Background Cognitive Loops (+6 more)
+Cohesion: 0.05
+Nodes (11): 1. Autonomous Loop Architecture (`loop_until_goal`), 3. Secrets Vault & SQLite Schema Alignment, 4. Workspace Portability & Environment Configuration, 5. Persistence Layer Consolidation, 6. Hybrid DAG Gating Enforcement on Frontier, 7. Dependency Manifestation & Packaging, 8. LLM Abstraction for Background Cognitive Loops, Deep Dive: Analysis & Remediation Plan (+3 more)
 
 ### Community 16 - "validate_glb_file"
 Cohesion: 0.08
-Nodes (10): _check_chirality_pairs(), _check_glb_winding(), main(), _read_glb_accessor(), validate_active_scene(), validate_bpy_mesh_object(), validate_glb_file(), ValidationResult (+2 more)
+Nodes (9): _check_chirality_pairs(), _check_glb_winding(), _read_glb_accessor(), validate_active_scene(), validate_bpy_mesh_object(), validate_glb_file(), ValidationResult, TestGLBValidator (+1 more)
 
 ### Community 17 - "🏛️ Core Principles"
 Cohesion: 0.07
 Nodes (29): 10. Build the Lever (`principle-build-the-lever`), 11. Model the Domain (`principle-model-the-domain`), 12. Boundary Discipline (`principle-boundary-discipline`), 13. Type System Discipline (`principle-type-system-discipline`), 14. Make Operations Idempotent (`principle-make-operations-idempotent`), 15. Migrate Callers Then Delete Legacy APIs (`principle-migrate-callers-then-delete-legacy-apis`), 16. Separate Before Serializing Shared State (`principle-separate-before-serializing-shared-state`), 17. Prove It Works (`principle-prove-it-works`) (+21 more)
 
-### Community 18 - "Process"
-Cohesion: 0.07
-Nodes (27): 1. State the question, 2. Pick the language, 3. Isolate the logic in a portable module, 4. Build the smallest TUI that exposes the state, 5. Make it runnable in one command, 6. Hand it over, 7. Capture the answer and the prototype, Anti-patterns (+19 more)
+### Community 18 - "HARNESS_UPGRADES_REPORT.md"
+Cohesion: 0.04
+Nodes (41): Coverage Loop Skill ("Make Tests the Specification"), Goal, Workflow, Steps, 1. State the question, 2. Pick the language, 3. Isolate the logic in a portable module, 4. Build the smallest TUI that exposes the state (+33 more)
 
-### Community 19 - "Arena"
-Cohesion: 0.18
-Nodes (10): Arena, Models, Outputs, Phase A: Frame, Phase B: Fan out, Phase C: Cross-judge, Phase D: Pick a base, Phase E: Graft (+2 more)
+### Community 19 - "BlendSwapClient"
+Cohesion: 0.10
+Nodes (3): Core MCP Tools, BlendSwapClient, BlendSwapError
 
 ### Community 20 - "Seikojin QA Skill & Automated Gatekeeper"
-Cohesion: 0.17
-Nodes (12): 1. QA Strategist (Brain - Planning Phase), 2. QA Engineer (Hands - Execution & Gate Certification), 3. Adversarial Interrogator (Red-Team Reviewer), 🎯 Adaptive Stack Selection Matrix, Bad Verdict (Subjective, Non-Actionable — REJECTED), Core Rules (The QA Constitution), Good Verdict (Seikojin Compliant — ACCEPTED), Overview (+4 more)
+Cohesion: 0.13
+Nodes (15): 1. QA Strategist (Brain - Planning Phase), 2. QA Engineer (Hands - Execution & Gate Certification), 2. The `[E2E_CONTRACT]` Schema in `task.md` & QA Tickets, 3. Adversarial Interrogator (Red-Team Reviewer), 3. The QA Test Agent Execution Runbook, 🎯 Adaptive Stack Selection Matrix, Bad Verdict (Subjective, Non-Actionable — REJECTED), Core Rules (The QA Constitution) (+7 more)
 
 ### Community 21 - "Animation Audit Playbook"
-Cohesion: 0.18
-Nodes (9): 1. Purpose & frequency, 3. Physicality & origin, 4. Interruptibility, 6. Accessibility, 7. Cohesion & tokens, 8. Missed opportunities, Animation Audit Playbook, Notes for the plan author (+1 more)
+Cohesion: 0.13
+Nodes (12): Hold to confirm, 5. Easing and duration — or a spring, 1. Purpose & frequency, 2. Easing & duration, 3. Physicality & origin, 4. Interruptibility, 6. Accessibility, 7. Cohesion & tokens (+4 more)
 
 ### Community 22 - "test_skill_evals.py"
-Cohesion: 0.10
-Nodes (20): compute_token_frequencies(), detect_collisions(), load_all_skills(), parse_skill_file(), route_query(), run_eval_cases(), score_skill_against_query(), strip_fenced_blocks() (+12 more)
+Cohesion: 0.11
+Nodes (21): compute_token_frequencies(), detect_collisions(), load_all_skills(), main(), parse_skill_file(), route_query(), run_eval_cases(), score_skill_against_query() (+13 more)
 
 ### Community 23 - "Apple Design"
 Cohesion: 0.10
 Nodes (20): 10. Gesture design details (the "feel" checklist), 11. Frame-level smoothness, 12. Materials & depth — translucency conveys hierarchy, 13. Multimodal feedback — motion + sound + haptics, 14. Reduced motion & accessibility, 15. Typography — optical sizing, tracking, leading, 16. Design foundations — the eight principles, 17. Process (+12 more)
 
-### Community 24 - "xh"
-Cohesion: 0.11
-Nodes (23): 10. Status bar color doesn't match, 11. Right in Chrome, wrong on phone, 1. Hover state stuck after tap, 2. Gray/blue flash on tap, 3. Layout has the wrong height, 4. Page zooms into the input, 5. Tap feels laggy, 6. Pull-to-refresh hijacks scroll (+15 more)
+### Community 24 - "nu"
+Cohesion: 0.10
+Nodes (34): 10. Status bar color doesn't match, 1. Hover state stuck after tap, 2. Gray/blue flash on tap, 4. Page zooms into the input, 5. Tap feels laggy, 6. Pull-to-refresh hijacks scroll, 7. Content stops at the notch, 9. Carousel scrolls vertically (+26 more)
 
 ### Community 25 - "scan_generated_skill.py"
 Cohesion: 0.16
@@ -986,7 +987,7 @@ Nodes (14): is_invisible_codepoint(), sanitize_extracted_text(), _collect_skill_
 
 ### Community 26 - "index-bLOoi8X5.js"
 Cohesion: 0.00
-Nodes (676): add(), addCellToColumnIndex(), addCellToIndex(), addChildElement(), addCustomProperty(), addDefaultRelationships(), addFooterToDocument(), addHeaderFooterGroup() (+668 more)
+Nodes (845): Service-worker and browser-storage attack classes (subagent_type: `general`), Regular Expression Functions, ab2a(), addCellToColumnIndex(), addCellToIndex(), addChildElement(), addCustomProperty(), addDefaultRelationships() (+837 more)
 
 ### Community 27 - "Anb"
 Cohesion: 0.02
@@ -997,16 +998,16 @@ Cohesion: 0.11
 Nodes (18): Animation Vocabulary, Easing — how speed changes over an animation, Entrances & Exits — how elements appear and disappear, Examples, Feedback & Interaction — responding to the user's actions, Glossary, Initial Response, Instructions (+10 more)
 
 ### Community 29 - "Breaking UI"
-Cohesion: 0.13
-Nodes (14): Breaking UI, Failure signatures, Hard Rules, Initial Response, Invocation Variants, Operating Posture, Phase 2 — Build the worst case, Phase 3 — Wire the toggle (+6 more)
+Cohesion: 0.12
+Nodes (21): Breaking UI, Hard Rules, Initial Response, Invocation Variants, Operating Posture, Part 1 — What broke, Part 2 — Decisions for you, Part 3 — What held up (+13 more)
 
 ### Community 30 - "template.sh"
 Cohesion: 0.23
 Nodes (17): ask(), ask_secret(), banner(), _clear(), _existing(), finish(), pause(), set_secret() (+9 more)
 
-### Community 31 - "t"
-Cohesion: 0.04
-Nodes (45): captureTransaction(), Command, createAssigner(), createSizePropertyCheck(), enter(), first$1(), __generator(), c() (+37 more)
+### Community 31 - "Decoration"
+Cohesion: 0.09
+Nodes (5): compareObjs(), Decoration, InlineType, NodeType, WidgetType
 
 ### Community 32 - "validate-findings.test.cjs"
 Cohesion: 0.06
@@ -1029,8 +1030,8 @@ Cohesion: 0.12
 Nodes (16): 1. Frequency — how often will a user see this?, 2. Purpose — why does this animate?, 3. Speed — can it stay inside budget?, 4. Function — does motion help or hinder here?, Finding Animation Opportunities, Hard Rules, Initial Response, Operating Posture (+8 more)
 
 ### Community 35 - "Animation Recipes"
-Cohesion: 0.13
-Nodes (15): Accordion / collapse, Animation Recipes, Button press, Drag to dismiss, Drawer / sheet, Dropdown, popover, menu, select, Hold to confirm, Masking a crossfade that won't settle (+7 more)
+Cohesion: 0.12
+Nodes (14): Accordion / collapse, Animation Recipes, Button press, Drag to dismiss, Drawer / sheet, Dropdown, popover, menu, select, Masking a crossfade that won't settle, Modal (+6 more)
 
 ### Community 36 - "feature-map-example/README.md"
 Cohesion: 0.12
@@ -1065,12 +1066,12 @@ Cohesion: 0.10
 Nodes (21): Contract, Mode wording, Prompt composition, Reference binding, Seedance model profile, Sequential shots, Boundary validation, Branded types (+13 more)
 
 ### Community 44 - "seikoclaw-harness/SKILL.md"
-Cohesion: 0.05
-Nodes (30): ADR Skill, Goal, Steps, Codebase Design, Workflow, Coverage Loop Skill, Goal, Workflow (+22 more)
+Cohesion: 0.03
+Nodes (55): ADR Skill, Goal, Steps, Codebase Design, Workflow, Goal, Skill Distribution & Sync Workflow, Workflow (+47 more)
 
-### Community 45 - "child"
-Cohesion: 0.04
-Nodes (83): addColumn(), addColumnAfter(), addColumnBefore(), addContext(), addRow(), addRowAfter(), addRowBefore(), appendContentNode() (+75 more)
+### Community 45 - "qu"
+Cohesion: 0.11
+Nodes (24): aa(), af(), Be(), nf(), Nh(), Oh(), Ph(), qu() (+16 more)
 
 ### Community 46 - "ZD"
 Cohesion: 0.01
@@ -1088,9 +1089,9 @@ Nodes (11): 1. Detect the environment, 2. Install dependency-cruiser, 3. Write t
 Cohesion: 0.17
 Nodes (11): Chart the map, Fog of war, Invocation, Out of scope, Plan, don't do, Refer by name, The Map, The map body (+3 more)
 
-### Community 50 - "gh"
-Cohesion: 0.08
-Nodes (23): 📤 Publish your generated skill (optional), 🚀 Usage, 💬 What people do with it, Vendored scripts, Preserve concurrent writes and child changes, Read both pending mechanisms, What the service guards, Vendored scripts (+15 more)
+### Community 50 - "Why"
+Cohesion: 0.09
+Nodes (21): Vendored scripts, Preserve concurrent writes and child changes, Read both pending mechanisms, What the service guards, Vendored scripts, Sources Consulted, Common Failure Modes to Avoid, Discovery (+13 more)
 
 ### Community 51 - "3. Core Tool Reference"
 Cohesion: 0.10
@@ -1102,7 +1103,7 @@ Nodes (9): 🏗️ 1. The Test Pyramid (80 / 15 / 5), 📐 2. Essential Testing 
 
 ### Community 53 - "index-Bym1AQwo.js"
 Cohesion: 0.03
-Nodes (70): aa(), an(), Ao(), Bc(), bf(), bl(), bp, $c() (+62 more)
+Nodes (89): it(), aa(), ad(), an(), Ao(), Bc(), bp, $c() (+81 more)
 
 ### Community 54 - "3. Core Tool Reference"
 Cohesion: 0.10
@@ -1129,8 +1130,8 @@ Cohesion: 0.18
 Nodes (10): Communication artifacts, Content, Filler, Jargon, Language, Patterns to detect and fix, Plain speech, Process (+2 more)
 
 ### Community 60 - "push"
-Cohesion: 0.01
-Nodes (449): Regular Expression Functions, accepts(), add_rels(), addColSpan(), addExtensions(), addNode(), Be(), Blockquote (+441 more)
+Cohesion: 0.02
+Nodes (416): a2u(), add_rels(), areSearchParamsEqual(), Base64_encode(), Be(), blobify(), blockRangeFor(), book_append_sheet() (+408 more)
 
 ### Community 61 - "Supported Slash Commands & Syntaxes"
 Cohesion: 0.22
@@ -1146,11 +1147,11 @@ Nodes (9): Challenge against the glossary, Cross-reference with code, Discuss co
 
 ### Community 64 - "codex-tools.md"
 Cohesion: 0.07
-Nodes (23): 1. Interview the repo, not the user, 2. Generate the skill, 3. Seed the feature map, 4. Prove the generated skill before handing it over, 5. Offer the maintenance loop, Create a verification skill, Edit scope, Maintain a verification skill (+15 more)
+Nodes (26): How, Models, Output Format, Step 1. Assess Complexity, Step 2a. Explore (complex questions only), Step 2b. Direct Explain (simple questions), Step 3. Synthesize (complex questions only), Step 4. Present (+18 more)
 
 ### Community 65 - "os"
 Cohesion: 0.02
-Nodes (40): find_harness_root(), main(), default_output_dir(), AutoCapture, main(), Decisions, ContextEngine, OpenbrainEngine (+32 more)
+Nodes (42): find_harness_root(), main(), default_output_dir(), AutoCapture, main(), Decisions, 2. Watchdog & Circuit-Breaker Integration (`HealthPatrol`), Executive Summary & Comparison Chart (+34 more)
 
 ### Community 66 - "Filtering Principles"
 Cohesion: 0.20
@@ -1158,7 +1159,7 @@ Nodes (9): Filtering Principles, Hypothetical vs. Actual, "I Would Have Done It 
 
 ### Community 67 - "pdf.worker.min-DKQKFyKK.js"
 Cohesion: 0.01
-Nodes (186): Step 2 — Extract text from the source documents, Pitfalls, Default Summary Formulas, accept(), ADBE_JSConsole, ADBE_JSDebugger, addChildren(), _addNamespacePrefix() (+178 more)
+Nodes (196): m(), accept(), ADBE_JSConsole, ADBE_JSDebugger, _addNamespacePrefix(), _addPixels(), _addPixelsNeg(), addString() (+188 more)
 
 ### Community 68 - "Blender Director"
 Cohesion: 0.07
@@ -1172,33 +1173,33 @@ Nodes (8): 1. Combat & TTK, 2. Progression Curves, Core Capabilities, Dashboard 
 Cohesion: 0.22
 Nodes (8): Code Quality Lens, Code Under Review, Instructions, Intent, Output, Review Rubric, What Makes a Good Finding, What to Avoid
 
-### Community 71 - "r"
-Cohesion: 0.01
-Nodes (454): Gu(), zt(), de(), A(), aoa_to_sheet(), App(), asyncGeneratorStep(), _asyncToGenerator() (+446 more)
+### Community 71 - "requireDom"
+Cohesion: 0.02
+Nodes (348): Gu(), zt(), de(), A(), a2s(), aoa_to_sheet(), b(), Base64_decode() (+340 more)
 
-### Community 72 - "Swarm"
-Cohesion: 0.10
-Nodes (17): Reasoning effort, `FINDINGS-DETAIL.md`, `NEEDS-VALIDATION.md`, Phase 6: Produce target-neutral reports from final records, `REPORT.md`, Reasoning effort, Reasoning effort, Models (+9 more)
+### Community 72 - "Arena"
+Cohesion: 0.09
+Nodes (20): Arena, Models, Outputs, Phase A: Frame, Phase B: Fan out, Phase C: Cross-judge, Phase D: Pick a base, Phase E: Graft (+12 more)
 
 ### Community 73 - "to-spec/SKILL.md"
 Cohesion: 0.22
 Nodes (8): Core Intent & Problem Statement, Further Notes, Implementation Decisions, Out of Scope, Process, Solution, Testing Decisions, User Stories
 
 ### Community 74 - "apply"
-Cohesion: 0.03
-Nodes (94): _$1(), allKeys(), apply(), baseCreate(), baseIteratee(), bindAll, cb(), chain() (+86 more)
+Cohesion: 0.05
+Nodes (62): _$1(), allKeys(), apply(), baseCreate(), baseIteratee(), bindAll, cb(), chainResult() (+54 more)
 
-### Community 75 - ".get"
-Cohesion: 0.03
-Nodes (52): Triage order, #a(), addString(), Annotation, AnnotationBorderStyle, ButtonWidgetAnnotation, CaretAnnotation, charsToGlyphs() (+44 more)
+### Community 75 - ".push"
+Cohesion: 0.02
+Nodes (83): #a(), addChildren(), adjustMapping(), Annotation, ButtonWidgetAnnotation, _cache(), calculationOrderIds(), CaretAnnotation (+75 more)
 
 ### Community 76 - "5. Production Guardrails & Gameplay Architecture Patterns"
-Cohesion: 0.09
-Nodes (22): 1. System Architecture & Connection Protocol, 2. Core Tool Reference, 3. Production Pipelines, 4. Execution Rules & Best Practices, 5. Production Guardrails & Gameplay Architecture Patterns, 6. Troubleshooting & Common Failure Modes, A. Chaos Physics & Projectile Collision Discipline, A. Level Layout & Actor Management (+14 more)
+Cohesion: 0.04
+Nodes (46): 1. System Architecture & Connection Protocol, 2. Core Tool Reference, 3. Production Pipelines, 4. Execution Rules & Best Practices, 5. Production Guardrails & Gameplay Architecture Patterns, 6. Troubleshooting & Common Failure Modes, A. Chaos Physics & Projectile Collision Discipline, A. Level Layout & Actor Management (+38 more)
 
 ### Community 77 - "index-0jVwK8iL.js"
 Cohesion: 0.02
-Nodes (221): it(), qr(), ll(), pd(), Ic(), Zd(), _a(), Aa() (+213 more)
+Nodes (189): qr(), el(), _a(), Aa(), ac(), ad(), Af(), ai() (+181 more)
 
 ### Community 78 - "hib"
 Cohesion: 0.05
@@ -1206,7 +1207,7 @@ Nodes (81): ate(), bkb(), Bte(), Cob(), ct(), cte(), cv(), Dre() (+73 more)
 
 ### Community 79 - "Process"
 Cohesion: 0.12
-Nodes (14): 1. Pin the fixed point, 2. Identify the spec source, 3. Identify the standards sources, 4. Spawn both sub-agents in parallel, 5. Aggregate, 6. Definition of Done Clearance, Process, Why two axes (+6 more)
+Nodes (14): 1. Pin the fixed point, 2. Identify the spec source, 3. Identify the standards sources, 4. Spawn both sub-agents in parallel, 5. Aggregate & Filter Noise ("Failure Scenario or Drop It"), 6. Definition of Done Clearance, Process, Why two axes (+6 more)
 
 ### Community 80 - "Figure it out"
 Cohesion: 0.25
@@ -1217,8 +1218,8 @@ Cohesion: 0.25
 Nodes (7): Adaptive Modules (Included Only When Relevant):, Core Required Modules:, GDD Generator (Game Design Document Skill), Inputs Ingested, Modular GDD Structure, Persona & Purpose, Workflow
 
 ### Community 82 - "pt"
-Cohesion: 0.36
-Nodes (13): B. 46 Architectural Typologies (`--type`), block(), buildArchetype4(), dock(), fortress(), foundation(), gate(), greenhouse() (+5 more)
+Cohesion: 0.26
+Nodes (22): B. 46 Architectural Typologies (`--type`), barrel(), block(), bottle(), buildArchetype4(), crate(), dock(), fortress() (+14 more)
 
 ### Community 83 - "Adb"
 Cohesion: 0.01
@@ -1236,13 +1237,13 @@ Nodes (7): Anti-Patterns, Checklists, Goal, Modernize Skill, Quick Start, The Mi
 Cohesion: 0.25
 Nodes (7): Anti-Patterns, Checklists, Context Monitoring, Goal, Quick Start, Status Skill, Workflows
 
-### Community 87 - "synthesizer-prompt.md"
-Cohesion: 0.08
-Nodes (24): 1. Direct, 2. Supported, 3. Inferred, 4. Speculative, 5. Unknown, Avoid rationalization, Calibration Check Before Finalizing, Claims about human decisions (+16 more)
+### Community 87 - "epistemics.md"
+Cohesion: 0.12
+Nodes (16): 1. Direct, 2. Supported, 3. Inferred, 4. Speculative, 5. Unknown, Avoid rationalization, Calibration Check Before Finalizing, Claims about human decisions (+8 more)
 
 ### Community 88 - ".resolve"
-Cohesion: 0.03
-Nodes (180): after(), apply$1(), areListTypesCompatible(), arrow(), arrow$1(), atBlockEnd(), atBlockStart(), atEndOfCell() (+172 more)
+Cohesion: 0.01
+Nodes (337): addColSpan(), addColumn(), addColumnAfter(), addColumnBefore(), addContext(), addRange(), addRow(), addRowAfter() (+329 more)
 
 ### Community 89 - "Process"
 Cohesion: 0.29
@@ -1258,39 +1259,39 @@ Nodes (6): ADR Format, Numbering, Optional sections, Template, What qualifies, W
 
 ### Community 92 - "numpy"
 Cohesion: 0.05
-Nodes (58): arm_vectors(), measure_arm_dofs(), solve_arm(), residual(), _aim_child(), aim_directions(), aim_point(), _aim_target() (+50 more)
+Nodes (57): arm_vectors(), measure_arm_dofs(), solve_arm(), residual(), _aim_child(), aim_directions(), aim_point(), _aim_target() (+49 more)
 
 ### Community 93 - "rigging_utils/__init__.py"
 Cohesion: 0.04
-Nodes (40): validate_tree(), BodyFrame, CreatureMesh, _merge(), point_to_segment_distance(), ReferenceRig, vertex_adjacency(), weld() (+32 more)
+Nodes (39): BodyFrame, CreatureMesh, _merge(), point_to_segment_distance(), ReferenceRig, vertex_adjacency(), weld(), weld_by_node() (+31 more)
 
 ### Community 94 - "rubric.md"
 Cohesion: 0.29
 Nodes (6): Complexity Budget, Correctness, Root Causes vs. Symptoms, Security, Structural Integrity, Verification
 
 ### Community 95 - "program.py"
-Cohesion: 0.07
-Nodes (48): 5. Easing and duration — or a spring, 2. Easing & duration, Easing, Linear, foot_orientation(), hand_arc(), ease(), effector_events() (+40 more)
+Cohesion: 0.08
+Nodes (44): foot_orientation(), hand_arc(), ease(), effector_events(), effector_tip(), _fine_grid(), _flexion(), gait_plants() (+36 more)
 
 ### Community 96 - "finite_number"
 Cohesion: 0.05
-Nodes (42): sha256(), containment_summary(), enclosure_evidence(), enclosure_report(), enforce_joint_containment(), evaluate_rig(), inside_mesh(), MeshContainment (+34 more)
+Nodes (43): sha256(), containment_summary(), enclosure_evidence(), enclosure_report(), enforce_joint_containment(), evaluate_rig(), inside_mesh(), JointContainmentError (+35 more)
 
 ### Community 97 - "Pb"
 Cohesion: 0.01
 Nodes (307): _6b(), A3b(), a6b(), a7b(), ACd(), aE(), AGb(), aib() (+299 more)
 
 ### Community 98 - "Seikoclaw Ingestor (Heavy File Ingestion)"
-Cohesion: 0.15
+Cohesion: 0.16
 Nodes (11): Defuddle, Output formats, SeikoClaw Integration Patterns, Usage, Boundaries, Goal, Output Format, Required Inputs (+3 more)
 
 ### Community 99 - "new_buf"
-Cohesion: 0.03
-Nodes (135): bt(), buf_array(), evert(), guess_property_type(), new_buf(), write_Bes(), write_biff2_buf(), write_BIFF2BERR() (+127 more)
+Cohesion: 0.04
+Nodes (124): bt(), new_buf(), safe1904(), write_Bes(), write_biff2_buf(), write_BIFF2BERR(), write_BIFF2Cell(), write_BIFF2INT() (+116 more)
 
 ### Community 100 - "common.mjs"
 Cohesion: 0.03
-Nodes (99): argv, G, here, kind, limit, q, relPath(), AGENTS (+91 more)
+Nodes (99): relPath(), AGENTS, CLI_NAMES, cliLabel(), DETECT, detectAgent(), block(), excludeLocally() (+91 more)
 
 ### Community 101 - "Seikoclaw Shipper"
 Cohesion: 0.29
@@ -1338,31 +1339,27 @@ Nodes (5): Core Capabilities, Mood Board Curator (Reference & Mood Board Skill),
 
 ### Community 112 - "manifest.py"
 Cohesion: 0.07
-Nodes (32): _budgets(), build_manifest(), canonical_json(), _commit(), _fail(), _hashes(), _identifier(), main() (+24 more)
+Nodes (33): _budgets(), build_manifest(), canonical_json(), _commit(), _fail(), _hashes(), _identifier(), main() (+25 more)
 
 ### Community 113 - "Sections"
 Cohesion: 0.33
 Nodes (5): Evidence, Guidance, Merge Danger, Sections, Summary
 
-### Community 114 - ".copy"
-Cohesion: 0.06
-Nodes (34): addRange(), addToFragment(), addToSibling(), canAppendWithSubstitutedLinebreaks(), checkJoin(), closeFragment(), closeNodeStart(), closeRange() (+26 more)
-
 ### Community 115 - "yob"
 Cohesion: 0.03
 Nodes (94): A4b(), apb(), Ard(), B3b(), BOb(), bOd(), brd(), C3b() (+86 more)
 
-### Community 116 - "has"
-Cohesion: 0.02
-Nodes (41): Phase 1 — Map the surface, addNode(), addTopLevelNode(), BooleanElement, calculationOrderIds(), Catalog, addPageDict(), parseNestedOrder() (+33 more)
+### Community 116 - ".toString"
+Cohesion: 0.04
+Nodes (18): addNode(), addTopLevelNode(), BooleanElement, DateElement, DateTime, Decimal, fingerprints(), hexString() (+10 more)
 
 ### Community 117 - "Issue tracker: Local Markdown"
 Cohesion: 0.33
 Nodes (5): Conventions, Issue tracker: Local Markdown, Wayfinding operations, When a skill says "fetch the relevant ticket", When a skill says "publish to the issue tracker"
 
 ### Community 118 - "confirmed"
-Cohesion: 0.06
-Nodes (46): Cloud and Deployment Hunting, Configuration and secret lifecycle attack classes (subagent_type: `general`), Container and orchestration attack classes (subagent_type: `general`), Core discipline (include in every agent prompt for this domain), Ingress, network, and control-plane attack classes (subagent_type: `general`), Managed storage, events, and edge attack classes (subagent_type: `general`), Universal moves (apply across the above), Validation rules (apply before reporting ANY finding here) (+38 more)
+Cohesion: 0.09
+Nodes (36): Core hunting method — include in every hunter prompt, Core validation rules — include in every hunter prompt, Coverage-critic waves, Local validation boundaries, Parent consolidation and ledger update, Phase 2: Run coverage-led hunting waves, Promotion procedure — copy this promotion procedure verbatim into every hunter prompt, Required hunter prompt (+28 more)
 
 ### Community 119 - "Poly Haven Asset Pipeline & Cross-Engine Bridge"
 Cohesion: 0.13
@@ -1378,19 +1375,19 @@ Nodes (4): Information leakage, Pass-through method, Shallow module, Temporal de
 
 ### Community 122 - ".dispatch"
 Cohesion: 0.04
-Nodes (38): applyRule(), capturePaste(), clearContent(), closeHistory(), colCount(), columnResizing(), createNodeFromContent(), createRuleTransaction() (+30 more)
+Nodes (59): accepts(), addToGroups(), applyRule(), buildProps(), can(), closeHistory(), colCount(), columnResizing() (+51 more)
 
 ### Community 123 - "t"
-Cohesion: 0.17
-Nodes (45): Qp(), Ap(), au(), ba(), g(), gp, h(), hp (+37 more)
+Cohesion: 0.12
+Nodes (55): Qp(), Ap(), au(), ba(), bf(), bl(), g(), gp (+47 more)
 
 ### Community 124 - "checkAndRepair"
-Cohesion: 0.02
-Nodes (53): Overview, Prerequisites, Steps, Sync to Openbrain Workflow, Ascii85Stream, AsciiHexStream, BaseStream, appendIfJavaScriptDict() (+45 more)
+Cohesion: 0.03
+Nodes (41): Ascii85Stream, AsciiHexStream, BaseStream, CCITTFaxStream, checkAndRepair(), readNameTable(), readOpenTypeHeader(), readTableEntry() (+33 more)
 
-### Community 125 - ".push"
-Cohesion: 0.02
-Nodes (58): bezierBoundingBox(), Border, buildHuffmanTable(), sanitizeTTProgram(), compileCharString(), bezierCurveTo(), lineTo(), moveTo() (+50 more)
+### Community 125 - "compileCharString"
+Cohesion: 0.05
+Nodes (25): compileCharString(), bezierCurveTo(), lineTo(), moveTo(), CompiledFont, compileGlyf(), lineTo(), moveTo() (+17 more)
 
 ### Community 126 - "check_defold_project.py"
 Cohesion: 0.09
@@ -1398,23 +1395,23 @@ Nodes (10): build_parser(), defignore_regex(), Issue, line_of(), main(), mask_lu
 
 ### Community 127 - "TemplateNamespace"
 Cohesion: 0.01
-Nodes (75): Text entry, AppearanceFilter, applyAssist(), Arc, ariaLabel(), Assist, Barcode, Bookend (+67 more)
+Nodes (82): Failure signatures, Phase 4 — Break it, Truncate, wrap, or clamp, Text entry, ParticleContainer (many simple sprites), AppearanceFilter, applyAssist(), Arc (+74 more)
 
 ### Community 128 - "XFAObject"
 Cohesion: 0.02
-Nodes (7): ContentObject, IntegerObject, OptionObject, StringObject, XFAAttribute, XFAObject, XmlObject
+Nodes (12): buildHuffmanTable(), sanitizeTTProgram(), clean(), ContentObject, IntegerObject, OptionObject, PostScriptEvaluator, PostScriptStack (+4 more)
 
 ### Community 129 - "generate_vibe_motion"
 Cohesion: 0.05
-Nodes (31): run_vibe_motion(), _children(), clip_to_bvh(), clip_to_bvh_bytes(), emit(), _joint_names(), quats_to_zxy_degrees(), validate_hierarchy() (+23 more)
+Nodes (30): run_vibe_motion(), _children(), clip_to_bvh(), clip_to_bvh_bytes(), emit(), _joint_names(), quats_to_zxy_degrees(), validate_hierarchy() (+22 more)
 
 ### Community 130 - "validate-findings.cjs"
 Cohesion: 0.10
 Nodes (40): canonicalKey(), append(), encode(), codePointLength(), collect(), collectDataLimitErrors(), collectFindingSemanticErrors(), collectSchemaErrors() (+32 more)
 
 ### Community 131 - "motion.py"
-Cohesion: 0.07
-Nodes (24): build_motion(), build_rig(), generate_clip(), joint_positions(), MotionResult, MotionProgram, BodyPart, partition_skeleton() (+16 more)
+Cohesion: 0.05
+Nodes (32): 4. Behavior over animation — use springs, 1. Workflow (Edit Config, Never Engine Code), 2. Motion Operators Reference, 3. Troubleshooting Table (Driven by `vibe_report.json`), 4. Physical Plausibility Checklist, Vibe Motion: Deterministic Parametric Rigging & Motion Engine, build_motion(), build_rig() (+24 more)
 
 ### Community 132 - "Persona: Seikojin QA Strategist (The Brain)"
 Cohesion: 0.40
@@ -1422,19 +1419,19 @@ Nodes (4): Core Directives, Mission, Operating Modes, Persona: Seikojin QA Strat
 
 ### Community 133 - "requireReactDom_production_min"
 Cohesion: 0.02
-Nodes (173): oa(), requireReactDom_production_min(), aa(), af(), Ai(), ba(), bc(), Be() (+165 more)
+Nodes (147): 11. Right in Chrome, wrong on phone, 3. Layout has the wrong height, oa(), requireReactDom_production_min(), Ai(), Bh(), bn(), bo() (+139 more)
 
 ### Community 134 - "check_unity_project.py"
-Cohesion: 0.11
-Nodes (21): build_parser(), check_metas(), check_scripts(), collect_external_guids(), find_packages(), find_project_root(), first_visit(), is_hidden() (+13 more)
+Cohesion: 0.13
+Nodes (20): build_parser(), check_metas(), check_scripts(), collect_external_guids(), find_packages(), find_project_root(), first_visit(), is_yaml() (+12 more)
 
 ### Community 135 - "Executor Workflow"
 Cohesion: 0.40
 Nodes (4): Executor Workflow, Goal, Prerequisites, Steps
 
-### Community 136 - "process"
-Cohesion: 0.06
-Nodes (23): l(), addHex(), BinaryCMapStream, CMap, createBuiltInCMap(), expectInt(), expectString(), extendCMap() (+15 more)
+### Community 136 - ".getObj"
+Cohesion: 0.04
+Nodes (34): Overview, Prerequisites, Steps, Sync to Openbrain Workflow, l(), addHex(), BinaryCMapStream, CMap (+26 more)
 
 ### Community 137 - "SeikoClaw High-Rigor Operating Directive"
 Cohesion: 0.50
@@ -1449,8 +1446,8 @@ Cohesion: 0.33
 Nodes (5): 📋 All Tasks, 🚀 Ready Frontier (Claimable Work), SeikoClaw Task Board & DAG Frontier, SeikoClaw Task Plan, Task Description
 
 ### Community 140 - "FUNCTIONS_REFERENCE.md"
-Cohesion: 0.12
-Nodes (16): 4. Behavior over animation — use springs, Any Type Functions, Date Arithmetic, Date Functions & Fields, Duration Type, File Functions, Global Functions, Link Functions (+8 more)
+Cohesion: 0.08
+Nodes (22): Baseline, Feeling Native On Mobile, Hard Rules, Initial Response, Operating Posture, Output, The Symptom Table, Tone (+14 more)
 
 ### Community 141 - "Remove AI code slop"
 Cohesion: 0.50
@@ -1461,16 +1458,16 @@ Cohesion: 0.83
 Nodes (3): capture(), hitl-loop.template.sh script, step()
 
 ### Community 143 - "Obsidian Flavored Markdown Skill"
-Cohesion: 0.04
-Nodes (43): Flowchart, Project Board with Groups, Research Canvas with Files and Links, Simple Canvas with Text and Connections, Batch Rendering, Defuddle Pipeline, Knap, Templates (+35 more)
+Cohesion: 0.13
+Nodes (15): Callouts, Comments, Companion Skills & Tooling, Complete Example, Diagrams (Mermaid), Embeds, Footnotes, Internal Links (Wikilinks) (+7 more)
 
 ### Community 144 - "n"
-Cohesion: 0.14
-Nodes (48): Np(), es(), Gc(), gd(), gp(), gr(), hn(), ho() (+40 more)
+Cohesion: 0.09
+Nodes (73): Np(), ae(), bu(), cp, Df(), dt(), du(), er() (+65 more)
 
 ### Community 145 - "extract.mjs"
-Cohesion: 0.04
-Nodes (121): callArgs(), forwardIndexOf(), addDocs(), argsAt(), blank(), callableCalls(), callableCallsVia(), callablePath() (+113 more)
+Cohesion: 0.05
+Nodes (103): callArgs(), forwardIndexOf(), importStatements(), addDocs(), argsAt(), blank(), callableCalls(), callableCallsVia() (+95 more)
 
 ### Community 146 - "synthesizer.md"
 Cohesion: 0.50
@@ -1482,15 +1479,15 @@ Nodes (3): Core Directives, Mission, Persona: Seikojin QA Engineer (The Hands)
 
 ### Community 148 - "health.mjs"
 Cohesion: 0.04
-Nodes (99): blockComments(), csLastName(), ARRAY_CAST, arrayItems(), blockAfter(), buildHealth(), charClass(), CONFIG_LANGS (+91 more)
+Nodes (118): blockComments(), joinUri(), laravelRoutes(), phpArrayBody(), phpIsArray(), phpNamed(), phpPairs(), phpPath() (+110 more)
 
-### Community 149 - "5. Production Guardrails & Gameplay Architecture Patterns"
-Cohesion: 0.08
-Nodes (23): 1. System Architecture & Connection Protocol, 2. Core Tool Reference, 3. Production Pipelines, 4. Execution Rules & Best Practices, 5. Production Guardrails & Gameplay Architecture Patterns, 6. Troubleshooting & Common Failure Modes, A. Chaos Physics & Projectile Collision Discipline, A. Level Layout & Actor Management (+15 more)
+### Community 149 - "discovery_tax.py"
+Cohesion: 0.12
+Nodes (11): _chapter_number(), _cn_numeral_to_int(), _fa_chapter_number(), _is_prose_period_tail(), _match_chapter_number(), best_chapter(), count_tokens(), extract_toc() (+3 more)
 
 ### Community 150 - "add"
 Cohesion: 0.05
-Nodes (17): add(), addPdfFont(), CFF, CFFCompiler, CFFDict, CFFIndex, CFFOffsetTracker, CFFPrivateDict (+9 more)
+Nodes (18): add(), addPdfFont(), CFF, CFFCharset, CFFCompiler, CFFDict, CFFIndex, CFFOffsetTracker (+10 more)
 
 ### Community 151 - "build.mjs"
 Cohesion: 0.03
@@ -1506,27 +1503,23 @@ Nodes (44): aa, both, bothInner, bothOuter, bothSil, chunk(), classify(), colorT
 
 ### Community 160 - "Step"
 Cohesion: 0.03
-Nodes (14): Rigid-body physics (Chipmunk2D), AddMarkStep, AddNodeMarkStep, compareObjs(), Decoration, DocAttrStep, InlineType, MarkSetStep (+6 more)
+Nodes (23): Rigid-body physics (Chipmunk2D), AddMarkStep, AddNodeMarkStep, applyTransaction(), AttrStep, Branch, buildCommand(), DocAttrStep (+15 more)
 
 ### Community 161 - "XFAObjectArray"
 Cohesion: 0.01
-Nodes (63): Evidence record, Networking scenario, Primary reference, Roblox Studio verification evidence, Select modes by risk, Temporary harness rules, UI quality scenario, Acrobat (+55 more)
+Nodes (58): Acrobat, _bindItems(), CalendarSymbols, Common, createText(), CurrencySymbol, CurrencySymbols, Data (+50 more)
 
-### Community 163 - "pdf_inspector_integration.py"
+### Community 163 - "screens.mjs"
 Cohesion: 0.17
-Nodes (11): main(), enrich_pdf_inspector_metadata(), _fallback_reason(), inspect_pdf(), install_pdf_inspector_hook(), wrapped(), _looks_like_pdf(), _normalise_pdf_type() (+3 more)
+Nodes (18): bracketCloser(), buildScreens(), enclosingBrace(), fileBasedScreen(), findScreens(), importBindings(), isCatchAll(), joinUrl() (+10 more)
 
 ### Community 164 - "utils.py"
 Cohesion: 0.03
-Nodes (75): supported_formats_message(), install_python_packages(), isolated_install_hint(), missing_python_packages(), normalize_install_mode(), offer_dependency_install(), prepare_dependencies(), python_module_available() (+67 more)
+Nodes (73): main(), supported_formats_message(), install_python_packages(), isolated_install_hint(), missing_python_packages(), normalize_install_mode(), offer_dependency_install(), prepare_dependencies() (+65 more)
 
 ### Community 165 - "Export Pipeline"
 Cohesion: 0.09
 Nodes (21): Animation Export, Batch Export (Modular Kits), Collision Export, Constraints, Delivery Documentation Template, Engine-Specific Notes, Export Pipeline, Export Verification Matrix (+13 more)
-
-### Community 166 - "TaskGraph"
-Cohesion: 0.05
-Nodes (4): Executive Summary & Comparison Chart, TaskGraph, TestGates, TestTaskGraph
 
 ### Community 169 - "serve.mjs"
 Cohesion: 0.04
@@ -1537,44 +1530,44 @@ Cohesion: 0.05
 Nodes (34): BitModel, ContextCache, copyCoefficients(), decodeBitmap(), decodeIAID(), decodeInteger(), readBits(), decodeMMRBitmap() (+26 more)
 
 ### Community 177 - "tb.js"
-Cohesion: 0.10
-Nodes (38): all(), ALIASES, BOOLEANS, cliArgs, cmdAtlas(), cmdBatch(), cmdList(), cmdPreset() (+30 more)
+Cohesion: 0.09
+Nodes (41): ALIASES, BOOLEANS, cliArgs, cmdAtlas(), cmdBatch(), cmdInspect(), cmdList(), cmdPreset() (+33 more)
 
 ### Community 178 - "1. The 12 Configurable Foundation Pillars"
 Cohesion: 0.10
 Nodes (19): 1. The 12 Configurable Foundation Pillars, 2. Interactive Foundations Plan Template for `/game-forge`, Pillar 10: Multi-Modal Avatar & Vehicle Handover Protocol, Pillar 11: Spawn Equilibrium & Frame-Zero Physics Discipline, Pillar 12: In-Game Sensitivity & Input Ergonomics, Pillar 13: Projectile Safety & Weapon Aim Convergence (The "Don't Shoot Yourself" Rule), Pillar 14: Input Debouncing & Single-Frame Latch Protocol (The "Dead Key" Rule), Pillar 15: Multiplayer Discovery & 1-Click Dual-Instance Spawning (+11 more)
 
-### Community 179 - "je"
-Cohesion: 0.09
-Nodes (35): af(), at(), bs(), di(), dt(), Ee(), Ei(), en() (+27 more)
+### Community 179 - "w"
+Cohesion: 0.07
+Nodes (61): _a(), at(), Br(), bs(), Ca(), df(), di(), dt() (+53 more)
 
 ### Community 180 - "World"
 Cohesion: 0.21
 Nodes (6): World, cell, Event, Input, Player, Rect
 
-### Community 181 - "he"
-Cohesion: 0.08
-Nodes (45): el(), ae(), at(), au(), Br(), bs(), bu(), Df() (+37 more)
+### Community 181 - "Hr"
+Cohesion: 0.18
+Nodes (17): at(), au(), Br(), bs(), Hr(), je(), jf(), Li() (+9 more)
 
 ### Community 182 - "Mapping"
 Cohesion: 0.06
-Nodes (15): 2. Tablebuddy & Atlas VTT Interoperability Architecture, Consequences, Context, Decisions, Branch, buildCommand(), histTransaction(), invert() (+7 more)
+Nodes (10): 2. Tablebuddy & Atlas VTT Interoperability Architecture, Consequences, Context, Decisions, makeRecover(), Mapping, MapResult, recoverIndex() (+2 more)
 
 ### Community 186 - "rationale-template.md"
 Cohesion: 0.12
 Nodes (14): Alternatives considered, Implementation reconciliation, Next implementation step, Open questions and risks, Problem, Shape, Synthesis decision, Tradeoffs accepted (+6 more)
 
 ### Community 187 - "polyhaven.py"
-Cohesion: 0.12
-Nodes (14): build_parser(), cmd_cache(), cmd_fetch(), cmd_info(), cmd_search(), format_bytes(), main(), parse_size_to_bytes() (+6 more)
+Cohesion: 0.03
+Nodes (55): 3. Poly Haven Asset Ingestion Pipeline & Resolution Gating, Consequences, Context, Decisions, 1. System Architecture, 2. Storage Strategy & 2K Resolution Gating Protocol, 3. CLI Specification (`scripts/polyhaven.py`), 4. Engine Integration Bridges (+47 more)
 
 ### Community 188 - "qf"
-Cohesion: 0.09
-Nodes (33): ac(), cc(), Cd(), Da(), dc(), Fa(), fc(), Gf() (+25 more)
+Cohesion: 0.10
+Nodes (31): ac(), cc(), Cd(), Da(), dc(), Fa(), fc(), Gf() (+23 more)
 
 ### Community 189 - "build_agy_plugin.py"
-Cohesion: 0.08
-Nodes (30): build_seikoagy(), build_single_plugin(), classify_skill(), _clean_directory_preserving_git(), _copy_tree_clean(), discover_valid_skills(), _git_source_commit(), main() (+22 more)
+Cohesion: 0.09
+Nodes (29): build_seikoagy(), build_single_plugin(), classify_skill(), _clean_directory_preserving_git(), _copy_tree_clean(), discover_valid_skills(), _git_source_commit(), PackSpec (+21 more)
 
 ### Community 190 - "Blender Python (bpy) Procedural Recipes for Game Development"
 Cohesion: 0.15
@@ -1582,35 +1575,35 @@ Nodes (12): 1. Instant Transform & Grounding Fix, 1. Scene Initialization & Stud
 
 ### Community 191 - "scan.mjs"
 Cohesion: 0.03
-Nodes (57): fmtNum(), EDGE_PREFIX, edgeFunctionOf(), edgeFunctionRoutes(), args, big, bigConfigs, byCat (+49 more)
+Nodes (58): fmtNum(), phpPages(), EDGE_PREFIX, edgeFunctionOf(), edgeFunctionRoutes(), args, big, bigConfigs (+50 more)
 
 ### Community 192 - "package.json"
 Cohesion: 0.05
-Nodes (34): dependencies, lil-gui, three, devDependencies, @playwright/test, pngjs, @types/node, @types/pngjs (+26 more)
+Nodes (35): dependencies, lil-gui, three, devDependencies, @playwright/test, pngjs, @types/node, @types/pngjs (+27 more)
 
 ### Community 193 - "PartialEvaluator"
-Cohesion: 0.02
-Nodes (33): AlternateCS, applyTransform(), BaseLocalCache, BaseShading, CalGrayCS, clean(), ColorSpace, DeviceGrayCS (+25 more)
+Cohesion: 0.03
+Nodes (35): applyTransform(), BaseLocalCache, BaseShading, DummyShading, EvalState, fetch(), getAxialAlignedBoundingBox(), getCached() (+27 more)
 
 ### Community 194 - "Roblox simulator economy"
-Cohesion: 0.07
-Nodes (26): Economy formulas and a worked example, Geometric upgrade prices, Number precision, Odds for weighted random outcomes, Offline earnings, Rebirth pacing, Worked example (the calculator's defaults), Buy one and buy max (+18 more)
+Cohesion: 0.06
+Nodes (28): Economy formulas and a worked example, Geometric upgrade prices, Number precision, Odds for weighted random outcomes, Offline earnings, Rebirth pacing, Worked example (the calculator's defaults), Buy one and buy max (+20 more)
 
-### Community 195 - "w"
-Cohesion: 0.07
-Nodes (47): Ae(), Br(), cs(), Ds(), ff(), fi(), Fs(), ft() (+39 more)
+### Community 195 - "ic"
+Cohesion: 0.10
+Nodes (28): Ae(), cs(), Ds(), Fs(), ft(), ga(), Hf(), Hl() (+20 more)
 
 ### Community 196 - "refresh.mjs"
-Cohesion: 0.05
-Nodes (40): compileGlob(), globError(), globProblem(), globToRegExp(), tidyGlob(), added, addedLeft, arch (+32 more)
+Cohesion: 0.04
+Nodes (47): argv, G, here, kind, limit, q, added, addedLeft (+39 more)
 
-### Community 197 - "writeSync"
-Cohesion: 0.07
-Nodes (43): a2s(), a2u(), ab2a(), Base64_decode(), Base64_encode(), blobify(), bstrify(), check_wb() (+35 more)
+### Community 197 - "Do"
+Cohesion: 0.18
+Nodes (19): Do(), Ee(), es(), Gc(), iu(), Lc(), lu(), me() (+11 more)
 
-### Community 198 - "Yl"
-Cohesion: 0.17
-Nodes (21): be(), t(), Bu(), ct(), gc(), gi(), If(), Jn() (+13 more)
+### Community 198 - "ue"
+Cohesion: 0.10
+Nodes (29): af(), be(), t(), Bu(), ct(), Ei(), gc(), gi() (+21 more)
 
 ### Community 199 - "replay.py"
 Cohesion: 0.17
@@ -1621,36 +1614,36 @@ Cohesion: 0.06
 Nodes (47): AMc(), aNc(), As(), Bnc(), DMc(), DNc(), DTb(), eNc() (+39 more)
 
 ### Community 201 - "Fragment"
-Cohesion: 0.05
-Nodes (16): compareDeep(), eq(), findDiff(), findDiffEnd(), findDiffStart(), Fragment, fromJSON(), hasMarkup() (+8 more)
+Cohesion: 0.04
+Nodes (30): addNode(), changedDescendants(), compareDeep(), createClipboardPasteEvent(), detachedDoc(), doc$1(), DOMSerializer, eq() (+22 more)
 
 ### Community 202 - "Worst-Case Catalog"
-Cohesion: 0.09
-Nodes (15): Collections, Emails, URLs, identifiers, Environment, Images and media, Labels, titles, and copy from data, Numbers and money, People and names, States (+7 more)
+Cohesion: 0.20
+Nodes (10): Collections, Emails, URLs, identifiers, Environment, Images and media, Labels, titles, and copy from data, Numbers and money, People and names, States (+2 more)
 
 ### Community 203 - "Phase Details"
 Cohesion: 0.09
 Nodes (21): Cleanup, Collision Planning, Export, Look Dev & Reference Compare, Materials, Modeling, Optimization, Phase Details (+13 more)
 
 ### Community 204 - "Pe"
-Cohesion: 0.16
-Nodes (14): bi(), Eu(), Fu(), hu(), id(), kn(), np(), Pe() (+6 more)
+Cohesion: 0.14
+Nodes (17): bi(), Eu(), Fu(), hu(), id(), Kl(), kn(), ll() (+9 more)
 
 ### Community 205 - "check_godot_project.py"
-Cohesion: 0.10
-Nodes (15): build_parser(), Issue, main(), parse_header(), parse_text_resource(), ParsedResource, read_binary_uid(), read_text() (+7 more)
+Cohesion: 0.11
+Nodes (17): assemble(), check_macho(), fail(), find_lipo(), main(), build_parser(), main(), parse_header() (+9 more)
 
 ### Community 206 - "Client-Side and Browser Hunting"
-Cohesion: 0.18
-Nodes (10): Client-Side and Browser Hunting, Core discipline (include in every agent prompt for this domain), Cross-origin messaging and network attack classes (subagent_type: `general`), Cross-site information leak classes (subagent_type: `general`), DOM and object-state attack classes (subagent_type: `general`), Service-worker and browser-storage attack classes (subagent_type: `general`), UI-redress and navigation attack classes (subagent_type: `general`), Universal moves (apply across the above) (+2 more)
+Cohesion: 0.20
+Nodes (9): Client-Side and Browser Hunting, Core discipline (include in every agent prompt for this domain), Cross-origin messaging and network attack classes (subagent_type: `general`), Cross-site information leak classes (subagent_type: `general`), DOM and object-state attack classes (subagent_type: `general`), UI-redress and navigation attack classes (subagent_type: `general`), Universal moves (apply across the above), Validation rules (apply before reporting ANY finding here) (+1 more)
 
 ### Community 207 - "The Quality Frontier: The SeikoClaw Harness Odyssey"
 Cohesion: 0.09
 Nodes (22): 1. The 24 First Principles, 2. The OpenBrain Persistent Sidecar, 3. Pre-Execution Security Guardrails, 4. Deterministic Skill Routing, 📕 Back of the Book, Chapter 1: The Architecture of Discipline, Chapter 2: The ExerMart Experiment, Chapter 3: The Depths of Domain Modeling (+14 more)
 
-### Community 208 - "Feeling Native On Mobile"
+### Community 208 - "._check_independent_reviewer"
 Cohesion: 0.12
-Nodes (14): Architecture, Design principles, Extending, Key components, Security, Baseline, Feeling Native On Mobile, Hard Rules (+6 more)
+Nodes (3): Executive Summary, Lessons Learned During Implementation, SeikoClaw Harness Upgrade Report: Six Lessons for Building Software with Agents
 
 ### Community 209 - "Reference Image Match Workflow"
 Cohesion: 0.10
@@ -1669,27 +1662,27 @@ Cohesion: 0.06
 Nodes (39): add(), args, blockEnd(), byNode, CAP, descDir, excerpt(), fileByPath (+31 more)
 
 ### Community 213 - "XhtmlObject"
-Cohesion: 0.03
-Nodes (26): 8. Long-press selects button text, Never Ship, addPara(), B, Body, Br, getKeyword(), Html (+18 more)
+Cohesion: 0.04
+Nodes (19): 8. Long-press selects button text, Never Ship, addPara(), B, Body, Br, Html, I (+11 more)
 
 ### Community 214 - "Create Game Assets"
 Cohesion: 0.20
 Nodes (9): Choose the production path, Core workflow, Create Game Assets, Image-generation handoff, Local-First & Gemini-First Sourcing & Recovery, Quality gates, Raster QA recipes, References (+1 more)
 
 ### Community 215 - "Obsidian Bases Skill"
-Cohesion: 0.10
-Nodes (21): Common Formula Errors, Complete Examples, Daily Notes Index, Embedding Bases, File Properties Reference, Filter Operators, Filter Structure, Filter Syntax (+13 more)
+Cohesion: 0.08
+Nodes (26): Cards View, Common Formula Errors, Complete Examples, Daily Notes Index, Embedding Bases, File Properties Reference, Filter Operators, Filter Structure (+18 more)
 
 ### Community 216 - "Checker"
 Cohesion: 0.26
 Nodes (5): Checker, is_foreign_windows_path(), is_inside(), read_vdf_text(), resolve()
 
-### Community 217 - "Node"
-Cohesion: 0.15
-Nodes (9): Architecture at a glance, Behavior Trees & Utility AI, Core workflow, Pitfalls, References, Related skills, Utility scoring in one snippet, When to use (+1 more)
+### Community 217 - "Behavior Trees & Utility AI"
+Cohesion: 0.22
+Nodes (8): Architecture at a glance, Behavior Trees & Utility AI, Core workflow, Pitfalls, References, Related skills, Utility scoring in one snippet, When to use
 
 ### Community 218 - "Defold Core"
-Cohesion: 0.08
+Cohesion: 0.09
 Nodes (21): Addressing and messages, Collection proxies (load another world), Collections, game objects, components, Defold Core, Factories and collection factories, Input bindings and the input stack, Patterns, Pitfalls (+13 more)
 
 ### Community 219 - "Master Router — Game-Development Skill Dispatcher"
@@ -1697,28 +1690,28 @@ Cohesion: 0.12
 Nodes (15): 1. Engine detection (project fingerprint), 2. Task classification (phrasing → category), 3. Routing table (task → category → skill), 3a. Engine skills — read the one matching the detected engine + sub-task, 3b. Disciplines — load **with** the engine skill (concept ↔ engine API), 3c. Genres — **compose** engine + disciplines (bind `*` to the detected engine), 3d. Workflows — engine-independent process & shipping, 4. Read protocol (progressive disclosure) (+7 more)
 
 ### Community 220 - "Bevy queries & scheduling detail (0.20)"
-Cohesion: 0.20
-Nodes (9): Avoiding conflicting access, Bevy queries & scheduling detail (0.20), Change detection, Commands lifecycle, Many-entity access (0.20), Messages and observers (0.20), Query anatomy, Single-entity access (+1 more)
+Cohesion: 0.13
+Nodes (14): Avoiding conflicting access, Bevy queries & scheduling detail (0.20), Change detection, Commands lifecycle, Many-entity access (0.20), Messages and observers (0.20), Query anatomy, Run conditions (+6 more)
 
 ### Community 221 - "nodesBetween"
-Cohesion: 0.02
-Nodes (137): Core workflow, addMark(), addProseMirrorPlugins(), addToSet(), allowedMarks(), allowsMarks(), allowsMarkType(), attributes() (+129 more)
+Cohesion: 0.04
+Nodes (55): addMark(), addToSet(), allowsMarkType(), autolink(), Bold, buildPlaceholderDecorations(), canSetMark(), ClipboardTextSerializer (+47 more)
 
 ### Community 222 - "check_steam_build.py"
-Cohesion: 0.15
-Nodes (15): build_parser(), _condition_end(), human_size(), Issue, join_depot_path(), main(), ordered_issues(), render_json() (+7 more)
+Cohesion: 0.11
+Nodes (22): build_parser(), _condition_end(), _expand_folders(), has_wildcard(), human_size(), Issue, join_depot_path(), main() (+14 more)
 
 ### Community 223 - "Patterns"
-Cohesion: 0.14
-Nodes (13): 1. HTML import map + module entry (no bundler), 2. Scene + camera + renderer, 3. The render loop (setAnimationLoop + Timer), 4. Responsive resize, 5. OrbitControls (orbit / pan / zoom), 6. Opting into WebGPURenderer (only when you need it), 7. Resolution is a performance budget, Core workflow (+5 more)
+Cohesion: 0.13
+Nodes (14): 1. HTML import map + module entry (no bundler), 2. Scene + camera + renderer, 3. The render loop (setAnimationLoop + Timer), 4. Responsive resize, 5. OrbitControls (orbit / pan / zoom), 6. Opting into WebGPURenderer (only when you need it), 7. Resolution is a performance budget, Core workflow (+6 more)
 
 ### Community 224 - "Game CG Director"
 Cohesion: 0.10
-Nodes (14): FL2VA, I2VA, Ref2VA, T2VA, Build and hand off each task, Direct before writing, Establish caller context, Establish input evidence (+6 more)
+Nodes (15): FL2VA, I2VA, Ref2VA, T2VA, Build and hand off each task, Direct before writing, Establish caller context, Establish input evidence (+7 more)
 
-### Community 226 - "pygame Core"
-Cohesion: 0.17
-Nodes (11): 1. Minimal game loop (the skeleton), 2. Delta-time movement (frame-rate independent), 3. Input: events vs polling, 4. A Sprite subclass + a Group, 5. Collision detection, Patterns, Pitfalls, pygame Core (+3 more)
+### Community 226 - "Arcade body anatomy & collision detail (Phaser 4.2)"
+Cohesion: 0.08
+Nodes (21): Arcade body anatomy & collision detail (Phaser 4.2), Colliders, overlaps, and callbacks, Collision categories & masks, Contact state, Custom hitboxes, Debugging, Dynamic vs static bodies, Movement properties (+13 more)
 
 ### Community 227 - "Performance optimization"
 Cohesion: 0.14
@@ -1729,12 +1722,12 @@ Cohesion: 0.14
 Nodes (13): 1. Async Application boot (the v8 entry point), 2. Containers for a relative-transform scene graph, 3. The ticker loop (frame-rate independent), 4. Pointer events (federated), 5. Loading many assets by name (bundles), 6. Render groups for large static layers, Core workflow, Patterns (+5 more)
 
 ### Community 229 - "Script"
-Cohesion: 0.12
-Nodes (14): 1. Server Script: react to players joining (leaderstats), 2. Create and configure an instance, 3. Connect an event (and disconnect to avoid leaks), 4. Client → server with a RemoteEvent (validate on the server!), 5. A per-frame loop with RunService, 6. Shared code in a ModuleScript, Core workflow, Patterns (+6 more)
+Cohesion: 0.11
+Nodes (15): Fonts, Mixed scripts, 1. Server Script: react to players joining (leaderstats), 2. Create and configure an instance, 3. Connect an event (and disconnect to avoid leaks), 4. Client → server with a RemoteEvent (validate on the server!), 5. A per-frame loop with RunService, 6. Shared code in a ModuleScript (+7 more)
 
 ### Community 230 - "DecorationSet"
 Cohesion: 0.12
-Nodes (12): buildTree(), byPos(), closedAfter(), closedBefore(), DecorationGroup, DecorationSet, FragmentCursor, mapChildren() (+4 more)
+Nodes (11): buildTree(), byPos(), DecorationGroup, DecorationSet, FragmentCursor, insertAhead(), mapChildren(), moveSpans() (+3 more)
 
 ### Community 231 - "Roblox UI"
 Cohesion: 0.14
@@ -1765,8 +1758,8 @@ Cohesion: 0.22
 Nodes (5): drawCentered(), newPlayScene(), newTitleScene(), playScene, titleScene
 
 ### Community 238 - "gamedev-ebitengine-game/SKILL.md"
-Cohesion: 0.11
-Nodes (15): Acceptance tests, Ads, purchases and store services, Browser adapter, Game-side contract, Native mobile bridge, Pick the integration actually needed, Browser, mobile and port readiness, Linux (+7 more)
+Cohesion: 0.16
+Nodes (6): CI and release automation, Version stamping and traceability, Visual regression, Workflow asset and its limits, Finite orthogonal JSON subset, Tiled maps
 
 ### Community 239 - "FPS Shooter"
 Cohesion: 0.15
@@ -1776,9 +1769,9 @@ Nodes (12): 1. Hitscan shot (instant ray, the workhorse), 2. Projectile shot (do
 Cohesion: 0.15
 Nodes (12): 1. Scope budget by jam length (plan backwards from the deadline), 2. The 48-hour timeline (concrete blocks), 3. Feature triage — decide fast, decide out loud, 4. Pre-submission build check (run on a clean copy, not your dev folder), 5. Format rules of the big recurring jams (re-check the current event page), Core workflow, Game Jam, Patterns (+4 more)
 
-### Community 241 - "state"
-Cohesion: 0.11
-Nodes (17): Federated-identity attack classes (subagent_type: `general`), 1. Anchors + containers, not absolute coordinates, 2. Scale to a reference resolution (one UI, many screens), 3. Safe-area inset for notches / overscan, 4. Gamepad/keyboard focus (UI is unusable on a controller without it), 5. Event-driven HUD (decouple UI from game logic), Core workflow, Game UI/UX (+9 more)
+### Community 241 - "Game UI/UX"
+Cohesion: 0.15
+Nodes (12): 1. Anchors + containers, not absolute coordinates, 2. Scale to a reference resolution (one UI, many screens), 3. Safe-area inset for notches / overscan, 4. Gamepad/keyboard focus (UI is unusable on a controller without it), 5. Event-driven HUD (decouple UI from game logic), Core workflow, Game UI/UX, Patterns (+4 more)
 
 ### Community 242 - "Area"
 Cohesion: 0.14
@@ -1805,12 +1798,12 @@ Cohesion: 0.15
 Nodes (12): 1. Board model + match detection (logic separate from visuals), 2. Resolve → collapse → refill → cascade (repeat to stability), 3. Undo via state snapshot or command, Composition (build it from these skills), Core loop, Design knobs, Must-have systems, Patterns (+4 more)
 
 ### Community 248 - "Roblox networking"
-Cohesion: 0.17
-Nodes (11): Choose the transport, Common failures, Pattern: token bucket at the boundary, Pattern: validate before resolving gameplay, Primary references, Related skills, Replication, streaming, and prediction, Resources (+3 more)
+Cohesion: 0.09
+Nodes (20): Behavior trees, FSMs, and the blackboard, FSM vs behavior tree — choosing, Leaf examples, Node taxonomy, Stateful composites and RUNNING, The blackboard, Utility AI (brief), Choose the transport (+12 more)
 
 ### Community 249 - "economy_math.luau"
-Cohesion: 0.10
-Nodes (7): fail(), validate(), EconomyMath.cumulativeCostExact(), EconomyMath.levelCost(), EconomyMath.maxAffordable(), EconomyMath.sanitizeAmount(), EconomyMath.sanitizeLevel()
+Cohesion: 0.19
+Nodes (5): EconomyMath.cumulativeCostExact(), EconomyMath.levelCost(), EconomyMath.maxAffordable(), EconomyMath.sanitizeAmount(), EconomyMath.sanitizeLevel()
 
 ### Community 250 - "Engine skills"
 Cohesion: 0.15
@@ -1878,11 +1871,11 @@ Nodes (11): 1. AnimationPlayer: play a clip and await it, 2. AnimationTree state
 
 ### Community 266 - ".createDocumentHandler"
 Cohesion: 0.05
-Nodes (20): BasePdfManager, getFullReader(), on(), PDFWorkerStreamReader, requestLoadedStream(), resetNewTemporaryRef(), send(), sendProgressiveData() (+12 more)
+Nodes (24): BasePdfManager, checkFirstPage(), checkLastPage(), generateImages(), getFullReader(), on(), PDFWorkerStreamReader, requestLoadedStream() (+16 more)
 
-### Community 267 - "architecture.json schema"
-Cohesion: 0.08
-Nodes (21): annotations, architecture.json schema, edges, flows, Full example, recent work, Top level, 1. A node script: lifecycle, [Export], GetNode<T> (+13 more)
+### Community 267 - "Godot C# / .NET (4.x)"
+Cohesion: 0.14
+Nodes (12): 1. A node script: lifecycle, [Export], GetNode<T>, 2. Signals as C# events, 3. Instancing a scene in C#, 4. Interop with GDScript nodes, Core workflow, Godot C# / .NET (4.x), Patterns, Pitfalls (+4 more)
 
 ### Community 268 - "Godot Export & Builds (4.x)"
 Cohesion: 0.17
@@ -1904,9 +1897,9 @@ Nodes (11): 1. Instance a scene at runtime, 2. Safe node access: $, get_node_or_
 Cohesion: 0.17
 Nodes (11): 1. A custom data resource, 2. Consume resources from a node, 3. Duplicate before mutating shared data, 4. Save and load a resource at runtime, Core workflow, Godot Resources (4.x), Patterns, Pitfalls (+3 more)
 
-### Community 273 - "readDOMChange"
-Cohesion: 0.07
-Nodes (25): blur(), captureCopy(), defaultTripleClick(), dispatchKey(), dragMoves(), eventCoords(), focus(), handleDoubleClick() (+17 more)
+### Community 273 - "synthesizer-prompt.md"
+Cohesion: 0.12
+Nodes (16): A Final Note, Competing Hypotheses, Confidence Summary, Epistemics Framework, Instructions, Investigator Findings, Output Format, Quality Check Before Returning (+8 more)
 
 ### Community 274 - "Godot Shaders (4.x)"
 Cohesion: 0.17
@@ -1920,9 +1913,9 @@ Nodes (11): 1. Emit upward, connect from the parent, 2. Connect flags: one-shot 
 Cohesion: 0.17
 Nodes (11): 1. Convert mouse position to a cell and read its custom data, 2. Place and erase tiles at runtime, 3. Autotiling a region with a terrain set, 4. Iterate placed tiles (e.g. find all spawn tiles), Core workflow, Godot TileMap (4.7 TileMapLayer), Patterns, Pitfalls (+3 more)
 
-### Community 277 - "Control layout & theming reference (Godot 4.7)"
-Cohesion: 0.08
-Nodes (23): Anchors and offsets, Common signals, Container types, Control layout & theming reference (Godot 4.7), Focus navigation (keyboard / gamepad), HUDs over the game, Offset transforms (4.7+), Size flags (+15 more)
+### Community 277 - "Godot UI / Control nodes (4.x)"
+Cohesion: 0.18
+Nodes (12): 1. Responsive layout with anchors (code form), 2. A menu built from containers + button signals, 3. Size flags: make one child expand to fill leftover space, 4. Theme override for one node (without a full Theme resource), Core workflow, Godot UI / Control nodes (4.x), Patterns, Pitfalls (+4 more)
 
 ### Community 278 - "Input systems"
 Cohesion: 0.17
@@ -1933,8 +1926,8 @@ Cohesion: 0.17
 Nodes (11): 1. The one command you need — `butler push`, 2. Channel naming controls the platform tag (kebab-case, lowercase), 3. Version, verify, and preview, 4. First-time, hidden, and filtered pushes, Core workflow, itch.io Publish (butler), Patterns, Pitfalls (+3 more)
 
 ### Community 280 - "Display object types"
-Cohesion: 0.08
-Nodes (15): AnimatedSprite, Cleanup, Display object types, Filters, Graphics (vector drawing), ParticleContainer (many simple sprites), PixiJS v8 assets & display objects, Text & BitmapText (+7 more)
+Cohesion: 0.18
+Nodes (10): AnimatedSprite, Cleanup, Display object types, Filters, Graphics (vector drawing), PixiJS v8 assets & display objects, Text & BitmapText, Texture settings (+2 more)
 
 ### Community 281 - "Prototype Fast"
 Cohesion: 0.17
@@ -1953,8 +1946,8 @@ Cohesion: 0.12
 Nodes (12): 1. Serialize state as plain data (not engine objects), 2. Atomic, crash-safe write (temp + rename), 3. Versioned load with migration, 4. Save slots + throttled autosave, Core workflow, Patterns, Pitfalls, References (+4 more)
 
 ### Community 285 - "VfxTimeline.ts"
-Cohesion: 0.07
-Nodes (36): Performance notes, Places that use Server Authority, 2D sprite outline (sample the alpha neighborhood), Color grading via a curve (brightness/contrast/saturation), GLSL ↔ HLSL quick reference, Per-engine notes, Performance checklist, Shader effects and GLSL↔HLSL mapping (+28 more)
+Cohesion: 0.08
+Nodes (35): Performance notes, 2D sprite outline (sample the alpha neighborhood), Color grading via a curve (brightness/contrast/saturation), GLSL ↔ HLSL quick reference, Per-engine notes, Performance checklist, Shader effects and GLSL↔HLSL mapping, Vignette (darken the screen edges) — post-process (+27 more)
 
 ### Community 286 - "Unity Animation (Animator / Mecanim)"
 Cohesion: 0.17
@@ -1993,8 +1986,8 @@ Cohesion: 0.17
 Nodes (11): 1. A follow camera (third-person, smoothed), 2. Sun + environment in code, 3. Assign a StandardMaterial3D from code, 4. Place tiles into a GridMap, Core workflow, Godot 3D Essentials (4.x), Patterns, Pitfalls (+3 more)
 
 ### Community 295 - "JSON Canvas Skill"
-Cohesion: 0.06
-Nodes (34): ratio(), Descriptions, Examples, How to work, Jargon → plain, Names, Plain language, Quality bar (+26 more)
+Cohesion: 0.10
+Nodes (20): ratio(), 1. Create a New Canvas, 2. Add a Node to an Existing Canvas, 3. Connect Two Nodes, 4. Edit an Existing Canvas, Colors, Common Workflows, Complete Examples (+12 more)
 
 ### Community 296 - "Level design"
 Cohesion: 0.18
@@ -2009,8 +2002,8 @@ Cohesion: 0.18
 Nodes (10): 1. Deriving jump physics, 2. Full feel knob reference, 3. Apex hang and fast-fall, 4. Corner correction (ceiling and ledge nudging), 5. One-way platforms and drop-through, 6. Moving platforms, 7. Camera follow, 8. Teaching and pacing (hand-off to `level-design`) (+2 more)
 
 ### Community 299 - "Procedural generation"
-Cohesion: 0.17
-Nodes (11): 1. Seeded, deterministic RNG (the foundation), 2. Fractal (fBm) noise for heightmaps, 3. Weighted loot table (rarity-correct selection), 4. Rooms-and-corridors dungeon (sketch), Core workflow, Patterns, Pitfalls, Procedural generation (+3 more)
+Cohesion: 0.15
+Nodes (12): 1. Seeded, deterministic RNG (the foundation), 2. Fractal (fBm) noise for heightmaps, 3. Weighted loot table (rarity-correct selection), 4. Rooms-and-corridors dungeon (sketch), Core workflow, Patterns, Pitfalls, Procedural generation (+4 more)
 
 ### Community 300 - "Player"
 Cohesion: 0.07
@@ -2037,16 +2030,16 @@ Cohesion: 0.18
 Nodes (10): 1. Add the mapping context (C++ Character), 2. Bind actions and read values, 3. Blueprint equivalent (node flow), Core workflow, Patterns, Pitfalls, References, Related skills (+2 more)
 
 ### Community 306 - "Unreal Packaging & Cooking"
-Cohesion: 0.20
-Nodes (9): 1. Editor packaging (the menu path), 2. Command-line build with UAT (CI-friendly), 3. Cook only (no packaging), e.g. to refresh content, Patterns, Pitfalls, References, Related skills, Unreal Packaging & Cooking (+1 more)
+Cohesion: 0.15
+Nodes (11): 1. Editor packaging (the menu path), 2. Command-line build with UAT (CI-friendly), 3. Cook only (no packaging), e.g. to refresh content, Core workflow, Patterns, Pitfalls, References, Related skills (+3 more)
 
 ### Community 307 - "Behavior Tree core — Blackboard, nodes, leaves, composites, decorators"
 Cohesion: 0.20
 Nodes (9): Action leaves — multi-frame work that returns Running, Base classes: leaf, composite, decorator, Behavior Tree core — Blackboard, nodes, leaves, composites, decorators, Blackboard — the shared state system, Composites — how child statuses combine, Condition leaves — instantaneous predicates, Decorators — wrap one child to change its meaning, Running the tree (+1 more)
 
-### Community 308 - "Text and UI"
-Cohesion: 0.22
-Nodes (9): Accessibility, Drawing and alignment, Fonts, Localization, Mixed scripts, Readability, Text and UI, UI states, attention and ownership (+1 more)
+### Community 308 - "Writing names and descriptions"
+Cohesion: 0.15
+Nodes (14): Descriptions, Examples, How to work, Jargon → plain, Names, Plain language, Quality bar, Rules (+6 more)
 
 ### Community 309 - "Layout, scaling & flow — depth for `game-ui-ux`"
 Cohesion: 0.15
@@ -2061,16 +2054,16 @@ Cohesion: 0.08
 Nodes (17): 1. The trauma model (why shake feels good), 2. Easing cheat sheet — which curve for which job, 3. The rest of the feedback menu, 4. Importance tiers (keep the whole game proportional), 5. Accessibility (ship these toggles), 6. Per-engine binding summary, Feedback recipes — depth for `game-feel`, Async with signals (+9 more)
 
 ### Community 312 - "Export presets & CLI reference (Godot 4.7)"
-Cohesion: 0.22
-Nodes (8): Android, Encryption, export_presets.cfg, Export presets & CLI reference (Godot 4.7), macOS / iOS, PCK patching & DLC, Useful command-line flags, Web (HTML5) specifics
+Cohesion: 0.11
+Nodes (15): Beyond the core, Build and run with Bob (Defold 1.14.0), Commands, Get the tools, Ports and parallel runs, Smoke test a running game, Android, Custom feature tags (+7 more)
 
 ### Community 313 - "Godot GDScript headless testing (4.x)"
 Cohesion: 0.20
 Nodes (10): 1. Minimal SceneTree test runner with a real exit code, 2. Testing something that needs a frame, a timer, or a signal, 3. CI step (GitHub Actions) that gates on the exit code, Godot GDScript headless testing (4.x), Patterns, Pitfalls, Related skills, When to use (+2 more)
 
 ### Community 314 - "bindEvents"
-Cohesion: 0.18
-Nodes (31): applyPartOutline(), bindControls(), bindEvents(), clearPartTexture(), clone(), closeTextureLibrary(), defaultParams(), fillCategories() (+23 more)
+Cohesion: 0.24
+Nodes (25): applyPartOutline(), bindEvents(), clearPartTexture(), closeTextureLibrary(), defaultParams(), fillCategories(), fillTypes(), hasPartOverride() (+17 more)
 
 ### Community 315 - "Resource patterns reference (Godot 4.7)"
 Cohesion: 0.20
@@ -2080,9 +2073,9 @@ Nodes (9): Common API, Custom ResourceFormatLoader / Saver, Data-driven design t
 Cohesion: 0.20
 Nodes (9): Awaiting a signal with a timeout, bind vs unbind, Connection flags, Custom signals with typed arguments, Disconnecting safely, Global event bus (autoload), Groups: full API, Signal & group patterns reference (Godot 4.7) (+1 more)
 
-### Community 317 - "Choosing boundaries"
-Cohesion: 0.14
-Nodes (11): Choosing boundaries, Covering the files, Flows, Sanity checks before you finish, Second level (3–12 per chip), Summaries, The top-level board (3–9 chips), Glob syntax (+3 more)
+### Community 317 - "architecture.json schema"
+Cohesion: 0.12
+Nodes (15): Covering the files, annotations, architecture.json schema, edges, flows, Full example, Glob syntax, How files get assigned (+7 more)
 
 ### Community 318 - "Fixed timestep, interpolation, CCD, and stability"
 Cohesion: 0.20
@@ -2188,9 +2181,9 @@ Nodes (8): 1. Needs model, 2. Crafting tech tree, 3. Recipe data and multi-step 
 Cohesion: 0.22
 Nodes (8): 1. Representing the path, 2. Tower targeting modes, 3. DPS and "can this lane hold?", 4. Enemy scaling across waves, 5. Economy, 6. Leak / lives model, 7. Wave pacing, Tower defense balancing and pathing (depth)
 
-### Community 345 - "screens.mjs"
-Cohesion: 0.06
-Nodes (45): blankBlockComments(), importStatements(), componentName(), conventionLists(), generatedLists(), kebabToPascal(), nuxtApps(), nuxtAutoImports() (+37 more)
+### Community 345 - "nuxt.mjs"
+Cohesion: 0.09
+Nodes (28): Full audit setup, Write isolation, blankBlockComments(), componentName(), conventionLists(), generatedLists(), kebabToPascal(), nuxtApps() (+20 more)
 
 ### Community 346 - "🧠 One-Call Dispatch Algorithm"
 Cohesion: 0.25
@@ -2208,17 +2201,17 @@ Nodes (7): Backgrounds and parallax, Import checkpoints, Primary documentation, 
 Cohesion: 0.39
 Nodes (4): demoActions(), NewInput(), Actions, Input
 
-### Community 350 - "Game.ts"
-Cohesion: 0.08
-Nodes (15): PointerState, Loop, createRenderer(), resizeRenderer(), ArenaBounds, PlayerTuning, ARENA, CameraRig (+7 more)
+### Community 350 - "Game Feel"
+Cohesion: 0.11
+Nodes (13): Hud, Anti-Patterns, Audio Feel Coupling, Camera Kick / FOV Punch, Game Feel, Gamepad Rumble, Hitstop, Impact Flash (+5 more)
 
-### Community 351 - "sync_gameplay_atlas.py"
-Cohesion: 0.09
-Nodes (13): build_sxs_composite(), clean_query_keywords(), download_reference_images(), main(), search_wikimedia_references(), discover_asset_hash(), fetch_mechanic_detail(), fetch_url() (+5 more)
+### Community 351 - "From a passable demo to a store that closes sales"
+Cohesion: 0.15
+Nodes (9): Credits & Upstream Attribution, 📜 License & Usage, 1. Unguided AI builds a brochure. Guided AI builds the business., 2. Catching the \$129,999 bug that unit tests missed, 3. Looking at the real screen before calling the job done, Executive scorecard, From a passable demo to a store that closes sales, The experiment (+1 more)
 
 ### Community 352 - "config.js"
-Cohesion: 0.09
-Nodes (36): buildProfile(), cleanWidth(), clone(), configFromRecipe(), DEFAULT_CONFIG, DIR_INDEX, embedded, env (+28 more)
+Cohesion: 0.10
+Nodes (34): buildProfile(), cleanWidth(), clone(), configFromRecipe(), DEFAULT_CONFIG, DIR_INDEX, embedded, env (+26 more)
 
 ### Community 353 - "validate_output.py"
 Cohesion: 0.21
@@ -2228,37 +2221,37 @@ Nodes (18): base_h3_errors(), dialogue_errors(), english_section_errors(), h3_pr
 Cohesion: 0.22
 Nodes (8): 3D scene & environment reference (Godot 4.7), Baked lighting & probes, Camera3D, Environment & post-processing, GridMap & MeshLibrary, Lights, Materials, Transform3D
 
-### Community 355 - "Desktop, Mobile, and Local IPC Hunting"
-Cohesion: 0.18
-Nodes (10): Application-state and device-lifecycle attack classes (subagent_type: `general`), Core discipline (include in every agent prompt for this domain), Deep-link, callback, and navigation attack classes (subagent_type: `general`), Desktop, Mobile, and Local IPC Hunting, Local IPC and exported-component attack classes (subagent_type: `general`), Privileged-helper and local-file attack classes (subagent_type: `general`), Universal moves (apply across the above), Validation rules (apply before reporting ANY finding here) (+2 more)
+### Community 355 - "ATTACK-CLASSES.md"
+Cohesion: 0.05
+Nodes (29): Cloud and Deployment Hunting, Configuration and secret lifecycle attack classes (subagent_type: `general`), Container and orchestration attack classes (subagent_type: `general`), Core discipline (include in every agent prompt for this domain), Ingress, network, and control-plane attack classes (subagent_type: `general`), Managed storage, events, and edge attack classes (subagent_type: `general`), Universal moves (apply across the above), Validation rules (apply before reporting ANY finding here) (+21 more)
 
 ### Community 356 - "Input buffering, game feel, devices, and accessibility"
 Cohesion: 0.25
 Nodes (7): Accessibility checklist, Buffering and coyote time, tuned, Device detection and prompt swapping, Input buffering, game feel, devices, and accessibility, Jump feel (where input meets physics), Loop placement, Touch controls
 
 ### Community 357 - "exportAll"
-Cohesion: 0.15
-Nodes (25): activeGeometry(), activeStyle(), buildProfile(), bumpRev(), canvasPngBytes(), closeGodot(), currentFolder(), currentIdentity() (+17 more)
+Cohesion: 0.20
+Nodes (20): activeStyle(), buildProfile(), canvasPngBytes(), closeGodot(), currentFolder(), currentIdentity(), downloadBytes(), downloadTemplate() (+12 more)
 
 ### Community 358 - "Dungeon and level generation"
 Cohesion: 0.25
 Nodes (7): A. Rooms and corridors, B. BSP (binary space partitioning), C. Random-walk / cellular caves, Connectivity validation (do this every time), D. Wave function collapse (tile adjacency rules), Distribution control for loot/spawns, Dungeon and level generation
 
-### Community 359 - "ul"
-Cohesion: 0.12
-Nodes (22): cf(), ci(), Er(), Hf(), Jo(), ka(), ma(), md() (+14 more)
+### Community 359 - "build_assets.py"
+Cohesion: 0.28
+Nodes (6): build_atlases(), build_catalog(), main(), _roles_js(), _sample_palette(), _write()
 
 ### Community 360 - "Roblox physics queries, collision policy, and ownership"
 Cohesion: 0.25
 Nodes (7): Assembly and ownership debugging, Modern motion migration, Primary references, Query selection, Roblox physics queries, collision policy, and ownership, Separate the three flags, Verification matrix
 
-### Community 361 - "2. The 5-Stage Autonomous Pipeline"
-Cohesion: 0.10
-Nodes (20): 1.5 Scope Proportionality & Phase-Gated Loading, 1. Project Manifest & State Tracking, 2. The 5-Stage Autonomous Pipeline, 3. Invocation Triggers, Game Forge: Master Autonomous Game Creation Framework, Stage A: Brief, Locked References & Deep Plan (Autonomous $\rightarrow$ HITL Gate 1), Stage B: Scope Carving & Playable Foundation (Autonomous $\rightarrow$ Gate B), Stage C: Staged Art Pipeline & Authoring Workbenches (Autonomous $\rightarrow$ HITL Gate 3) (+12 more)
+### Community 361 - "test_economy_math.luau"
+Cohesion: 0.13
+Nodes (11): Stage B: Scope Carving & Playable Foundation (Autonomous $\rightarrow$ Gate B), test(), 🚀 Game Forge Integration Protocols, Gameplay Atlas, 🔄 Refreshing / Synchronizing the Catalog, Stage A: Brief, GDD & Locked References, Stage B: Scope Carving & Playable Foundation (`scope-surgeon`), Stage C: Balance & Systems Modeling (`game-systems-modeler`) (+3 more)
 
 ### Community 362 - "ui_test.js"
 Cohesion: 0.11
-Nodes (9): Attack Classes, Attack classes — choose and split based on Phase 1, Browser, { Browser }, fs, OUT, path, results (+1 more)
+Nodes (10): Attack Classes, Attack classes — choose and split based on Phase 1, The Six Upgrades Delivered, Browser, { Browser }, fs, OUT, path (+2 more)
 
 ### Community 363 - "Roblox UI input, selection, and motion"
 Cohesion: 0.25
@@ -2268,13 +2261,13 @@ Nodes (7): Context actions, Control contract, Controller verification, Motion li
 Cohesion: 0.25
 Nodes (7): 1. Stat block: base, derived, and modifiers, 2. Damage formulas, 3. Leveling curves, 4. Turn-based vs. action combat timelines, 5. Inventory and equipment data, 6. Quest state model, RPG stats, combat, and quests (depth)
 
-### Community 365 - "ViewDesc"
-Cohesion: 0.03
-Nodes (76): anchorInRightPlace(), blockParent(), caretFromPoint(), changedNodeViews(), clearComposition(), clearReusedRange(), clientRect(), contains$1() (+68 more)
+### Community 365 - ".eq"
+Cohesion: 0.02
+Nodes (154): add(), anchorInRightPlace(), applyOuterDeco(), blockParent(), blur(), BufferHackViewDesc, buildNodeViews(), r() (+146 more)
 
-### Community 366 - "init"
-Cohesion: 0.11
-Nodes (19): addToGroups(), bind$1(), componentDidMount(), componentDidUpdate(), Configuration, createContentComponent(), createNodeViews(), fastts() (+11 more)
+### Community 366 - "Roblox Studio verification evidence"
+Cohesion: 0.17
+Nodes (8): Evidence record, Networking scenario, Primary reference, Roblox Studio verification evidence, Select modes by risk, Temporary harness rules, UI quality scenario, Message
 
 ### Community 367 - "MonoBehaviour lifecycle & coroutines (Unity 6.3 LTS)"
 Cohesion: 0.25
@@ -2285,8 +2278,8 @@ Cohesion: 0.15
 Nodes (13): 1. Experiment overview, 2. 12-dimension comparison chart, 3. Quantitative rubric chart (0 to 10 scale), 4. Non-headless visual verification captures (`seikojin-qa`), 5. Adversarial `break-ui` defects uncovered and fixed, `R1_navbar.png`: Hero and frosted glass navigation, `R2_catalog.png`: Catalog grid with vertically stacked top-left badges, `R3_product_modal.png`: Certified 8-point physical inspection modal (+5 more)
 
 ### Community 369 - "🚀 Core CLI Commands"
-Cohesion: 0.07
-Nodes (24): 1. Unguided AI builds a brochure. Guided AI builds the business., 2. Catching the \$129,999 bug that unit tests missed, 3. Looking at the real screen before calling the job done, Executive scorecard, From a passable demo to a store that closes sales, The experiment, Try the 60-second walkthrough, 1. Declarative Task Creation with Playbooks (+16 more)
+Cohesion: 0.12
+Nodes (17): 1. Declarative Task Creation with Playbooks, 2. Task Execution & Sandboxing, 3. QA & Adversarial Gate Certification, 4. Cross-Harness Skill Export & Ingestion, 5. Deterministic Skill Routing, Link Integrity & Collision Evaluation, 6. Memory & Decision Trail Querying, 7. Gameplay Atlas Mechanics Lookup & Prototyping Recipes, 8. WebGL / Canvas QA Inspection, Evidence Gate & Asset Environment Probe (+9 more)
 
 ### Community 370 - "Art direction and consistency"
 Cohesion: 0.29
@@ -2306,15 +2299,15 @@ Nodes (7): Calibrate content to capabilities, Choose structure from the game, De
 
 ### Community 374 - "Draw"
 Cohesion: 0.10
-Nodes (20): Architecture and testing, Debugging, Entities, Package layout, Randomness, Resource and callback lifetime, Saving, Scenes (+12 more)
+Nodes (22): Assets that belong to one game, Connect art to rules deliberately, Establish shared visual rules and integration data, Keep animation registration stable, Animation state, Gameplay systems: tweens, animation, particles, juice, Tiled maps, physics, Particles, Screen shake and hit-stop (+14 more)
 
 ### Community 375 - "check_evidence.py"
-Cohesion: 0.15
-Nodes (23): check_artifacts(), check_build(), check_inspector(), check_manifest(), find_inspector_reports(), find_paths(), inspect_report(), main() (+15 more)
+Cohesion: 0.13
+Nodes (24): main(), check_artifacts(), check_build(), check_inspector(), check_manifest(), find_inspector_reports(), find_paths(), inspect_report() (+16 more)
 
 ### Community 376 - "render.js"
-Cohesion: 0.08
-Nodes (36): bad(), crcTag(), decodeDoc(), describe(), entries(), forPng(), fs, isPngBuffer() (+28 more)
+Cohesion: 0.14
+Nodes (20): entries(), analyze(), downscale(), config, defaultBase(), embedded, ensureDir(), env (+12 more)
 
 ### Community 377 - "Pathfinding: A* in full"
 Cohesion: 0.29
@@ -2337,8 +2330,8 @@ Cohesion: 0.29
 Nodes (6): Drawing overlays (pause on top of the paused game), Example screens, Notes, Screen state stack (LÖVE 11.5), `state_stack.lua`, Wiring it in `main.lua`
 
 ### Community 382 - "app.js"
-Cohesion: 0.11
-Nodes (31): applyLibraryTexture(), applyPartOverrides(), cleanHex(), cleanSourceLabel(), cleanWidth(), closeWorkshop(), collectRoleTextures(), drawPreview() (+23 more)
+Cohesion: 0.10
+Nodes (34): activeGeometry(), applyPartOverrides(), bindControls(), cleanHex(), cleanSourceLabel(), cleanWidth(), clone(), closeWorkshop() (+26 more)
 
 ### Community 383 - "Roblox remote validation and multi-client testing"
 Cohesion: 0.29
@@ -2388,17 +2381,17 @@ Nodes (5): Adaptive (dynamic) music, Horizontal re-sequencing, Mapping gameplay 
 Cohesion: 0.33
 Nodes (5): Art direction brief, Game frame, Technical contract, Visual system, Visual target
 
-### Community 395 - "get"
-Cohesion: 0.07
-Nodes (38): Check, checkAttrs(), checkCSS(), computeMap(), createJSXElement(), deepGet(), endIndex(), findBadColWidths() (+30 more)
+### Community 395 - "state"
+Cohesion: 0.18
+Nodes (10): Federated-identity attack classes (subagent_type: `general`), 1. Effects as data + an interpreter, 2. The resolution queue / stack, 3. Triggers and keywords, 4. Targeting, 5. Deckbuilder vs. constructed, 6. Shuffle fairness and consistency, 7. Mana / resource curves (+2 more)
 
-### Community 396 - ".mark"
-Cohesion: 0.29
-Nodes (16): boilerStack(), buildHouse5(), chimney(), clampf(), clampInt(), hipPoint(), P(), packAsset() (+8 more)
+### Community 396 - "geometry.js"
+Cohesion: 0.20
+Nodes (22): boilerStack(), buildHouse5(), canopy(), chimney(), clampf(), clampInt(), foundation(), hipPoint() (+14 more)
 
-### Community 397 - "write_numbers_iwa"
-Cohesion: 0.12
-Nodes (36): compress_iwa_file(), decompress_iwa_file(), mappa(), numdate(), parse_cell_storage(), parse_iwa_file(), parse_new_storage(), parse_numbers_iwa() (+28 more)
+### Community 397 - "Shader And Material Cookbook"
+Cohesion: 0.18
+Nodes (10): (a) Fresnel rim glow, (b) Scrolling emissive panels, (c) Wind sway (foliage / flags), Cheap Tricks, (d) Dissolve / spawn, Gradient Sky Dome, onBeforeCompile Patterns, Post-Processing Chain (+2 more)
 
 ### Community 398 - "Audio"
 Cohesion: 0.33
@@ -2424,17 +2417,13 @@ Nodes (5): Event channel (publisher/subscriber with no direct references), Event
 Cohesion: 0.33
 Nodes (5): Custom BTTask in C++ (UE 5.8), Instant task (returns immediately), Latent task (finishes over time), Notes, Reading and writing typed Blackboard values
 
-### Community 404 - "Selection"
-Cohesion: 0.07
-Nodes (8): AllSelection, findSelectionIn(), GapBookmark, GapCursor, getBookmark(), isWholeDocumentSelected(), resolveFocusPosition(), Selection
-
 ### Community 405 - "Physics tuning"
 Cohesion: 0.18
 Nodes (11): 1. Fixed timestep for simulation, render interpolation for smoothness, 2. Stop tunneling: CCD + a speed cap, 3. Body tuning: mass, drag, gravity scale, material, 4. Collision layers and masks (who collides with whom), Core workflow, Patterns, Physics tuning, Pitfalls (+3 more)
 
 ### Community 406 - "createGraphQuery"
-Cohesion: 0.11
-Nodes (20): createGraphQuery(), brief(), connections(), find(), normId(), owners(), path(), show() (+12 more)
+Cohesion: 0.47
+Nodes (8): createGraphQuery(), brief(), connections(), find(), normId(), owners(), path(), show()
 
 ### Community 407 - "Asset rights and provenance"
 Cohesion: 0.40
@@ -2444,9 +2433,9 @@ Nodes (4): Asset rights and provenance, Decision rules, Record per shipped asset
 Cohesion: 0.40
 Nodes (4): Bind concepts to the project, Establish the engine contract, Failure modes, Working with custom and proprietary engines
 
-### Community 409 - "parse_vdf"
-Cohesion: 0.43
-Nodes (6): condition_holds(), Directive, parse_vdf(), block(), fail(), next_token()
+### Community 409 - "Node"
+Cohesion: 0.22
+Nodes (7): condition_holds(), Directive, Node, parse_vdf(), block(), fail(), next_token()
 
 ### Community 410 - "Geometry Nodes"
 Cohesion: 0.11
@@ -2456,9 +2445,9 @@ Nodes (18): Building Generator, Cable/Pipe Routing, Constraints, Core Patterns, 
 Cohesion: 0.24
 Nodes (14): authName(), BACKGROUND, describeTrigger(), HANDLER_EXT, handlerTarget(), httpEvent(), isServerlessConfig(), parseYaml() (+6 more)
 
-### Community 412 - "FontInfo"
-Cohesion: 0.24
-Nodes (3): FontInfo, FontSelector, getDefault()
+### Community 412 - ".parse"
+Cohesion: 0.06
+Nodes (9): find(), FontInfo, FontSelector, getDefault(), getKeyword(), PageSet, parseCff(), xfaFactory() (+1 more)
 
 ### Community 413 - "Seikojin Rules: The QA Constitution"
 Cohesion: 0.20
@@ -2468,9 +2457,9 @@ Nodes (9): 1. The Rabbit Philosophy (E2E Coherence & Non-Headless Live Mandate),
 Cohesion: 0.11
 Nodes (18): Bevel Workflow, Boolean Workflow, Constraints, Design Principles, Greebles, Hard Edge Management, Hard Surface Artist, Manufacturing Reference (+10 more)
 
-### Community 415 - "LocalWriter"
-Cohesion: 0.09
-Nodes (24): ClipboardTextSerializer, configure(), detachedDoc(), doc$1(), DOMSerializer, downloadBlob(), gatherToDOM(), getHTML() (+16 more)
+### Community 415 - "Resource Exhaustion and Availability Hunting"
+Cohesion: 0.20
+Nodes (9): Computational amplification attack classes (subagent_type: `general`), Core discipline (include in every agent prompt for this domain), Failure and recovery attack classes (subagent_type: `general`), Quota and scheduling attack classes (subagent_type: `general`), Resource accumulation attack classes (subagent_type: `general`), Resource Exhaustion and Availability Hunting, Universal moves (apply across the above), Validation rules (apply before reporting ANY finding here) (+1 more)
 
 ### Community 416 - "three.js scene graph, cameras & cleanup (r150+)"
 Cohesion: 0.10
@@ -2489,24 +2478,24 @@ Cohesion: 0.33
 Nodes (5): 1. The Zero-Decision Rule, 2. Concrete Scope & Target Files, 3. Phasing & Verifiable Units, Core Principle, Implementation Readiness Standard
 
 ### Community 420 - "styles.js"
-Cohesion: 0.14
-Nodes (29): read(), assets, createFromAtlas(), createFromPalette(), deleteUser(), ensureStore(), env, exportPack() (+21 more)
+Cohesion: 0.08
+Nodes (49): Step 2 — Extract text from the source documents, atlasCacheFile(), builtinAtlas(), builtinStyle(), builtinStyles(), CACHE, ensureDir(), env (+41 more)
 
 ### Community 421 - "json"
 Cohesion: 0.03
-Nodes (56): Core MCP Tools, BlendSwapClient, BlendSwapError, generate_bpy_append_snippet(), main(), handle_call_tool(), main(), send_response() (+48 more)
+Nodes (64): generate_bpy_append_snippet(), main(), handle_call_tool(), main(), send_response(), build_paper_flat(), _chunks(), main() (+56 more)
 
 ### Community 422 - ".compile"
-Cohesion: 0.06
-Nodes (18): AstArgument, AstBinaryOperation, AstLiteral, AstMin, AstNode, AstVariable, AstVariableDefinition, buildAddOperation() (+10 more)
+Cohesion: 0.09
+Nodes (13): AstArgument, AstBinaryOperation, AstLiteral, AstMin, AstNode, AstVariable, AstVariableDefinition, buildAddOperation() (+5 more)
 
 ### Community 424 - "Asset Optimization"
 Cohesion: 0.11
 Nodes (17): Asset Optimization, Audit Checklist, Constraints, Geometry, LOD Generation, Materials, MCP Integration, Modifier Cleanup (+9 more)
 
-### Community 425 - "Game"
-Cohesion: 0.11
-Nodes (5): Pickup, Game, canvas, game, DebugTools
+### Community 425 - "Game.ts"
+Cohesion: 0.06
+Nodes (21): PointerState, createRenderer(), resizeRenderer(), Pickup, ArenaBounds, PlayerTuning, ARENA, Game (+13 more)
 
 ### Community 426 - "Horror Style Specialist"
 Cohesion: 0.11
@@ -2552,9 +2541,9 @@ Nodes (16): Alpha Workflow, Brush Selection, Constraints, Damage & Wear, Detail 
 Cohesion: 0.12
 Nodes (16): Bake Setup, Constraints, Decals, Maps to Bake, MCP Integration, Memory Optimization, MUST DO, MUST NOT DO (+8 more)
 
-### Community 437 - "Performance & Cost"
-Cohesion: 0.18
-Nodes (9): book-to-skill, Install, Learn more, Why book-to-skill, Extraction (real conversions), Generated-skill output quality, Generation cost, Performance & Cost (+1 more)
+### Community 437 - "Architecture"
+Cohesion: 0.11
+Nodes (15): Architecture, Design principles, Extending, Key components, Security, book-to-skill, Install, Learn more (+7 more)
 
 ### Community 438 - "Animation"
 Cohesion: 0.12
@@ -2721,8 +2710,8 @@ Cohesion: 0.22
 Nodes (8): Edge Density, Eye Socket, Facial Retopology, Loop Targets, Mouth Corner, Nose, Pole Strategy, Validation Poses
 
 ### Community 479 - "20-health.js"
-Cohesion: 0.32
-Nodes (11): closeList(), fixWith(), listHtml(), notAProblem(), openList(), refresh(), resolveHere(), saveDismissal() (+3 more)
+Cohesion: 0.28
+Nodes (12): closeList(), fixWith(), listHtml(), notAProblem(), openList(), refresh(), resolveHere(), saveDismissal() (+4 more)
 
 ### Community 480 - "PDFImage"
 Cohesion: 0.11
@@ -2824,9 +2813,9 @@ Nodes (6): Blender Compositing, Channel Assignment (Unreal Standard), Naming, No
 Cohesion: 0.29
 Nodes (6): Export Notes, Layout Strategy, Modeling Trim Geometry, Trim Sheets, UV Assignment, Variation
 
-### Community 505 - "N"
-Cohesion: 0.09
-Nodes (53): H3 model profile, Language and timeline grammar, Limits, Ref2VA, T2VA, I2VA, and FL2VA, ep(), Ao(), au() (+45 more)
+### Community 505 - "th"
+Cohesion: 0.14
+Nodes (41): ep(), gi(), Go(), ho(), Mh(), mo(), Nn(), oo() (+33 more)
 
 ### Community 506 - "Cartoon Style"
 Cohesion: 0.33
@@ -2868,9 +2857,9 @@ Nodes (5): Aircraft, Cars / Trucks, Mechs, Ships / Boats, Vehicle Proportion Blo
 Cohesion: 0.20
 Nodes (10): 1. Prompt Expansion via LLMWorkbench (Upstream), 2. Creation & Concept Synthesis, 🎨 2D Pixel-Art Sprite Sheet Projection, 3. Neural 3D Generation & Mesh Preparation, 🚀 3D Character & Prop Pipeline Progression, 4. Skeletal Rigging, Skinning & Animation, 🏛️ Architectural Role in SeikoClaw, Effigy Asset Pipeline: Local Neural 2D/3D Game Asset Foundry (+2 more)
 
-### Community 516 - "ParseContext"
-Cohesion: 0.15
-Nodes (6): NodeContext, normalizeList(), parse(), ParseContext, parseSlice(), wsOptionsFor()
+### Community 516 - "Control layout & theming reference (Godot 4.7)"
+Cohesion: 0.20
+Nodes (9): Anchors and offsets, Common signals, Container types, Control layout & theming reference (Godot 4.7), Focus navigation (keyboard / gamepad), HUDs over the game, Offset transforms (4.7+), Size flags (+1 more)
 
 ### Community 517 - "LOD Strategies"
 Cohesion: 0.40
@@ -2926,23 +2915,23 @@ Nodes (3): Stop Motion / Craft Style, Sublooks, Tenets
 
 ### Community 530 - "core-BUhCcD2K.js"
 Cohesion: 0.13
-Nodes (10): c(), E, h(), i(), m(), T(), w, y() (+2 more)
+Nodes (9): c(), E, h(), i(), T(), w, y(), l() (+1 more)
 
 ### Community 531 - "40-tour.js"
 Cohesion: 0.36
 Nodes (11): autoSteps(), back(), buildSteps(), end(), flowStep(), go(), next(), place() (+3 more)
 
-### Community 695 - "ATTACK-CLASSES.md"
-Cohesion: 0.05
-Nodes (28): AI, LLM, and Agent Hunting, Context, retrieval, and memory attack classes (subagent_type: `general`), Core discipline (include in every agent prompt for this domain), MCP and sub-agent trust classes (subagent_type: `general`), Output and disclosure attack classes (subagent_type: `general`), Tool and action attack classes (subagent_type: `general`), Universal moves (apply across the above), Validation rules (apply before reporting ANY finding here) (+20 more)
+### Community 695 - "Memory Safety, Binary, and Kernel Hunting"
+Cohesion: 0.20
+Nodes (10): Binary loading and runtime attack classes (subagent_type: `general`), Bounds, integer, and representation attack classes (subagent_type: `general`), Core discipline (include in every agent prompt for this domain), FFI and ABI attack classes (subagent_type: `general`), Kernel and privileged-interface attack classes (subagent_type: `general`), Lifetime, type, and concurrency attack classes (subagent_type: `general`), Memory Safety, Binary, and Kernel Hunting, Universal moves (apply across the above) (+2 more)
 
-### Community 696 - "BodyBlocks"
-Cohesion: 0.17
-Nodes (5): 2. Motion Operators Reference, 3. Troubleshooting Table (Driven by `vibe_report.json`), 4. Physical Plausibility Checklist, Vibe Motion: Deterministic Parametric Rigging & Motion Engine, BodyBlocks
+### Community 696 - "collectRoleTextures"
+Cohesion: 0.24
+Nodes (10): applyLibraryTexture(), bumpRev(), collectRoleTextures(), renderTextureLibrary(), resolveBaseTiles(), resolveSources(), sourceThumb(), sourceToDataURL() (+2 more)
 
-### Community 697 - "ResolvedPos"
-Cohesion: 0.11
-Nodes (5): NodeRange, ResolveCache, ResolvedPos, resolveNoCache(), selectionContextChanged()
+### Community 697 - "AI, LLM, and Agent Hunting"
+Cohesion: 0.22
+Nodes (9): AI, LLM, and Agent Hunting, Context, retrieval, and memory attack classes (subagent_type: `general`), Core discipline (include in every agent prompt for this domain), MCP and sub-agent trust classes (subagent_type: `general`), Output and disclosure attack classes (subagent_type: `general`), Tool and action attack classes (subagent_type: `general`), Universal moves (apply across the above), Validation rules (apply before reporting ANY finding here) (+1 more)
 
 ### Community 699 - "Show me your work"
 Cohesion: 0.20
@@ -2952,17 +2941,17 @@ Nodes (9): Audit the log against the transcript, Composing this skill, Cross-mod
 Cohesion: 0.18
 Nodes (10): 2D normal maps, Common built-ins, Custom light() (toon ramp example, spatial), Godot Shading Language reference (Godot 4.7), Render modes, Shader types and processor functions, Uniform hints (4.x), varying (pass data vertex -> fragment) (+2 more)
 
-### Community 701 - "LabCS"
-Cohesion: 0.09
-Nodes (4): AppearanceStreamEvaluator, DefaultAppearanceEvaluator, DeviceRgbCS, LabCS
+### Community 701 - "ColorSpace"
+Cohesion: 0.03
+Nodes (14): AlternateCS, AppearanceStreamEvaluator, CalGrayCS, cancelAllRequests(), ColorSpace, DefaultAppearanceEvaluator, DeviceCmykCS, DeviceGrayCS (+6 more)
 
 ### Community 702 - "Topdown Pixel Architecture: Parametric 3D-to-2D Asset Foundry"
-Cohesion: 0.12
-Nodes (20): Part 1 — What broke, Part 2 — Decisions for you, Part 3 — What held up, Required Output Format, done(), email(), pitch(), use() (+12 more)
+Cohesion: 0.18
+Nodes (11): 2. Quickstart & Command Reference, 3. Style & Typology Catalog, 4. Parametric Tuning & Part Overrides, 5. Godot Engine Prefab Integration, 6. Blender 4×4 Material Atlas Bridge, A. 10 Built-in Architectural Styles (`--style`), A. Architectural Parameters (`--param <key>=<value>`), B. Part Overrides (`--part <role>:<property>=<value>`) (+3 more)
 
-### Community 703 - "geometry.js"
-Cohesion: 0.33
-Nodes (16): crate(), doorway(), doorway6(), facade5(), facade6(), houseIdentity5(), panel(), porch5() (+8 more)
+### Community 703 - ".box"
+Cohesion: 0.47
+Nodes (8): doorway(), doorway6(), facade5(), facade6(), panel(), storey(), window5(), window6()
 
 ### Community 704 - "Eclipse Public License - v 2.0"
 Cohesion: 0.20
@@ -2973,7 +2962,7 @@ Cohesion: 0.29
 Nodes (6): 1. Core Principles, 2. Coverage Ledger Specification (`coverage-ledger.json`), 4. Integration with SeikoClaw OpenBrain, Mechanical Validation, Required Unit Structure, Security Audit & Coverage Ledger Standard
 
 ### Community 706 - "inspect_web_canvas.mjs"
-Cohesion: 0.16
+Cohesion: 0.18
 Nodes (21): applyTestHooks(), captureCanvas(), checkRenderBudget(), computePixelMetrics(), contextOptions(), cropImage(), inspectPage(), launchBrowser() (+13 more)
 
 ### Community 708 - "Word64"
@@ -2984,13 +2973,13 @@ Nodes (19): Ink and Yarn Spinner — syntax cheat sheet, Ink essentials, Integra
 Cohesion: 0.40
 Nodes (4): Definition of done, The loop lens, The workspace, Vocabulary
 
-### Community 710 - "r"
+### Community 710 - "ContentMatch"
 Cohesion: 0.11
-Nodes (21): cmp(), deflateSync(), dfa(), r(), isInGroup(), nfa(), a(), n() (+13 more)
+Nodes (15): ContentMatch, defaultBlockAt(), deflateSync(), hasRequiredAttrs(), isInGroup(), parseExpr(), parseExprAtom(), parseExprRange() (+7 more)
 
-### Community 711 - "floorplan/SKILL.md"
-Cohesion: 0.31
-Nodes (5): Blueprints: a floorplan of a system that isn't built yet, Changes from the map, plan.json, Planning well, What the design review checks
+### Community 711 - "Choosing boundaries"
+Cohesion: 0.15
+Nodes (11): Blueprints: a floorplan of a system that isn't built yet, Changes from the map, plan.json, Planning well, What the design review checks, Choosing boundaries, Flows, Sanity checks before you finish (+3 more)
 
 ### Community 712 - "ConfigNamespace"
 Cohesion: 0.01
@@ -3001,24 +2990,24 @@ Cohesion: 0.09
 Nodes (22): 1. Native OS File Ingestion & Single-Instance Forwarding (Tasks 10 & 11), 1. The Prelude: The 25-Year Gap, 2. Dual-OS Automated Continuous Integration (Task 12), 2. The Pivot: Redesigning from First Principles, 3. Phase 1: The First Development Pass & The Trio, 3. Static Analysis & Clean Code Guardrails (Task 13), 4. The False Green Light: Field Testing Meets Synthetic Pass Rates, 4. Transparent Capabilities & Fidelity Disclosure (Task 14) (+14 more)
 
 ### Community 714 - "inspect"
-Cohesion: 0.06
-Nodes (38): alpha_stats(), inspect(), Open Cloud (out-of-game access), Ordered stores: full pagination, Request limits & throttling, Right to be forgotten (RTBF), Roblox DataStores: sessions, limits & metadata (current engine), Session locking (preventing duplicate / clobbered data) (+30 more)
+Cohesion: 0.08
+Nodes (31): alpha_stats(), inspect(), 1. System Architecture & Pipeline Role, Core Invariants:, 15. Zengkailin & the `parametric-topdown-pixel-architecture` Contributors ([Zengkailin/parametric-topdown-pixel-architecture](https://github.com/Zengkailin/parametric-topdown-pixel-architecture)), batch(), 0. 30 秒上手, 1. 铁律 (+23 more)
 
 ### Community 715 - "Debug And Profile Playbook"
-Cohesion: 0.14
-Nodes (12): Asset loading, Audio, Blank or bad canvas — check in order, Contents, Debug And Profile Playbook, Diagnostics object, Input and mobile, Loop, animation, physics (+4 more)
+Cohesion: 0.13
+Nodes (13): Asset loading, Audio, Blank or bad canvas — check in order, Contents, Debug And Profile Playbook, Diagnostics object, Input and mobile, Loop, animation, physics (+5 more)
 
-### Community 716 - "requireDocuments"
-Cohesion: 0.02
-Nodes (88): Document(), first(), flatten(), indexBy, initial(), pluck(), requireAst(), E() (+80 more)
+### Community 716 - "r"
+Cohesion: 0.01
+Nodes (356): App(), applyAnnotations(), assetsURL(), asyncGeneratorStep(), _asyncToGenerator(), l(), o(), __awaiter() (+348 more)
 
 ### Community 717 - "Physics bodies & space queries reference (Godot 4.7)"
 Cohesion: 0.22
 Nodes (8): Areas with physics influence, Body type cheat sheet, Joints, One-way collision, Physics bodies & space queries reference (Godot 4.7), RayCast node tips, RigidBody control, Space-state queries (code-driven, no node)
 
-### Community 718 - "_bindElement"
-Cohesion: 0.09
-Nodes (15): bind(), _bindElement(), _bindItems(), _bindOccurrences(), _bindValue(), _createOccurrences(), createText(), _findDataByNameToConsume() (+7 more)
+### Community 718 - "2. The 5-Stage Autonomous Pipeline"
+Cohesion: 0.22
+Nodes (9): 1.5 Scope Proportionality & Phase-Gated Loading, 1. Project Manifest & State Tracking, 2. The 5-Stage Autonomous Pipeline, 3. Invocation Triggers, Game Forge: Master Autonomous Game Creation Framework, Stage A: Brief, Locked References & Deep Plan (Autonomous $\rightarrow$ HITL Gate 1), Stage C: Staged Art Pipeline & Authoring Workbenches (Autonomous $\rightarrow$ HITL Gate 3), Stage D: Side-by-Side (SxS) Visual Bar Parity Loop (Autonomous $\rightarrow$ Critic WIN) (+1 more)
 
 ### Community 719 - "Ebitengine game"
 Cohesion: 0.25
@@ -3028,9 +3017,9 @@ Nodes (8): Compose within this catalog, Delivery workflow, Ebitengine game, Esse
 Cohesion: 0.40
 Nodes (4): Files, Implementation vs Review, Reference, Steps
 
-### Community 721 - "houseIdentity4"
-Cohesion: 0.26
-Nodes (7): barrel(), bottle(), canopy(), houseIdentity4(), MeshBuilder(), shield(), sword()
+### Community 721 - "Architecture and testing"
+Cohesion: 0.22
+Nodes (9): Architecture and testing, Debugging, Entities, Package layout, Randomness, Resource and callback lifetime, Saving, Scenes (+1 more)
 
 ### Community 723 - "XMLParserBase"
 Cohesion: 0.11
@@ -3044,25 +3033,21 @@ Nodes (5): get_session_context(), main(), print_progress_bar(), estimate_file(),
 Cohesion: 0.29
 Nodes (6): 1. Linux / macOS / WSL (Cron or Loop), 2. Windows (PowerShell Scheduled Task or Loop), Agent Self-Scheduling & Recurring Heartbeats, Execution Wrappers, Goal, Universal Floor
 
-### Community 726 - "The Build Sequence"
-Cohesion: 0.29
-Nodes (7): 1. Should this animate at all?, 2. What is the purpose?, 3. Pick the tool — cheapest that works, 4. Pick the properties, 6. Interruption and exit, 7. Reduced motion and pointer gating, The Build Sequence
+### Community 726 - "Building Animations"
+Cohesion: 0.14
+Nodes (14): 1. Should this animate at all?, 2. What is the purpose?, 3. Pick the tool — cheapest that works, 4. Pick the properties, 6. Interruption and exit, 7. Reduced motion and pointer gating, Building Animations, Hard Rules (+6 more)
 
-### Community 727 - ".eq"
-Cohesion: 0.04
-Nodes (16): BufferHackViewDesc, clearNodeSelection(), CompositionViewDesc, CustomNodeViewDesc, DropCursorView, iosHacks(), isInSet(), MarkViewDesc (+8 more)
-
-### Community 729 - "Building Animations"
-Cohesion: 0.22
-Nodes (7): Building Animations, Hard Rules, Initial Response, Operating Posture, Output, Recipes, Tone
+### Community 729 - "create_threejs_game.py"
+Cohesion: 0.47
+Nodes (6): create_game(), main(), normalized_project_name(), rewrite_json_name(), scaffold_dir(), skill_dir()
 
 ### Community 730 - "world_test.go"
 Cohesion: 0.36
 Nodes (10): Parse(), settle(), TestBufferedJumpStartsAfterLanding(), TestCoinIsCollectedOnce(), TestCoyoteJumpHasLimitedWindow(), TestJumpLeavesGroundAndReturns(), TestPlayerLandsOnFloor(), TestReleaseShortensJump() (+2 more)
 
 ### Community 731 - "write_num_flt"
-Cohesion: 0.06
-Nodes (41): Sessions and the income tick, carry(), commaify(), dec(), fill$1(), findTextInFragment(), flr(), hashq() (+33 more)
+Cohesion: 0.17
+Nodes (24): commaify(), dec(), fill$1(), flr(), hashq(), pad_(), pad0(), pad0r() (+16 more)
 
 ### Community 732 - "30-screens.js"
 Cohesion: 0.52
@@ -3076,17 +3061,17 @@ Nodes (23): atlas, chunk(), data, decodePng(), encodePng(), fs, loadAtlas(), pat
 Cohesion: 0.33
 Nodes (5): _classCallCheck(), ELK(), ELKNode(), _possibleConstructorReturn(), PromisedWorker()
 
-### Community 735 - "Patterns"
-Cohesion: 0.29
-Nodes (7): 1. Cargo.toml + minimal App, 2. Components, resources, and spawning, 3. A system with a query + the Time resource, 4. Query filters (With / Without / Changed), 5. Resources: read and write, 6. Ordering, run conditions, and plugins, Patterns
+### Community 735 - "Obsidian Atlas VTT Bridge & Scene Specification"
+Cohesion: 0.22
+Nodes (8): 1. Scene File Format (`.atlasmap`), 2. Universal VTT (`.uvtt` / `.dd2vtt`) Ingestion, 3. Pinned Markdown Notes & Inline Dice, 4. Fantasy Statblocks Integration, 5. Modular Campaign Bundles (`.atlas-collection.zip`), Key UVTT Geometry Fields:, Obsidian Atlas VTT Bridge & Scene Specification, UVTT Processing Constraints:
 
 ### Community 736 - "ref_fs"
-Cohesion: 0.11
-Nodes (24): atlasCacheFile(), builtinAtlas(), builtinStyle(), builtinStyles(), CACHE, ensureDir(), env, fs (+16 more)
+Cohesion: 0.20
+Nodes (8): fs, loadAtlases(), loadCore(), path, ROOT, fs, parse(), stripBom()
 
-### Community 737 - ".constructor"
-Cohesion: 0.09
-Nodes (19): buildNodeViews(), r(), buildPlaceholderDecorations(), checkStateComponent(), computeDocDeco(), createPlaceholderDecoration(), createPlaceholderPlugin(), createPlaceholderStateField() (+11 more)
+### Community 737 - "Obsidian CLI"
+Cohesion: 0.22
+Nodes (9): Additional developer commands, Command reference, Common patterns, Develop/test cycle, File targeting, Obsidian CLI, Plugin development, Syntax (+1 more)
 
 ### Community 738 - "godot.js"
 Cohesion: 0.18
@@ -3097,8 +3082,8 @@ Cohesion: 0.18
 Nodes (21): applyTestHooks(), captureCanvas(), checkRenderBudget(), computePixelMetrics(), contextOptions(), cropImage(), inspectPage(), launchBrowser() (+13 more)
 
 ### Community 741 - "Improving Animations"
-Cohesion: 0.18
-Nodes (11): Hard Rules, Improving Animations, Initial Response, Invocation Variants, Operating Posture, Phase 1 — Recon (always first), Phase 2 — Audit (parallel), Phase 3 — Vet, prioritize, confirm (+3 more)
+Cohesion: 0.13
+Nodes (13): Notes for the plan author, Plan Template, Hard Rules, Improving Animations, Initial Response, Invocation Variants, Operating Posture, Phase 1 — Recon (always first) (+5 more)
 
 ### Community 742 - "Scope Surgeon (Minimum Fun Identifier)"
 Cohesion: 0.29
@@ -3108,69 +3093,65 @@ Nodes (6): Handoff, Inputs Accepted, Persona & Operating Principles, Scope Surge
 Cohesion: 0.33
 Nodes (5): 1. Context Pointers & Trigger Discipline, 2. Progressive Disclosure Ladder, 3. Leading Words & Completion Criteria, 4. Writing Modes (Explore vs. Exploit), Agent Authoring: Writing Skills, Workflows & Documents for Agents
 
-### Community 744 - "requireDomParser"
-Cohesion: 0.09
-Nodes (11): requireConventions(), requireDomParser(), c(), requireEntities(), requireSax(), b(), f(), k() (+3 more)
+### Community 744 - "EMBEDS.md"
+Cohesion: 0.22
+Nodes (8): Embed Audio, Embed Bases, Embed Images, Embed Lists, Embed Notes, Embed PDF, Embed Search Results, External Images
 
-### Community 746 - "Build and run with Bob (Defold 1.14.0)"
-Cohesion: 0.33
-Nodes (5): Beyond the core, Build and run with Bob (Defold 1.14.0), Get the tools, Ports and parallel runs, Smoke test a running game
+### Community 746 - "Color"
+Cohesion: 0.22
+Nodes (3): Color, makeHexColor(), Stipple
 
 ### Community 747 - "VfxShaders.ts"
 Cohesion: 0.10
 Nodes (13): ImpactPostShader, _projTmp, createEnergyDomeMaterial(), createSoftSmokeMaterial(), DEPTH_FADE_GLSL, DepthSharedUniforms, EnergyDomeOptions, EnergyRibbonOptions (+5 more)
 
-### Community 748 - ".debug"
-Cohesion: 0.33
-Nodes (4): Commands, Custom feature tags, Core workflow, Debug
+### Community 748 - "Roblox DataStores: sessions, limits & metadata (current engine)"
+Cohesion: 0.25
+Nodes (7): Open Cloud (out-of-game access), Ordered stores: full pagination, Request limits & throttling, Right to be forgotten (RTBF), Roblox DataStores: sessions, limits & metadata (current engine), Session locking (preventing duplicate / clobbered data), Versioning & metadata
 
-### Community 750 - "EngineAdapters"
-Cohesion: 0.13
-Nodes (14): 3. CLI Specification (`scripts/polyhaven.py`), CLI Arguments & Options, Phase 1: Implement Core CLI Tool (`scripts/polyhaven.py`), Phase 2: Author Skill Specification, Phase 3: Engine Adapters Implementation, Phase 4: Benchmark & Evaluation Suite, Phase 5: Global Antigravity Integration, 📋 Ready Frontier Execution Checklist (Completed Milestones) (+6 more)
+### Community 750 - "Empty"
+Cohesion: 0.25
+Nodes (3): Default Summary Formulas, Empty, Range
 
-### Community 751 - "PolyHavenAPI"
-Cohesion: 0.13
-Nodes (10): 3. Poly Haven Asset Ingestion Pipeline & Resolution Gating, Consequences, Context, Decisions, Phase 1: Core CLI Utility & Cache Engine, 🏛️ Architectural Decisions & Created Specs, 📌 Context & Objective, Session Handoff: Poly Haven Asset Pipeline Integration (+2 more)
+### Community 751 - "Swarm"
+Cohesion: 0.25
+Nodes (7): Models, Phase A: Frame, Phase B: Fan out, Phase C: Aggregate, Phase D: Report, Start, Swarm
 
-### Community 752 - "Schedules and ordering"
-Cohesion: 0.40
-Nodes (5): Run conditions, Schedules and ordering, System sets, Testing for hidden order dependencies (0.20), Weak ordering (0.20)
-
-### Community 754 - "Mechanic-to-UI Public Contract (`mechanic_contract.v1`)"
+### Community 752 - "Create a verification skill"
 Cohesion: 0.29
-Nodes (6): 1. Layer Ownership Matrix, 2. Canonical Contract Schema (`mechanic_contract.json`), 3. Non-Negotiable Rules, Attribution, Mandatory Fields, Mechanic-to-UI Public Contract (`mechanic_contract.v1`)
+Nodes (6): 1. Interview the repo, not the user, 2. Generate the skill, 3. Seed the feature map, 4. Prove the generated skill before handing it over, 5. Offer the maintenance loop, Create a verification skill
 
-### Community 755 - "Genre & Competitor Analysis"
-Cohesion: 0.40
-Nodes (4): Genre & Competitor Analysis, Integration & Handoff, Persona & Execution Mode, Workflow
+### Community 754 - "Mandatory Fields"
+Cohesion: 0.13
+Nodes (13): api(), 1. Layer Ownership Matrix, 2. Canonical Contract Schema (`app_contract.json`), 3. Non-Negotiable Rules, Game Specialization, Mandatory Fields, Universal Application Public Contract (`app_contract.v1`), 1. Layer Ownership Matrix (+5 more)
+
+### Community 755 - "graph-query.js"
+Cohesion: 0.29
+Nodes (3): FLOORPLAN_ANSWER_SCHEMA, FLOORPLAN_CHANGE_SCHEMA, FLOORPLAN_FLOW_SCHEMA
 
 ### Community 756 - "cc"
 Cohesion: 0.12
 Nodes (21): bDc(), cc(), GBb(), HBb(), imb(), jmb(), kLb(), mLb() (+13 more)
 
-### Community 757 - "Assets that belong to one game"
-Cohesion: 0.50
-Nodes (4): Assets that belong to one game, Connect art to rules deliberately, Establish shared visual rules and integration data, Keep animation registration stable
-
-### Community 758 - "CI and release automation"
-Cohesion: 0.50
-Nodes (4): CI and release automation, Version stamping and traceability, Visual regression, Workflow asset and its limits
+### Community 757 - "Publishing and platforms"
+Cohesion: 0.29
+Nodes (7): Browser, mobile and port readiness, Linux, macOS, Publishing and platforms, Steamworks boundary, Target selection, Windows
 
 ### Community 759 - "Veo model profile (Gemini / Google Veo 3)"
 Cohesion: 0.33
 Nodes (5): Hygiene Rules, Language and Prompt Dialect, Limits, Mode-Specific Rules, Veo model profile (Gemini / Google Veo 3)
 
 ### Community 760 - "png.js"
-Cohesion: 0.22
-Nodes (17): bad(), CHANNELS, checkKeyword(), chunk(), COLOR_NAME, decode(), decodeFile(), encode() (+9 more)
+Cohesion: 0.11
+Nodes (29): bad(), crcTag(), decodeDoc(), describe(), forPng(), fs, isPngBuffer(), isPngFile() (+21 more)
 
 ### Community 764 - "CALLOUTS.md"
 Cohesion: 0.33
 Nodes (5): Basic Callout, Custom Callouts (CSS), Foldable Callouts, Nested Callouts, Supported Callout Types
 
 ### Community 765 - "renderEditor"
-Cohesion: 0.18
-Nodes (21): applyAtlasFile(), bindAtlasEvents(), draftAsStyle(), escapeHtml(), imageToRGBA(), loadImage(), newStyle(), pickAtlasFile() (+13 more)
+Cohesion: 0.21
+Nodes (19): applyAtlasFile(), bindAtlasEvents(), draftAsStyle(), escapeHtml(), imageToRGBA(), loadImage(), pickAtlasFile(), pickRoleImage() (+11 more)
 
 ### Community 766 - "WS"
 Cohesion: 0.13
@@ -3180,9 +3161,9 @@ Nodes (11): Duplicate listeners, Keys stay down after release (Phaser 4.2.1), Li
 Cohesion: 0.11
 Nodes (19): chunk(), decodePng(), encodePng(), entry, frame, fs, loadAtlas(), mesh (+11 more)
 
-### Community 769 - "z"
-Cohesion: 0.17
-Nodes (17): _a(), ad(), Ca(), df(), ea(), Io(), ju(), Nt() (+9 more)
+### Community 769 - "databricks.md"
+Cohesion: 0.29
+Nodes (6): Common pitfalls, How to search it, Investigation patterns that tend to pay off, What good evidence looks like here, What this source contains, What to return
 
 ### Community 770 - "VfxGeometry.ts"
 Cohesion: 0.15
@@ -3200,29 +3181,21 @@ Nodes (15): Additional Leads, Contradictions, Direct Evidence Found, Epistemic D
 Cohesion: 0.12
 Nodes (17): cases, chunk(), decodePng(), enc(), frames, fs, loadAtlas(), mesh (+9 more)
 
-### Community 774 - "Game Feel"
-Cohesion: 0.04
-Nodes (36): Rock Generation, Resolve settings, 1. Effects as data + an interpreter, 2. The resolution queue / stack, 3. Triggers and keywords, 4. Targeting, 5. Deckbuilder vs. constructed, 6. Shuffle fairness and consistency (+28 more)
+### Community 774 - ".seed"
+Cohesion: 0.07
+Nodes (14): Rock Generation, Resolve settings, Loop, AudioSystem, ThreeGameDiagnostics, ThreeGameTestHooks, Window, Determinism (+6 more)
 
 ### Community 775 - "compilerOptions"
 Cohesion: 0.12
 Nodes (15): compilerOptions, allowImportingTsExtensions, isolatedModules, module, moduleResolution, noEmit, noFallthroughCasesInSwitch, noUnusedLocals (+7 more)
 
-### Community 776 - "collectOrderedListItems"
-Cohesion: 0.21
-Nodes (16): areOrderedListMarkersSequential(), buildOrderedListAttrsFromMarker(), collectOrderedListItems(), detectMarkerType(), fromAlpha(), fromRoman(), getListMarker(), interruptsLazyContinuation() (+8 more)
-
-### Community 777 - "Learnings Skill"
-Cohesion: 0.40
-Nodes (4): Checklists, Goal, Learnings Skill, Workflow
+### Community 776 - "rest"
+Cohesion: 0.29
+Nodes (6): 17. OpenDCAI & the `GameFactory-3A` (`3AGameFactory` / `3AGameFactory-Motion`) Contributors ([OpenDCAI/GameFactory-3A](https://github.com/OpenDCAI/GameFactory-3A)), last$1(), rest(), Capabilities, Usage, Vibe-Motion Sidecar (`vibe_motion_utils`)
 
 ### Community 778 - "test_all_types.js"
 Cohesion: 0.15
 Nodes (15): chunk(), decodePng(), encodePng(), fs, loadAtlas(), outDir, path, report (+7 more)
-
-### Community 779 - "5. Phased Implementation Roadmap & Verification Gates"
-Cohesion: 0.12
-Nodes (15): 1. System Architecture, 2. Storage Strategy & 2K Resolution Gating Protocol, 4. Engine Integration Bridges, 5. Phased Implementation Roadmap & Verification Gates, A. Blender MCP Bridge (`blender-developer`), B. Godot Engine Bridge (`godot-developer`), C. Unity Engine Bridge (`unity-developer`), D. Unreal Engine Bridge (`unreal-developer`) (+7 more)
 
 ### Community 780 - "Animation Standards Reference"
 Cohesion: 0.14
@@ -3249,12 +3222,12 @@ Cohesion: 0.14
 Nodes (13): 1. Load on join (pcall-guarded), 2. Save with UpdateAsync (multi-server safe), 3. Save on leave AND on shutdown, 4. Retry with backoff (transient failures), 5. Increment a counter, 6. Leaderboard with OrderedDataStore, Core workflow, Patterns (+5 more)
 
 ### Community 787 - "4. Optional Cloud Service Connectors (Opt-In Only)"
-Cohesion: 0.14
-Nodes (13): 1.5 3D Asset Topology Decision Router (Cheapest Reliable Route Wins), 1. Default Zero-Extra-Key Asset Routing Matrix, 2. Start Early, Inspect Between Stages, Track Continuity, 3. Failure Classification & Recovery Policy, 4. Optional Cloud Service Connectors (Opt-In Only), A. Gemini API CLI (Optional Direct Scripting via `GEMINI_API_KEY`), B. Sorceress GCS MCP (Already Wired in Antigravity MCP), C. Tripo OpenAPI v3 (Optional Cloud 3D + Rigging via `TRIPO_API_KEY`) (+5 more)
+Cohesion: 0.15
+Nodes (12): 1.5 3D Asset Topology Decision Router (Cheapest Reliable Route Wins), 1. Default Zero-Extra-Key Asset Routing Matrix, 2. Start Early, Inspect Between Stages, Track Continuity, 3. Failure Classification & Recovery Policy, 4. Optional Cloud Service Connectors (Opt-In Only), A. Gemini API CLI (Optional Direct Scripting via `GEMINI_API_KEY`), B. Sorceress GCS MCP (Already Wired in Antigravity MCP), D. ElevenLabs API (Optional Cloud SFX / Music / Voice via `ELEVENLABS_API_KEY`) (+4 more)
 
 ### Community 788 - "Security Audit"
-Cohesion: 0.15
-Nodes (13): Anti-patterns, Core principles, Full audit setup, Operating modes, Platform terminology, Recommend the smallest effective source fix, Require a boundary and result, Respect source visibility (+5 more)
+Cohesion: 0.18
+Nodes (11): Anti-patterns, Core principles, Operating modes, Platform terminology, Recommend the smallest effective source fix, Require a boundary and result, Respect source visibility, Security Audit (+3 more)
 
 ### Community 789 - "Camera systems"
 Cohesion: 0.15
@@ -3263,6 +3236,10 @@ Nodes (13): 1. Godot 2D built-in follow: smoothing + bounds (don't hand-roll fir
 ### Community 790 - "Game feel (juice)"
 Cohesion: 0.17
 Nodes (12): 1. Screen shake by decaying "trauma" (smooth, not a random jitter), 2. Hit-stop / freeze frame (sell impact by briefly stopping time), 3. Squash & stretch + overshoot via an eased tween (the "pop"), 4. A feedback bundle scaled by importance (keep juice proportional), Core principle: feedback is layered and exaggerated, Core workflow, Game feel (juice), Patterns (+4 more)
+
+### Community 791 - "H3 model profile"
+Cohesion: 0.33
+Nodes (5): H3 model profile, Language and timeline grammar, Limits, Ref2VA, T2VA, I2VA, and FL2VA
 
 ### Community 792 - "pngmeta.js"
 Cohesion: 0.28
@@ -3292,37 +3269,29 @@ Nodes (11): 1. HDR NaN-Safety Rules (Mandatory for All Custom Shaders), 2. Share
 Cohesion: 0.23
 Nodes (16): buildBuiltinStyles(), deleteDraftStyle(), fillStyleSelect(), geometryLabel(), getStyle(), importStyles(), loadUserStyles(), normalizeGeometry() (+8 more)
 
-### Community 799 - "Shader And Material Cookbook"
-Cohesion: 0.10
-Nodes (19): (a) Fresnel rim glow, (b) Scrolling emissive panels, (c) Wind sway (foliage / flags), Cheap Tricks, (d) Dissolve / spawn, Glass: real vs fake, Gradient Sky Dome, onBeforeCompile Patterns (+11 more)
+### Community 799 - ".color"
+Cohesion: 0.15
+Nodes (11): Theme and StyleBox, Glass: real vs fake, PBR Material Recipes, Common PBR intuition, IBL without an HDR file: PMREM + RoomEnvironment, Light types, Material cheat-sheet, Shadow camera by light type (+3 more)
 
 ### Community 800 - "AAA VFX Geometry, Dynamic Trails, Character Coupling & Audio Sync"
 Cohesion: 0.18
 Nodes (10): 1. Parametric VFX Geometry Primitives, 2. Dynamic Camera-Facing Strips (Zero Allocation), 3. Instanced Burst & Inward Suction Particles, 4. Character & Socket Coupling (Bone-Anchored Anticipation), 5. VFX ↔ Audio Synchronization, A. 24fps Stepped Fractal Lightning Strip, AAA VFX Geometry, Dynamic Trails, Character Coupling & Audio Sync, B. Ring-Buffer Weapon / Hand / Thruster Ribbon Trail (+2 more)
 
-### Community 801 - "Agent"
-Cohesion: 0.09
-Nodes (22): How, Models, Output Format, Step 1. Assess Complexity, Step 2a. Explore (complex questions only), Step 2b. Direct Explain (simple questions), Step 3. Synthesize (complex questions only), Step 4. Present (+14 more)
+### Community 801 - "pi-tools.md"
+Cohesion: 0.25
+Nodes (9): Driver and bundled skills pstack references, Instructions file, Model names, Per-skill notes, Session routing, Subagent policy, Tool actions, renderDescs() (+1 more)
 
-### Community 803 - "Protocols, RPC, and Messaging Hunting"
-Cohesion: 0.20
-Nodes (9): Broker and queue isolation attack classes (subagent_type: `general`), Core discipline (include in every agent prompt for this domain), Framing, schema, and interpretation attack classes (subagent_type: `general`), Protocols, RPC, and Messaging Hunting, Replay, ordering, and transaction attack classes (subagent_type: `general`), RPC identity and authorization attack classes (subagent_type: `general`), Universal moves (apply across the above), Validation rules (apply before reporting ANY finding here) (+1 more)
+### Community 803 - "Ads, purchases and store services"
+Cohesion: 0.33
+Nodes (6): Acceptance tests, Ads, purchases and store services, Browser adapter, Game-side contract, Native mobile bridge, Pick the integration actually needed
 
-### Community 804 - "Behavior trees, FSMs, and the blackboard"
-Cohesion: 0.24
-Nodes (8): Behavior trees, FSMs, and the blackboard, FSM vs behavior tree — choosing, Leaf examples, Node taxonomy, Stateful composites and RUNNING, The blackboard, Utility AI (brief), abort()
+### Community 804 - "linear.md"
+Cohesion: 0.33
+Nodes (5): Common pitfalls, How to search it, What good evidence looks like here, What this source contains, What to return
 
 ### Community 805 - "AAA VFX Architecture — Choreography, Topologies, and HDR 2-Pass Pipeline"
 Cohesion: 0.20
 Nodes (9): 1. The 5-Beat Timing Grammar, 2. Anti-"Spinning Circle" Topology Diversity Matrix, 3. 2-Pass HDR DepthTexture + Selective Bloom + Optical Post Pipeline, 4. Mobile & Low-End Tiering, 5. Deterministic Testing & Reduced-Motion Contract, AAA VFX Architecture — Choreography, Topologies, and HDR 2-Pass Pipeline, Complete Pipeline Wiring, Per-Frame Render Order & Resize Sync (+1 more)
-
-### Community 806 - "match_local_path"
-Cohesion: 0.27
-Nodes (7): _expand_folders(), has_wildcard(), MappingResult, Match, match_local_path(), scandir(), wildcard_regex()
-
-### Community 807 - "Why"
-Cohesion: 0.20
-Nodes (9): Common Failure Modes to Avoid, Models, Operating Posture, Output Format, Reference Files, Step 1. Understand the Target and the Question, Step 4. Synthesize, Step 5. Present (+1 more)
 
 ### Community 808 - "check_class_names"
 Cohesion: 0.33
@@ -3337,16 +3306,16 @@ Cohesion: 0.22
 Nodes (8): CI and automation attack classes (subagent_type: `general`), Core discipline (include in every agent prompt for this domain), Dependency and build-input attack classes (subagent_type: `general`), Release and update attack classes (subagent_type: `general`), Supply Chain and Release Hunting, Universal moves (apply across the above), Validation rules (apply before reporting ANY finding here), When to use this file
 
 ### Community 812 - "HTTP-Protocol and Authentication Hunting"
-Cohesion: 0.22
+Cohesion: 0.20
 Nodes (9): API-key and mTLS attack classes (subagent_type: `general`), Browser-session attack classes (subagent_type: `general`), Core discipline (include in every agent prompt for this domain), HTTP framing and cache attack classes (subagent_type: `general`), HTTP-Protocol and Authentication Hunting, MFA, passkey, and account-transition attack classes (subagent_type: `general`), Universal moves (apply across the above), Validation rules (apply before reporting ANY finding here) (+1 more)
 
 ### Community 813 - "Bevy ECS"
-Cohesion: 0.22
-Nodes (6): Bevy ECS, Pitfalls, References, Related skills, When to use, Name
+Cohesion: 0.10
+Nodes (15): 1. Cargo.toml + minimal App, 2. Components, resources, and spawning, 3. A system with a query + the Time resource, 4. Query filters (With / Without / Changed), 5. Resources: read and write, 6. Ordering, run conditions, and plugins, Bevy ECS, Core workflow (+7 more)
 
-### Community 814 - "Arcade body anatomy & collision detail (Phaser 4.2)"
-Cohesion: 0.17
-Nodes (10): Arcade body anatomy & collision detail (Phaser 4.2), Colliders, overlaps, and callbacks, Collision categories & masks, Contact state, Custom hitboxes, Debugging, Dynamic vs static bodies, Movement properties (+2 more)
+### Community 814 - "Core Engineering Reference: Accessibility (a11y) Checklist"
+Cohesion: 0.33
+Nodes (5): ⌨️ 1. Keyboard Navigability & Focus Management, 🎨 2. Color Contrast & Visual Design, 📢 3. Semantic HTML & Screen Reader Support, 🧪 4. Automated & Manual Audit Procedure, Core Engineering Reference: Accessibility (a11y) Checklist
 
 ### Community 815 - "Seikoclaw Operating Map"
 Cohesion: 0.29
@@ -3355,6 +3324,10 @@ Nodes (6): Boundaries, Goal, Output Format, Required Inputs, Seikoclaw Operating
 ### Community 816 - "Seikoclaw Red Team (Assumption Checker)"
 Cohesion: 0.29
 Nodes (6): Boundaries, Goal, Output Format, Required Inputs, Seikoclaw Red Team (Assumption Checker), Workflow
+
+### Community 817 - "HeuristicFallbackProvider"
+Cohesion: 0.05
+Nodes (7): BaseLLMProvider, HeuristicFallbackProvider, LocalMindProvider, OpenAICompatibleProvider, MockNeuralLLMProvider, TestMemoryCompression, TestSkillGater
 
 ### Community 819 - "Technical Art For Three.js Games"
 Cohesion: 0.25
@@ -3392,25 +3365,17 @@ Nodes (5): Anti-patterns, Rules of the loop, Seams — where tests go, Test-Driv
 Cohesion: 0.33
 Nodes (6): Peak Combat VFX Budget Guardrails, References & Drop-In Starter Kit, Related Skills, Six Non-Negotiable VFX Laws, Three.js AAA VFX Builder & Starter Kit, Verification
 
-### Community 834 - "Seikoclaw Browser QA Workflow"
+### Community 834 - "Deterministic App & Game Test Hooks (`__APP_TEST_HOOKS__` / `__GAME_TEST_HOOKS__`)"
 Cohesion: 0.33
-Nodes (5): Boundaries, Goal, Required Inputs, Seikoclaw Browser QA Workflow, Workflow
+Nodes (6): 1. General Application Hook Contract (`window.__APP_TEST_HOOKS__`), 2. Extended Game Simulation Hooks (`window.__GAME_TEST_HOOKS__`), 3. Running Deterministic Probes, Deterministic App & Game Test Hooks (`__APP_TEST_HOOKS__` / `__GAME_TEST_HOOKS__`), Non-Negotiable Rules for General Apps, Why Frame-Indexed Stepping Matters
 
 ### Community 835 - "SeikoClaw Harness Router"
 Cohesion: 0.33
 Nodes (6): 1. Game Development & Visual Parity (Master Framework & Toolkit), 2. Quality Engineering & Gatekeeping, 3. Architecture & Task Orchestration, 4. Engineering Spec Pipeline & Productivity (Matt Pocock / David Andrej), 5. Knowledge Vaults, Obsidian & TTRPG Tooling, SeikoClaw Harness Router
 
-### Community 836 - "code-archaeology.md"
-Cohesion: 0.33
-Nodes (5): Common pitfalls, How to search it, What good evidence looks like here, What this source contains, What to return
-
-### Community 837 - "datadog.md"
-Cohesion: 0.33
-Nodes (5): Common pitfalls, How to search it, What good evidence looks like here, What this source contains, What to return
-
-### Community 838 - "sentry.md"
-Cohesion: 0.33
-Nodes (5): Common pitfalls, How to search it, What good evidence looks like here, What this source contains, What to return
+### Community 838 - "Maintain a verification skill"
+Cohesion: 0.40
+Nodes (4): Edit scope, Maintain a verification skill, Outcomes, Pass
 
 ### Community 840 - "Agent Guardrails & Command Denylist"
 Cohesion: 0.40
@@ -3428,45 +3393,33 @@ Nodes (5): High-Signal Failure Matrix (Check First), Profiling Discipline, Refer
 Cohesion: 0.40
 Nodes (4): Checklists, Goal, Interviewer Skill, Workflow
 
-### Community 845 - "View Types"
-Cohesion: 0.40
-Nodes (5): Cards View, List View, Map View, Table View, View Types
-
-### Community 846 - "Playtest Feedback Loop"
-Cohesion: 0.40
-Nodes (4): Core Capabilities, Playtest Dictionary (Qualitative Heuristics), Playtest Feedback Loop, Workflow
-
 ### Community 847 - "Architect Workflow"
 Cohesion: 0.40
 Nodes (4): Architect Workflow, Goal, Prerequisites, Steps
-
-### Community 849 - "dispose.ts"
-Cohesion: 0.83
-Nodes (3): disposeMaterial(), disposeObject3D(), isThreeTexture()
 
 ### Community 850 - "1. Harness Evaluation, Intentional Decisions, and Architectural Consolidation"
 Cohesion: 0.50
 Nodes (3): 1. Harness Evaluation, Intentional Decisions, and Architectural Consolidation, Consequences, Context
 
 ## Knowledge Gaps
-- **4833 isolated node(s):** `deny-dangerous.sh script`, `session-start.sh script`, `book-to-skill`, `fs`, `path` (+4828 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 7818 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **216 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **4847 isolated node(s):** `deny-dangerous.sh script`, `session-start.sh script`, `book-to-skill`, `fs`, `path` (+4842 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 7837 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **230 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `rnd()` connect `write_num_flt` to `elk.bundled.js`, `index-bLOoi8X5.js`, `C5d`?**
-  _High betweenness centrality (0.124) - this node is a cross-community bridge._
+  _High betweenness centrality (0.116) - this node is a cross-community bridge._
 - **What connects `deny-dangerous.sh script`, `session-start.sh script`, `book-to-skill` to the rest of the system?**
-  _4833 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _4847 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `3. Core Tool Reference` be split into smaller, more focused modules?**
   _Cohesion score 0.1 - nodes in this community are weakly interconnected._
-- **Why does `ConfigNamespace` connect `ConfigNamespace` to `Blender Developer & 3D Procedural MCP Orchestrator`, `architecture.json schema`, `Save systems`, `FontInfo`, `three.js scene graph, cameras & cleanup (r150+)`, `XFAObjectArray`, `Agent`, `.i`, `Choosing boundaries`, `pdf.worker.min-DKQKFyKK.js`, `AES256Cipher`, `Project setup and builds`, `Feeling Native On Mobile`, `Game CG Director`, `Pb`, `Script`, `.debug`, `PolyHavenAPI`, `Area`, `confirmed`, `.push`, `TemplateNamespace`?**
-  _High betweenness centrality (0.093) - this node is a cross-community bridge._
+- **Why does `ConfigNamespace` connect `ConfigNamespace` to `Blender Developer & 3D Procedural MCP Orchestrator`, `Save systems`, `.parse`, `three.js scene graph, cameras & cleanup (r150+)`, `XFAObjectArray`, `pi-tools.md`, `.i`, `Architecture`, `Export presets & CLI reference (Godot 4.7)`, `polyhaven.py`, `architecture.json schema`, `PartialEvaluator`, `pdf.worker.min-DKQKFyKK.js`, `AES256Cipher`, `Project setup and builds`, `Game CG Director`, `Pb`, `Script`, `Roblox Studio verification evidence`, `Empty`, `Area`, `.toString`, `confirmed`, `TemplateNamespace`?**
+  _High betweenness centrality (0.081) - this node is a cross-community bridge._
 - **Should `re` be split into smaller, more focused modules?**
   _Cohesion score 0.05333333333333334 - nodes in this community are weakly interconnected._
-- **Why does `rest()` connect `🎖️ Upstream Creators & Maintainers` to `BodyBlocks`, `index-bLOoi8X5.js`, `FUNCTIONS_REFERENCE.md`, `push`?**
-  _High betweenness centrality (0.046) - this node is a cross-community bridge._
+- **Why does `rest()` connect `rest` to `index-bLOoi8X5.js`, `motion.py`, `push`?**
+  _High betweenness centrality (0.033) - this node is a cross-community bridge._
 - **Should `Glossary of Terms` be split into smaller, more focused modules?**
   _Cohesion score 0.04081632653061224 - nodes in this community are weakly interconnected._

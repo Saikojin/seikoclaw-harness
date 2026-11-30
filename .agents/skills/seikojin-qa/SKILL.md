@@ -21,7 +21,8 @@ Before generating or running tests, the QA Strategist detects the target applica
 
 | Target Surface / Stack | Primary Automation Engine | Secondary / Fallback Engine | Rationale |
 | :--- | :--- | :--- | :--- |
-| **Web UI (TypeScript / React / Next.js / Vite)** | **`tester-army/e2e`** (`@e2e-dev/web --headed`) | Playwright (`--headed`) / Vitest | Goal-directed actions (`agent.act`), visible browser window, deterministic replay cache, auto-wait states. |
+| **Web UI (TypeScript / React / Next.js / Vite)** | **`tester-army/e2e`** (`@e2e-dev/web --headed`) + **`scripts/app_probe.mjs`** | Playwright (`--headed`) / Vitest | Goal-directed actions (`agent.act`), fast `play.eval`-style input+eval+layout probe (`app_probe.mjs`), visible browser window, deterministic replay cache. |
+| **Standalone HTML Feature Prototypes (`.scratch/*/prototype.html`)** | **`scripts/app_probe.mjs --file <path> --headed`** | Playwright (`--headed`) | Zero-boilerplate interactive input injection, `__APP_TEST_HOOKS__` state assertions, layout/broken-asset audit, and screenshot capture before production coding. |
 | **WebGL / Three.js / Canvas Browser Games** | **`scripts/inspect_web_canvas.mjs`** (`--manifest` + `channel: 'chromium'`) + **`scripts/check_evidence.py`** | Playwright (`templates/bot-playtest.template.ts`) | Real-GPU enforcement (anti-SwiftShader), objective pixel metrics (`colorEntropyBits`, `edgeDensity`, `contrast`), render-budget audit, deterministic `__GAME_TEST_HOOKS__` / `__THREE_GAME_TEST_HOOKS__`, and scripted bot softlock/progression checks. |
 | **Mobile Apps (React Native / Expo / iOS / Android)** | **`tester-army/e2e`** (`@e2e-dev/mobile`) | Pure ADB (Python) / Appium | Real simulator/emulator execution with native accessibility tree traversal. |
 | **Godot Games (2D / 3D)** | **Godot Windowed Runner** (`godot --windowed`) | Godot-MCP / `gamedev-mcp-server` | Live viewport rendering, real input injection, viewport screenshot capture (`save_png`). |

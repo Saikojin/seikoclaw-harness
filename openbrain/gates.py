@@ -99,6 +99,28 @@ class GateEngine:
         
         return False, f"Gate '{gate_type}' is pending."
 
+    def _check_independent_reviewer(self, task: Dict[str, Any], *reviewer_ids: Optional[str]) -> Optional[str]:
+        """
+        Enforces Lesson 05 ('The author never approves its own work'):
+        Rejects certification when any reviewer identifier matches the task's
+        recorded author_id (on the task row, gate_metadata, or claimed_by).
+        """
+        meta = task.get("gate_metadata") or {}
+        authors = [
+            a.strip().lower()
+            for a in (task.get("author_id"), meta.get("author_id"), task.get("claimed_by"))
+            if isinstance(a, str) and a.strip()
+        ]
+        if not authors:
+            return None
+        for rev in reviewer_ids:
+            if isinstance(rev, str) and rev.strip() and rev.strip().lower() in authors:
+                return (
+                    f"Independent Review REJECTED: author '{rev}' cannot self-approve task {task['id']}. "
+                    "Spawn a fresh-context reviewer."
+                )
+        return None
+
     def certify_qa_gate(
         self,
         task_id: str,
@@ -109,6 +131,7 @@ class GateEngine:
     ) -> Tuple[bool, str]:
         """
         Certifies a QA gate according to Seikojin QA Rules:
+        - Independent reviewer (author cannot self-approve)
         - 100% Pass Rate Mandate
         - Rabbit Path verification
         - Clean Slate state
@@ -116,6 +139,11 @@ class GateEngine:
         task = self.graph.get_task(task_id)
         if not task:
             return False, f"Task {task_id} not found."
+
+        self_approve_err = self._check_independent_reviewer(task, engineer_signature)
+        if self_approve_err:
+            self._set_gate_status(task_id, "failed")
+            return False, self_approve_err
 
         if not rabbit_path_verified:
             self._set_gate_status(task_id, "failed")
@@ -156,11 +184,16 @@ class GateEngine:
         reviewer_model: str = "adversarial-interrogator",
         findings: Optional[list] = None,
         has_blocking_issues: bool = False,
-        notes: str = ""
+        notes: str = "",
+        reviewer_id: Optional[str] = None,
+        require_failure_scenarios: bool = False
     ) -> Tuple[bool, str]:
         """
         Certifies an Adversarial Interrogation gate:
-        - Rejects if any blocking issues / correctness flaws are flagged
+        - Rejects self-approval if reviewer matches recorded task author
+        - When require_failure_scenarios=True, downgrades blocking findings that lack a
+          concrete 'failure_scenario' so noise does not trigger false rejections
+        - Rejects if any substantiated blocking issues remain
         - Records findings, reviewer model, and timestamp in gate metadata
         - Sets gate_status to passed and closes task upon successful certification
         """
@@ -168,17 +201,43 @@ class GateEngine:
         if not task:
             return False, f"Task {task_id} not found."
 
+        self_approve_err = self._check_independent_reviewer(task, reviewer_model, reviewer_id)
+        if self_approve_err:
+            self._set_gate_status(task_id, "failed")
+            return False, self_approve_err
+
         findings = findings or []
-        blocking_count = sum(1 for f in findings if isinstance(f, dict) and f.get("severity") in ("blocker", "critical", "high"))
-        if has_blocking_issues or blocking_count > 0:
+        raw_blocking = [
+            f for f in findings
+            if isinstance(f, dict) and f.get("severity") in ("blocker", "critical", "high")
+        ]
+        downgraded_noise = []
+        if require_failure_scenarios:
+            substantiated_blocking = []
+            for f in raw_blocking:
+                scenario = f.get("failure_scenario")
+                if isinstance(scenario, str) and scenario.strip():
+                    substantiated_blocking.append(f)
+                else:
+                    downgraded_noise.append(f)
+            blocking_count = len(substantiated_blocking)
+        else:
+            blocking_count = len(raw_blocking)
+
+        effective_blocking = (has_blocking_issues and not require_failure_scenarios) or blocking_count > 0
+        if effective_blocking:
             self._set_gate_status(task_id, "failed")
             return False, f"Adversarial Interrogation REJECTED: {blocking_count or len(findings)} blocking issue(s) identified by {reviewer_model}."
 
         meta = task.get("gate_metadata", {})
         meta["adversarial_passed"] = True
         meta["reviewer_model"] = reviewer_model
+        if reviewer_id:
+            meta["reviewer_id"] = reviewer_id
         meta["adversarial_certified_at"] = datetime.now().isoformat()
         meta["findings"] = findings
+        if downgraded_noise:
+            meta["downgraded_noise_findings"] = downgraded_noise
         meta["blocking_issues_count"] = 0
         meta["notes"] = notes
 
@@ -218,6 +277,11 @@ class GateEngine:
         task = self.graph.get_task(task_id)
         if not task:
             return False, f"Task {task_id} not found."
+
+        self_approve_err = self._check_independent_reviewer(task, reviewer)
+        if self_approve_err:
+            self._set_gate_status(task_id, "failed")
+            return False, self_approve_err
 
         findings = findings or []
         detected_blockers = sum(1 for f in findings if isinstance(f, dict) and f.get("severity") in ("blocker", "critical", "p0"))
@@ -276,6 +340,11 @@ class GateEngine:
         task = self.graph.get_task(task_id)
         if not task:
             return False, f"Task {task_id} not found."
+
+        self_approve_err = self._check_independent_reviewer(task, verifier)
+        if self_approve_err:
+            self._set_gate_status(task_id, "failed")
+            return False, self_approve_err
 
         meta = task.get("gate_metadata", {})
         meta["verifier"] = verifier
