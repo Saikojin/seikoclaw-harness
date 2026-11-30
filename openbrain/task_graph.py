@@ -45,6 +45,7 @@ class TaskGraph:
                 gate_status TEXT DEFAULT 'pending', -- pending, passed, failed, bypassed
                 gate_metadata TEXT DEFAULT '{}',
                 playbook TEXT DEFAULT NULL,
+                author_id TEXT DEFAULT NULL,
                 claimed_by TEXT DEFAULT NULL,
                 claimed_at TIMESTAMP DEFAULT NULL,
                 created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
@@ -68,6 +69,10 @@ class TaskGraph:
             """)
             try:
                 conn.execute("ALTER TABLE task_nodes ADD COLUMN playbook TEXT DEFAULT NULL;")
+            except sqlite3.OperationalError:
+                pass
+            try:
+                conn.execute("ALTER TABLE task_nodes ADD COLUMN author_id TEXT DEFAULT NULL;")
             except sqlite3.OperationalError:
                 pass
             conn.commit()
@@ -124,7 +129,8 @@ class TaskGraph:
         is_ephemeral: bool = False,
         task_id: Optional[str] = None,
         gate_metadata: Optional[Dict[str, Any]] = None,
-        playbook: Optional[str] = None
+        playbook: Optional[str] = None,
+        author_id: Optional[str] = None
     ) -> str:
         """
         Creates a new task node in the DAG.
@@ -138,10 +144,10 @@ class TaskGraph:
                 """
                 INSERT INTO task_nodes (
                     id, title, description, priority, task_type,
-                    gate_type, is_ephemeral, gate_metadata, playbook
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    gate_type, is_ephemeral, gate_metadata, playbook, author_id
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
-                (task_id, title, description, priority, task_type, gate_type, int(is_ephemeral), meta_str, playbook)
+                (task_id, title, description, priority, task_type, gate_type, int(is_ephemeral), meta_str, playbook, author_id)
             )
 
             if parent_id:
@@ -421,6 +427,16 @@ class TaskGraph:
                     """,
                     (status, task_id)
                 )
+            conn.commit()
+            return cursor.rowcount > 0
+
+    def set_author(self, task_id: str, author_id: str) -> bool:
+        """Records the implementing worker/session so gates can enforce author != approver."""
+        with self._get_conn() as conn:
+            cursor = conn.execute(
+                "UPDATE task_nodes SET author_id = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?",
+                (author_id, task_id)
+            )
             conn.commit()
             return cursor.rowcount > 0
 

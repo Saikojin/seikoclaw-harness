@@ -80,10 +80,12 @@ Read `references/lead-judgment.md` for the full framework.
 
 Categorize every finding using these buckets:
 
-- **Act on**. Real issues affecting correctness, security, or maintainability given the actual goals. These would block a real PR.
+- **Act on**. Real issues affecting correctness, security, or maintainability given the actual goals. These would block a real PR. **Mandatory Failure Scenario Rule:** Every `Act on` finding MUST include a concrete `failure_scenario` (`triggering input/state → broken invariant → observable failure`). If a reviewer cannot construct a real failure scenario, downgrade the item to **Noted** or **Dismissed**—this filters out speculative noise and aligns with `GateEngine.certify_adversarial_gate(..., require_failure_scenarios=True)`.
 - **Consider**. Legitimate points, but you're not sure they outweigh the cost of addressing them right now. Worth the user's attention.
 - **Noted**. Technically valid but not actionable. Context-dependent, premature optimization, or low-impact given the current stage.
 - **Dismissed**. Wrong, nitpicky, or missing context. Brief explanation why.
+
+**Fresh-Context Invariant:** The implementing author/session MUST NEVER certify its own interrogation gate (`openbrain/gates.py` rejects self-approval when `reviewer_model`/`reviewer_id` matches the task's `author_id`).
 
 For each finding, include:
 - Which model(s) raised it

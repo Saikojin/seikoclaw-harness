@@ -50,35 +50,35 @@ PLAYBOOKS: Dict[str, Dict[str, Any]] = {
     },
     "feature": {
         "name": "feature",
-        "description": "Build new or changed capability starting from foundational data domain models.",
+        "description": "Build new or changed capability: contract first, optional standalone HTML feature prototype, pure core logic, spec-coverage guard, interactive probe, and fresh-context QA.",
         "steps": [
             {
-                "title": "Model Domain Data Structures",
-                "description": "Define core types, schemas, and invariants first. Make illegal states unrepresentable.",
+                "title": "Model Domain Data Structures & Freeze Public Contract (app_contract.json)",
+                "description": "Define core types, schemas, invariants, and app_contract.json (references/app-contract.md) before coding. Validate with scripts/check_contract_sync.py.",
                 "task_type": "wisp",
                 "gate_type": None
             },
             {
-                "title": "Boundary Interfaces & Validation",
-                "description": "Implement public interfaces and concentrate input validation at boundaries.",
+                "title": "Interactive HTML Feature Prototype (.scratch/<feature>/prototype.html)",
+                "description": "For interactive or uncertain flows, build a standalone single-file HTML sandbox (/prototype SANDBOX.md) with worst-case and 10x scale presets to iron out UX friction and perf cliffs before production integration.",
                 "task_type": "wisp",
                 "gate_type": None
             },
             {
-                "title": "Implement Pure Core Logic",
-                "description": "Implement business logic as pure, predictable functions without scattered conditionals.",
+                "title": "Boundary Interfaces, Deterministic Hooks & Pure Core Logic",
+                "description": "Implement public boundary interfaces, __APP_TEST_HOOKS__ (references/deterministic-app-hooks.md), and pure core logic. Update app_contract.json in the same commit as any public API change.",
                 "task_type": "wisp",
                 "gate_type": None
             },
             {
-                "title": "Behavioral Test Coverage (/tdd)",
-                "description": "Write behavioral unit and integration tests asserting observable user-facing outcomes.",
+                "title": "Spec Coverage Guard & Behavioral Tests (/tdd, /coverage-loop)",
+                "description": "Write behavioral unit/integration tests and run scripts/check_spec_coverage.py + scripts/check_contract_sync.py so every contract command, error state, event, and UI state is covered.",
                 "task_type": "wisp",
                 "gate_type": "test"
             },
             {
-                "title": "Anti-Slop Hardening & Documentation",
-                "description": "Clean diff with /deslop and /no-comments. Document public interface in repo docs.",
+                "title": "Interactive Probe, Fresh-Context Review & Anti-Slop Hardening",
+                "description": "Exercise live UI/prototype via scripts/app_probe.mjs, run fresh-context review (author != approver, failure scenario required for blocking findings), clean diff with /deslop, and certify QA gate.",
                 "task_type": "wisp",
                 "gate_type": "qa"
             }
@@ -221,8 +221,8 @@ PLAYBOOKS: Dict[str, Dict[str, Any]] = {
                 "gate_type": None
             },
             {
-                "title": "Draft Technical Specification (docs/designs/<feature>.md)",
-                "description": "Draft complete technical specification including domain state models, boundary interfaces, and risks & mitigations.",
+                "title": "Draft Technical Specification & Public Contract (docs/designs/<feature>.md, app_contract.json)",
+                "description": "Draft complete technical specification and freeze app_contract.json (or mechanic_contract.json). Optionally prototype interactive flows in .scratch/<feature>/prototype.html (/prototype SANDBOX.md) to settle UX and perf details early.",
                 "task_type": "wisp",
                 "gate_type": None
             },

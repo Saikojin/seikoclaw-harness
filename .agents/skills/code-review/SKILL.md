@@ -74,9 +74,13 @@ Send a single message with two `Agent` tool calls. Use the `general-purpose` sub
 
 If the spec is missing, skip the Spec sub-agent and note this in the final report.
 
-### 5. Aggregate
+### 5. Aggregate & Filter Noise ("Failure Scenario or Drop It")
 
 Present the two reports under `## Standards` and `## Spec` headings, verbatim or lightly cleaned. Do **not** merge or rerank findings — the two axes are deliberately separate (see _Why two axes_).
+
+**Fresh-Context & Failure-Scenario Discipline:**
+- **The author never approves its own work.** Review sub-agents MUST run in a fresh context isolated from the implementing worker/session (structurally enforced in `openbrain/gates.py` via `author_id != reviewer`).
+- **Every blocking / hard finding MUST include a concrete Failure Scenario**: `(1) triggering input or state → (2) broken invariant or contract clause → (3) observable failure or impact`. Any finding that cannot state a concrete failure scenario is noise—automatically downgrade it to a non-blocking judgement call or drop it.
 
 End with a one-line summary: total findings per axis, and the worst issue _within each axis_ (if any). Don't pick a single winner across axes — that's the reranking the separation exists to prevent.
 

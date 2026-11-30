@@ -1,5 +1,7 @@
 # Mechanic-to-UI Public Contract (`mechanic_contract.v1`)
 
+> **General Applications:** `mechanic_contract.v1` is the game-specific profile of SeikoClaw's universal [Application Public Contract (`app_contract.v1`)](app-contract.md). Both schemas are validated—and checked for same-commit contract/code sync—by `scripts/check_contract_sync.py` and tracked for requirement coverage by `scripts/check_spec_coverage.py`.
+
 Game Forge and SeikoClaw engine builds enforce a strict, unidirectional dependency boundary between simulation rules and presentation:
 
 ```text
