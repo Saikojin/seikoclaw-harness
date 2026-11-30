@@ -101,6 +101,36 @@ BLENDER_EXACT_SKILLS = frozenset({
     "blender-developer",
 })
 
+# Self-contained CLI scripts (stdlib Python / Node.js) bundled into plugin packs
+# so skills work standalone without a local SeikoClaw-Harness checkout.
+CORE_PORTABLE_SCRIPTS: Tuple[str, ...] = (
+    "scripts/app_probe.mjs",
+    "scripts/check_contract_sync.py",
+    "scripts/check_evidence.py",
+    "scripts/check_spec_coverage.py",
+    "scripts/inspect_web_canvas.mjs",
+)
+
+GAMEDEV_PORTABLE_SCRIPTS: Tuple[str, ...] = (
+    "scripts/app_probe.mjs",
+    "scripts/check_contract_sync.py",
+    "scripts/check_evidence.py",
+    "scripts/check_spec_coverage.py",
+    "scripts/inspect_web_canvas.mjs",
+)
+
+BLENDER_PORTABLE_SCRIPTS: Tuple[str, ...] = (
+    "scripts/validate_blender_asset.py",
+)
+
+GAMEDEV_REFERENCE_FILES: Tuple[str, ...] = (
+    "references/asset-recovery-and-routing.md",
+    "references/deterministic-app-hooks.md",
+    "references/evidence-manifest.md",
+    "references/mechanic-contract.md",
+    "templates/bot-playtest.template.ts",
+)
+
 
 @dataclass(frozen=True)
 class PackSpec:
@@ -114,7 +144,9 @@ class PackSpec:
     keywords: Tuple[str, ...]
     include_rules: bool = False
     include_hooks: bool = False
-    include_blender_refs: bool = False
+    bundled_scripts: Tuple[str, ...] = ()
+    bundled_reference_dirs: Tuple[str, ...] = ()
+    bundled_reference_files: Tuple[str, ...] = ()
     disabled_by_default: bool = False
 
 
@@ -125,7 +157,7 @@ MODULAR_PACKS: Dict[str, PackSpec] = {
         display_name="SeikoAGY Core",
         description=(
             "24 First-Principle engineering directives, PreToolUse safety guardrails, "
-            "QA & spec-review gates, security audits, and core developer skills."
+            "contract/spec-coverage/app-probe validators, QA & spec-review gates, and core developer skills."
         ),
         accent_color="#2563EB",
         badge_text="SC",
@@ -146,6 +178,8 @@ MODULAR_PACKS: Dict[str, PackSpec] = {
         ),
         include_rules=True,
         include_hooks=True,
+        bundled_scripts=CORE_PORTABLE_SCRIPTS,
+        bundled_reference_dirs=("references",),
     ),
     "gamedev": PackSpec(
         key="gamedev",
@@ -153,7 +187,7 @@ MODULAR_PACKS: Dict[str, PackSpec] = {
         display_name="SeikoAGY GameDev",
         description=(
             "Game Forge autonomous pipelines, Gameplay Atlas mechanics, Three.js 3D/VFX, "
-            "and Godot, Unity, Unreal, Phaser, and Roblox development skills."
+            "deterministic canvas/bot QA scripts, and Godot, Unity, Unreal, Phaser, and Roblox skills."
         ),
         accent_color="#7C3AED",
         badge_text="GD",
@@ -172,6 +206,8 @@ MODULAR_PACKS: Dict[str, PackSpec] = {
             "game-design",
             "vfx",
         ),
+        bundled_scripts=GAMEDEV_PORTABLE_SCRIPTS,
+        bundled_reference_files=GAMEDEV_REFERENCE_FILES,
     ),
     "blender": PackSpec(
         key="blender",
@@ -179,7 +215,7 @@ MODULAR_PACKS: Dict[str, PackSpec] = {
         display_name="SeikoAGY Blender",
         description=(
             "Blender MCP 3D modeling, art direction, lookdev, rigging, animation, "
-            "optimization, and game-engine export workflows."
+            "optimization, asset validation, and game-engine export workflows."
         ),
         accent_color="#EA580C",
         badge_text="3D",
@@ -197,7 +233,8 @@ MODULAR_PACKS: Dict[str, PackSpec] = {
             "pbr",
             "rigging",
         ),
-        include_blender_refs=True,
+        bundled_scripts=BLENDER_PORTABLE_SCRIPTS,
+        bundled_reference_dirs=(".agents/skills/references",),
     ),
 }
 
@@ -207,7 +244,7 @@ FULL_PACK = PackSpec(
     display_name="SeikoAGY Harness",
     description=(
         "Full SeikoClaw engineering, QA, security, GameDev, and Blender 3D skill suite "
-        "with 24 First-Principle rules and PreToolUse command guardrails."
+        "with 24 First-Principle rules, PreToolUse command guardrails, and portable QA/contract scripts."
     ),
     accent_color="#0F766E",
     badge_text="SC",
@@ -227,7 +264,9 @@ FULL_PACK = PackSpec(
     ),
     include_rules=True,
     include_hooks=True,
-    include_blender_refs=True,
+    bundled_scripts=tuple(sorted(set(CORE_PORTABLE_SCRIPTS) | set(GAMEDEV_PORTABLE_SCRIPTS) | set(BLENDER_PORTABLE_SCRIPTS))),
+    bundled_reference_dirs=("references", ".agents/skills/references"),
+    bundled_reference_files=("templates/bot-playtest.template.ts",),
 )
 
 
@@ -509,7 +548,14 @@ def _render_plugin_json(spec: PackSpec, version: str, repo_url: str) -> dict:
     }
 
 
-def _render_pack_readme(spec: PackSpec, skill_names: Sequence[str], version: str, repo_url: str) -> str:
+def _render_pack_readme(
+    spec: PackSpec,
+    skill_names: Sequence[str],
+    version: str,
+    repo_url: str,
+    bundled_scripts: Sequence[str] = (),
+    has_references: bool = False,
+) -> str:
     components = [f"- **Skills ({len(skill_names)})**: Loaded on demand via progressive disclosure or `/<skill-name>`."]
     if spec.include_rules:
         components.append("- **Rules (`rules/AGENTS.md`)**: 24 First-Principle Engineering Directives (always-on).")
@@ -517,8 +563,11 @@ def _render_pack_readme(spec: PackSpec, skill_names: Sequence[str], version: str
         components.append(
             "- **Hooks (`hooks.json`)**: Cross-platform `PreToolUse` destructive-command guard and `SessionStart` operating directive."
         )
-    if spec.include_blender_refs:
-        components.append("- **References (`references/`)**: Shared 3D/Blender asset, polycount, and validation checklists.")
+    if bundled_scripts:
+        script_list = ", ".join(f"`{name}`" for name in bundled_scripts)
+        components.append(f"- **Portable Scripts (`scripts/`)**: {script_list}.")
+    if has_references:
+        components.append("- **References (`references/`)**: Shared contracts, QA standards, checklists, and templates.")
 
     sample_skills = ", ".join(f"`{s}`" for s in skill_names[:12])
     more = f", and {len(skill_names) - 12} more." if len(skill_names) > 12 else "."
@@ -554,13 +603,14 @@ def _render_monorepo_readme(
         "Keeping **SeikoClaw-Harness** platform-agnostic and compiling **SeikoAGY** as modular Antigravity plugins:\n"
         "- Prevents Antigravity's skill context-budget truncation by splitting 280+ skills into toggleable packs.\n"
         "- Translates shell guardrails into Antigravity's native exit-0 JSON `PreToolUse` / `SessionStart` hook protocol.\n"
+        "- Bundles portable contract, spec-coverage, interactive app-probe, and canvas QA scripts plus shared references so packs work standalone.\n"
         "- Works locally, over SSH on remote Linux hosts, in Antigravity Remote Agents (via `.agents/skills.json`), and for Marketplace submission.\n\n"
         "## Modular Plugin Packs\n\n"
-        "| Plugin | Skills | Rules & Hooks | Toggle Strategy |\n"
+        "| Plugin | Skills | Rules, Hooks, Scripts & References | Toggle Strategy |\n"
         "| :--- | :---: | :--- | :--- |\n"
-        f"| `seikoagy-core` | {pack_counts.get('core', 0)} | 24 First Principles + Command Guard + SessionStart | Keep **Enabled** globally |\n"
-        f"| `seikoagy-gamedev` | {pack_counts.get('gamedev', 0)} | — | Enable when building games |\n"
-        f"| `seikoagy-blender` | {pack_counts.get('blender', 0)} | Shared 3D/Blender references | Enable when doing Blender 3D work |\n"
+        f"| `seikoagy-core` | {pack_counts.get('core', 0)} | 24 First Principles + Command Guard + SessionStart + Contract/Spec/Probe Scripts & References | Keep **Enabled** globally |\n"
+        f"| `seikoagy-gamedev` | {pack_counts.get('gamedev', 0)} | Game QA/Canvas/Contract Scripts + Playtest & Mechanic References | Enable when building games |\n"
+        f"| `seikoagy-blender` | {pack_counts.get('blender', 0)} | Blender Asset Validator + Shared 3D/Blender References | Enable when doing Blender 3D work |\n"
         f"| **Total** | **{total}** | | |\n\n"
         "## Quick Install\n\n"
         "### Antigravity CLI (Local or Remote SSH Linux)\n\n"
@@ -681,11 +731,11 @@ foreach ($pack in $Packs) {
 """
 
 
-def _copy_tree_clean(src: Path, dst: Path) -> None:
+def _copy_tree_clean(src: Path, dst: Path, dirs_exist_ok: bool = False) -> None:
     def _ignore(_dir: str, names: List[str]) -> List[str]:
         return [n for n in names if n in _SKIP_DIR_NAMES or n.endswith(".pyc")]
 
-    shutil.copytree(src, dst, ignore=_ignore)
+    shutil.copytree(src, dst, ignore=_ignore, dirs_exist_ok=dirs_exist_ok)
 
 
 def _clean_directory_preserving_git(target: Path) -> None:
@@ -776,16 +826,49 @@ def build_single_plugin(
 
         _write_text_lf(dest_dir / "hooks.json", json.dumps(_render_hooks_json(), indent=2) + "\n")
 
-    # 6. Shared 3D/Blender references if applicable
-    if spec.include_blender_refs:
-        refs_src = source_root / ".agents" / "skills" / "references"
-        if refs_src.is_dir():
-            _copy_tree_clean(refs_src, dest_dir / "references")
+    # 6. Portable standalone scripts (contract, spec-coverage, interactive probe, canvas/asset QA)
+    copied_scripts: List[str] = []
+    if spec.bundled_scripts:
+        scripts_dest = dest_dir / "scripts"
+        scripts_dest.mkdir(parents=True, exist_ok=True)
+        for rel_script in spec.bundled_scripts:
+            src_script = source_root / rel_script
+            if src_script.is_file():
+                _write_text_lf(
+                    scripts_dest / src_script.name,
+                    src_script.read_text(encoding="utf-8-sig"),
+                    executable=True,
+                )
+                copied_scripts.append(src_script.name)
 
-    # 7. README.md
+    # 7. Shared references and templates
+    refs_dest = dest_dir / "references"
+    for rel_dir in spec.bundled_reference_dirs:
+        src_ref_dir = source_root / rel_dir
+        if src_ref_dir.is_dir():
+            _copy_tree_clean(src_ref_dir, refs_dest, dirs_exist_ok=True)
+
+    for rel_file in spec.bundled_reference_files:
+        src_ref_file = source_root / rel_file
+        if src_ref_file.is_file():
+            _write_text_lf(
+                refs_dest / src_ref_file.name,
+                src_ref_file.read_text(encoding="utf-8-sig"),
+            )
+
+    has_references = refs_dest.is_dir() and any(refs_dest.iterdir())
+
+    # 8. README.md
     _write_text_lf(
         dest_dir / "README.md",
-        _render_pack_readme(spec, skill_names, version=version, repo_url=repo_url),
+        _render_pack_readme(
+            spec,
+            skill_names,
+            version=version,
+            repo_url=repo_url,
+            bundled_scripts=copied_scripts,
+            has_references=has_references,
+        ),
     )
 
     return {
@@ -794,6 +877,8 @@ def build_single_plugin(
         "skills": len(skill_names),
         "has_rules": (dest_dir / "rules" / "AGENTS.md").is_file(),
         "has_hooks": (dest_dir / "hooks.json").is_file(),
+        "bundled_scripts": len(copied_scripts),
+        "has_references": has_references,
     }
 
 
@@ -1192,6 +1277,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             status = "PASS" if v["ok"] else "FAIL"
             print(
                 f"  - {p['name']}: {p['skills']} skills | rules={p['has_rules']} | hooks={p['has_hooks']} "
+                f"| scripts={p['bundled_scripts']} | refs={p['has_references']} "
                 f"| validate={status} ({len(v['errors'])} errors, {len(v['warnings'])} warnings)"
             )
             for err in v["errors"]:
