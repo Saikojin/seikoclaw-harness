@@ -7,6 +7,7 @@ Legacy report mode checks cited paths and discovered inspector reports.
 
     python scripts/check_evidence.py ./my-game --manifest artifacts/evidence.json
     python scripts/check_evidence.py ./my-game --report artifacts/final-evidence.md
+    python scripts/check_evidence.py ./my-game --validation artifacts/validation.json
 
 Exit 0 when every declared/cited artifact resolves; exit 1 with specific failures.
 Adapted for SeikoClaw-Harness from threejs-game-skills (MIT).
@@ -294,6 +295,218 @@ def check_build(project: Path) -> tuple[list[str], list[str]]:
     return [f"dist/ present ({len(entries)} files)"], []
 
 
+def _is_non_neg_int(value: object) -> bool:
+    return isinstance(value, int) and not isinstance(value, bool) and value >= 0
+
+
+def _is_nonempty_str(value: object) -> bool:
+    return isinstance(value, str) and bool(value.strip())
+
+
+def _check_plan_record(data: dict) -> tuple[list[str], list[str]]:
+    confirmed: list[str] = []
+    failures: list[str] = []
+    if not _is_non_neg_int(data.get("previousRevision")):
+        failures.append("plan.previousRevision must be an integer >= 0")
+    if not _is_nonempty_str(data.get("reason")):
+        failures.append("plan.reason must be a non-empty string")
+    scenarios = data.get("scenarios")
+    if not isinstance(scenarios, list) or not scenarios:
+        failures.append("plan.scenarios must be a non-empty list")
+        return confirmed, failures
+
+    required_fields = (
+        "id", "source", "importance", "action", "expected",
+        "adverse", "environment", "signal", "boundary",
+    )
+    seen_ids: set[str] = set()
+    for idx, sc in enumerate(scenarios):
+        if not isinstance(sc, dict):
+            failures.append(f"plan.scenarios[{idx}] must be an object")
+            continue
+        for field in required_fields:
+            if field not in sc:
+                failures.append(f"plan.scenarios[{idx}] missing required field: {field}")
+        sc_id = sc.get("id")
+        if not _is_nonempty_str(sc_id):
+            failures.append(f"plan.scenarios[{idx}].id must be a non-empty string")
+        elif sc_id in seen_ids:
+            failures.append(f"duplicate scenario id in plan: {sc_id}")
+        else:
+            seen_ids.add(sc_id)
+        if sc.get("importance") not in {"required", "supplementary"}:
+            failures.append(f"plan.scenarios[{idx}].importance must be 'required' or 'supplementary'")
+    if not failures:
+        confirmed.append(f"validation plan ({len(scenarios)} scenario(s))")
+    return confirmed, failures
+
+
+def _check_run_record(project: Path, data: dict) -> tuple[list[str], list[str]]:
+    confirmed: list[str] = []
+    failures: list[str] = []
+    for field in ("id", "head"):
+        if not _is_nonempty_str(data.get(field)):
+            failures.append(f"run.{field} must be a non-empty string")
+    if not _is_non_neg_int(data.get("scenarioRevision")):
+        failures.append("run.scenarioRevision must be an integer >= 0")
+    completion = data.get("completion")
+    if completion not in {"complete", "interrupted", "unknown"}:
+        failures.append("run.completion must be 'complete', 'interrupted', or 'unknown'")
+    verdict = data.get("verdict")
+    if verdict not in {"go", "no-go", "inconclusive", "no-surface"}:
+        failures.append("run.verdict must be 'go', 'no-go', 'inconclusive', or 'no-surface'")
+    if not isinstance(data.get("reason"), str):
+        failures.append("run.reason must be a string")
+
+    evidence_list = data.get("evidence")
+    evidence_ids: set[str] = set()
+    if not isinstance(evidence_list, list):
+        failures.append("run.evidence must be a list")
+    else:
+        project_root = project.resolve()
+        for idx, item in enumerate(evidence_list):
+            if not isinstance(item, dict):
+                failures.append(f"run.evidence[{idx}] must be an object")
+                continue
+            ev_id = item.get("id")
+            ev_path = item.get("path")
+            if not _is_nonempty_str(ev_id):
+                failures.append(f"run.evidence[{idx}].id must be a non-empty string")
+            elif ev_id in evidence_ids:
+                failures.append(f"duplicate evidence id in run: {ev_id}")
+            else:
+                evidence_ids.add(ev_id)
+            if "description" not in item or not isinstance(item.get("description"), str):
+                failures.append(f"run.evidence[{idx}].description must be a string")
+            if not _is_nonempty_str(ev_path):
+                failures.append(f"run.evidence[{idx}].path must be a non-empty string")
+            else:
+                resolved = resolve(ev_path, [project], allow_cwd=False)
+                if resolved is None:
+                    failures.append(f"run.evidence[{idx}] path does not exist inside project: {ev_path}")
+                else:
+                    try:
+                        resolved.resolve().relative_to(project_root)
+                    except ValueError:
+                        failures.append(f"run.evidence[{idx}] path escapes project root: {ev_path}")
+                        continue
+                    ok, bad = check_artifacts([ev_path], [project], allow_cwd=False)
+                    confirmed.extend(ok)
+                    failures.extend(bad)
+
+    observations = data.get("observations")
+    if not isinstance(observations, list):
+        failures.append("run.observations must be a list")
+    else:
+        req_obs_fields = (
+            "scenario", "result", "live", "actual",
+            "evidence", "standIns", "unproven", "attempted",
+        )
+        for idx, obs in enumerate(observations):
+            if not isinstance(obs, dict):
+                failures.append(f"run.observations[{idx}] must be an object")
+                continue
+            for field in req_obs_fields:
+                if field not in obs:
+                    failures.append(f"run.observations[{idx}] missing required field: {field}")
+            if obs.get("result") not in {"pass", "fail", "untested"}:
+                failures.append(f"run.observations[{idx}].result must be 'pass', 'fail', or 'untested'")
+            if not isinstance(obs.get("live"), bool):
+                failures.append(f"run.observations[{idx}].live must be a boolean")
+            for list_field in ("standIns", "unproven", "attempted"):
+                if list_field in obs and not isinstance(obs.get(list_field), list):
+                    failures.append(f"run.observations[{idx}].{list_field} must be a list")
+            obs_ev = obs.get("evidence")
+            if not isinstance(obs_ev, list):
+                failures.append(f"run.observations[{idx}].evidence must be a list")
+            elif isinstance(evidence_list, list):
+                for ev_ref in obs_ev:
+                    if ev_ref not in evidence_ids:
+                        failures.append(
+                            f"run.observations[{idx}] references unknown evidence id: {ev_ref}"
+                        )
+
+        if verdict == "go":
+            if completion != "complete":
+                failures.append("anti-soft-pass: verdict 'go' requires completion == 'complete'")
+            if not observations:
+                failures.append("anti-soft-pass: verdict 'go' requires at least one observation")
+            if any(isinstance(o, dict) and o.get("result") != "pass" for o in observations):
+                failures.append("anti-soft-pass: verdict 'go' refused because an observation did not pass")
+
+    if not failures:
+        confirmed.append(f"validation run {data.get('id')} ({verdict})")
+    return confirmed, failures
+
+
+def _check_review_record(data: dict) -> tuple[list[str], list[str]]:
+    confirmed: list[str] = []
+    failures: list[str] = []
+    if not _is_nonempty_str(data.get("head")):
+        failures.append("review.head must be a non-empty string")
+    if not _is_non_neg_int(data.get("revision")):
+        failures.append("review.revision must be an integer >= 0")
+    code = data.get("code")
+    if code not in {"clear", "findings", "blocked"}:
+        failures.append("review.code must be 'clear', 'findings', or 'blocked'")
+
+    risk = data.get("risk")
+    if not isinstance(risk, dict):
+        failures.append("review.risk must be an object")
+    else:
+        if risk.get("level") not in {"low", "medium", "high"}:
+            failures.append("review.risk.level must be 'low', 'medium', or 'high'")
+        if not isinstance(risk.get("why"), str):
+            failures.append("review.risk.why must be a string")
+
+    findings = data.get("findings")
+    if not isinstance(findings, list):
+        failures.append("review.findings must be a list")
+    else:
+        has_blocking_severity = False
+        for idx, finding in enumerate(findings):
+            if not isinstance(finding, dict):
+                failures.append(f"review.findings[{idx}] must be an object")
+                continue
+            for field in ("id", "severity", "text", "action"):
+                if field not in finding:
+                    failures.append(f"review.findings[{idx}] missing required field: {field}")
+            sev = finding.get("severity")
+            if sev not in {"error", "warning", "info"}:
+                failures.append(f"review.findings[{idx}].severity must be 'error', 'warning', or 'info'")
+            elif sev in {"error", "warning"}:
+                has_blocking_severity = True
+            if finding.get("action") not in {"auto-fix", "ask-user", "no-op"}:
+                failures.append(f"review.findings[{idx}].action must be 'auto-fix', 'ask-user', or 'no-op'")
+        if code == "clear" and has_blocking_severity:
+            failures.append("review.code cannot be 'clear' when findings contain 'error' or 'warning'")
+
+    if not failures:
+        confirmed.append(f"validation review ({code})")
+    return confirmed, failures
+
+
+def check_validation_record(project: Path, validation_path: Path) -> tuple[list[str], list[str]]:
+    """Validate a structured validation-shape JSON record (plan, run, or review)."""
+    if not validation_path.exists():
+        return [], [f"missing validation file: {validation_path}"]
+    try:
+        data = json.loads(validation_path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeError, json.JSONDecodeError) as exc:
+        return [], [f"invalid validation JSON {validation_path}: {exc}"]
+    if not isinstance(data, dict):
+        return [], [f"validation record must be a JSON object: {validation_path}"]
+
+    kind = data.get("kind")
+    if kind == "plan":
+        return _check_plan_record(data)
+    if kind == "run":
+        return _check_run_record(project, data)
+    if kind == "review":
+        return _check_review_record(data)
+    return [], [f"validation.kind must be 'plan', 'run', or 'review' (got {kind!r})"]
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(
         description="Verify a web/Three.js game report's cited evidence exists on disk."
@@ -304,6 +517,10 @@ def main() -> int:
         "--report",
         help="markdown report whose cited paths should be resolved "
         "(relative to the project directory unless absolute)",
+    )
+    parser.add_argument(
+        "--validation",
+        help="structured validation-shape JSON record (plan, run, or review)",
     )
     parser.add_argument(
         "--skip-inspector",
@@ -354,6 +571,14 @@ def main() -> int:
             confirmed.extend(ok)
             failures.extend(bad)
 
+    if args.validation:
+        validation_path = Path(args.validation).expanduser()
+        if not validation_path.is_absolute():
+            validation_path = project / validation_path
+        ok, bad = check_validation_record(project, validation_path)
+        confirmed.extend(ok)
+        failures.extend(bad)
+
     if args.manifest:
         manifest_path = Path(args.manifest).expanduser()
         if not manifest_path.is_absolute():
@@ -361,7 +586,7 @@ def main() -> int:
         ok, bad = check_manifest(project, manifest_path)
         confirmed.extend(ok)
         failures.extend(bad)
-    elif not args.skip_inspector:
+    elif not args.skip_inspector and not args.validation:
         print("Legacy mode checks existing files, not current-run coverage; use --manifest for capture verification.")
         ok, bad = check_inspector(project)
         confirmed.extend(ok)
