@@ -136,6 +136,7 @@ When auditing or styling a frontend UI component:
    - Replace `100vh` with `100dvh`.
    - Verify safe area insets and touch target padding ($\ge 44 \times 44\text{px}$).
 6. **Performance & Accessibility Inspection Gates**:
+   - **Automated UI Adherence Scan**: Run `python scripts/check_ui_adherence.py <path> [--json] [--strict]` against [references/adherence.rules.json](references/adherence.rules.json), or wire [references/adherence.eslint.config.mjs](references/adherence.eslint.config.mjs) into ESLint v9 flat configs.
    - **Core Web Vitals Audit**: Audit LCP ($\le 2.5\text{s}$), INP ($\le 200\text{ms}$), and CLS ($\le 0.10$) per [references/performance-checklist.md](../../../references/performance-checklist.md).
    - **WCAG 2.1 AA Audit**: Verify focus rings ($\ge 3:1$ contrast), keyboard tab flows, modal focus traps, and accessible labels per [references/accessibility-checklist.md](../../../references/accessibility-checklist.md).
 7. **Required Audit Output Format**:
