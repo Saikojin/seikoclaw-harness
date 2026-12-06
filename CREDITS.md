@@ -132,6 +132,15 @@ The zero-dependency, offline-first interactive codebase architecture mapper, pre
 - **Integration in SeikoClaw**: Ingested `.agents/skills/floorplan/` (with MIT `LICENSE`) indexed in `seikoclaw-harness`; ported secret detection & boundary scrubbing into `openbrain/secret_scrubber.py` wired directly into `openbrain/memory_engine.py`; generalized the static pre-flight lever into `scripts/preflight_health.py` (`seikoclaw.py preflight`); and implemented `scripts/supply_chain_audit.py`, `scripts/checksums.py`, `CHECKSUMS.txt`, hardened `import-skills`, `seikoclaw.py doctor --verify-checksums`, and `tests/test_supply_chain.py`.
 - **Licensing**: Open-source under the [MIT License](https://github.com/haydenschmitty/floorplan/blob/main/LICENSE).
 
+### 19. Infinitary Labs, Inc. ([infinitary-labs/infinitary-apps](https://github.com/infinitary-labs/infinitary-apps))
+Agent-harness verification runbooks, delivery rigor protocols, executable skill adherence lints, and asymmetric tool-repetition detection from Infinitary:
+- **Formal Verification Ladder (`formal-verification`)**: 6-category invariant classification, plain-language pre-code specification, 4-rung verification ladder (Proof → Spec/Model Check → Bounded Exhaustive Check → Fixed-Seed Property Test), mandatory break checks, and strict anti-overclaiming rules (`rules.schema.json`).
+- **Delivery Rigor & Validation-Shape Contracts (`careful-change`)**: Three-tier rigor (`quick`/`standard`/`reviewed`), review-before-live-proof discipline, pre-edit scenario locking (`validation-shape.schema.json`), and "When a Goal's Premise Is Untrue" scope boundaries.
+- **Batch Integration Repair (`batch-repair`)**: Complete failure-accounting across merged parallel worktree commits before re-running checks, fix-forward vs. send-back rules, and flake ownership discipline.
+- **Executable UI Adherence & Asymmetric Repetition Detection**: Single-source-of-truth adherence rulesets (`adherence.rules.json` + flat ESLint config) and asymmetric interleaved tool-repetition detection (3 identical failed completions vs. 10 identical succeeded completions with canonical JSON hashing).
+- **Integration in SeikoClaw**: Ported `.agents/skills/formal-verification/`, `references/validation-shape.schema.json` + `scripts/check_evidence.py --validation`, `.agents/skills/implement-spec/references/batch-repair.md`, `.agents/skills/seikoclaw-frontend-taste/references/adherence.*` + `scripts/check_ui_adherence.py`, and upgraded `openbrain/watchdog.py` (`HealthPatrol`) + `scripts/check_tool_repetition.py`.
+- **Licensing**: Open-source under the [MIT License](https://github.com/infinitary-labs/infinitary-apps/blob/main/LICENSE).
+
 ---
 
 ## 📜 License & Usage

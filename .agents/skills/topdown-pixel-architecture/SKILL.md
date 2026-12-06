@@ -1,14 +1,14 @@
 ---
 name: topdown-pixel-architecture
-description: Parametric 3D-to-2D top-down and HD-2D pixel art architecture foundry. Generates multi-directional building spritesheets, metadata recipes, and Godot 2D prefabs with ground collision and roof occlusion via Node CLI and Python sidecar.
+description: Parametric 3D-to-2D top-down and HD-2D pixel art architecture foundry generating multi-directional building spritesheets, metadata recipes, and Godot 2D prefabs with collision and occlusion.
 author: Saikojin (SeikoClaw - Game Forge)
 triggers:
-  - topdown pixel architecture
-  - procedural building
-  - 2d building sprite
-  - godot building prefab
-  - hd2d architecture
-  - topdown building
+- topdown pixel architecture
+- procedural building
+- 2d building sprite
+- godot building prefab
+- hd2d architecture
+- topdown building
 ---
 
 # Topdown Pixel Architecture: Parametric 3D-to-2D Asset Foundry

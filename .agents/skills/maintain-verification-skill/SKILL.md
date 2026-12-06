@@ -1,6 +1,6 @@
-﻿---
+---
 name: maintain-verification-skill
-description: "Periodic pass that keeps a project's verification skill and feature map honest: parallel source readers per feature, one live session driving every feature, at most one PR of proven corrections. Use for /maintain-verification-skill or \"audit the verify skill\"."
+description: Audit and keep a projects verification skill and feature map accurate using parallel source readers per feature and a live session driving every feature.
 ---
 
 # Maintain a verification skill

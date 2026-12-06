@@ -1,0 +1,89 @@
+{
+  "version": "1.0.0",
+  "rules": [
+    {
+      "id": "no-100vh",
+      "severity": "error",
+      "appliesTo": [".css", ".scss", ".ts", ".tsx", ".js", ".jsx", ".html"],
+      "pattern": "(?<![a-zA-Z0-9_-])(?:100vh|h-screen|min-h-screen)(?![a-zA-Z0-9_-])",
+      "message": "Avoid 100vh / h-screen / min-h-screen; dynamic mobile browser address bars cause layout jumps.",
+      "fixHint": "Use 100dvh (or 100svh) in CSS, or h-dvh / min-h-dvh in Tailwind.",
+      "eslintSelector": [
+        {
+          "selector": "Literal[value=/(?:^|\\s)(?:100vh|h-screen|min-h-screen)(?:$|\\s)/]",
+          "message": "Avoid 100vh / h-screen / min-h-screen; use 100dvh / h-dvh / min-h-dvh."
+        }
+      ]
+    },
+    {
+      "id": "no-transition-all",
+      "severity": "error",
+      "appliesTo": [".css", ".scss", ".ts", ".tsx", ".js", ".jsx", ".html"],
+      "pattern": "(?:transition\\s*:\\s*all\\b|(?<![a-zA-Z0-9_-])transition-all(?![a-zA-Z0-9_-]))",
+      "message": "Avoid transition: all / transition-all; it animates unintended properties and harms performance.",
+      "fixHint": "Specify explicit GPU-only properties: transition: transform 200ms ease-out, opacity 150ms ease-out (or Tailwind transition-transform / transition-opacity).",
+      "eslintSelector": [
+        {
+          "selector": "Literal[value=/(?:transition\\s*:\\s*all\\b|\\btransition-all\\b)/]",
+          "message": "Avoid transition: all / transition-all; specify explicit GPU-only properties (transform, opacity)."
+        }
+      ]
+    },
+    {
+      "id": "no-layout-reflow-transition",
+      "severity": "error",
+      "appliesTo": [".css", ".scss", ".ts", ".tsx", ".js", ".jsx", ".html"],
+      "pattern": "transition(?:-property)?\\s*:\\s*[^;\\n\"']*\\b(?:width|height|top|left|right|bottom|margin|padding)\\b",
+      "message": "Avoid animating layout properties (width, height, top, left, right, bottom, margin, padding); they trigger expensive layout reflows.",
+      "fixHint": "Animate only transform (translate, scale, rotate) and opacity, or use FLIP techniques."
+    },
+    {
+      "id": "no-scale-zero-entrance",
+      "severity": "warning",
+      "appliesTo": [".css", ".scss", ".ts", ".tsx", ".js", ".jsx", ".html"],
+      "pattern": "(?:scale\\(\\s*0(?:\\.0+)?\\s*\\)|scale\\s*:\\s*0(?:\\.0+)?(?![.0-9]))",
+      "message": "Avoid scaling in from scale(0) / scale: 0; nothing in the physical world expands from a singularity.",
+      "fixHint": "Start from scale(0.95) with opacity: 0 (e.g. transform: scale(0.95); opacity: 0).",
+      "eslintSelector": [
+        {
+          "selector": "Property[key.name='scale'][value.value=0]",
+          "message": "Avoid scale: 0; start from scale(0.95) + opacity: 0."
+        }
+      ]
+    },
+    {
+      "id": "no-pure-black-surface",
+      "severity": "warning",
+      "appliesTo": [".css", ".scss", ".ts", ".tsx", ".js", ".jsx", ".html"],
+      "pattern": "background(?:-color)?\\s*:\\s*(?:#000000|#000(?![0-9a-fA-F]))",
+      "message": "Avoid pure flat #000 / #000000 on background / background-color.",
+      "fixHint": "Use tiered dark mode elevation: #09090b (canvas), #121215 (card/panel), or #1e1e24 (modal/popover)."
+    },
+    {
+      "id": "no-banned-ui-packages",
+      "severity": "error",
+      "appliesTo": [".ts", ".tsx", ".js", ".jsx"],
+      "pattern": "(?:from\\s+['\"](?:react-toastify|moment|react-modal|rc-tooltip)['\"]|require\\(\\s*['\"](?:react-toastify|moment|react-modal|rc-tooltip)['\"]\\s*\\))",
+      "message": "Banned legacy UI/date package imported.",
+      "fixHint": "Replace react-toastify -> sonner, moment -> Intl / date-fns, react-modal -> Base UI / Radix Dialog, rc-tooltip -> Base UI / Radix Tooltip.",
+      "eslintImportBan": [
+        {
+          "name": "react-toastify",
+          "message": "Use sonner instead of react-toastify."
+        },
+        {
+          "name": "moment",
+          "message": "Use Intl or date-fns instead of moment."
+        },
+        {
+          "name": "react-modal",
+          "message": "Use Base UI or Radix Dialog instead of react-modal."
+        },
+        {
+          "name": "rc-tooltip",
+          "message": "Use Base UI or Radix Tooltip instead of rc-tooltip."
+        }
+      ]
+    }
+  ]
+}

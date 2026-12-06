@@ -1,7 +1,9 @@
+import hashlib
 import json
 import sqlite3
 import subprocess
 from datetime import datetime
+from pathlib import Path
 from typing import Dict, Any, Optional, Tuple
 from openbrain.task_graph import TaskGraph
 
@@ -99,11 +101,19 @@ class GateEngine:
         
         return False, f"Gate '{gate_type}' is pending."
 
-    def _check_independent_reviewer(self, task: Dict[str, Any], *reviewer_ids: Optional[str]) -> Optional[str]:
+    def _check_independent_reviewer(
+        self,
+        task: Dict[str, Any],
+        *reviewer_ids: Optional[str],
+        require_author: bool = False,
+        reviewer_session_id: Optional[str] = None
+    ) -> Optional[str]:
         """
-        Enforces Lesson 05 ('The author never approves its own work'):
+        Enforces Rule 03 / Lesson 05 ('The builder never grades'):
         Rejects certification when any reviewer identifier matches the task's
-        recorded author_id (on the task row, gate_metadata, or claimed_by).
+        recorded author_id (on the task row, gate_metadata, or claimed_by),
+        or when author provenance is missing under require_author/require_independent_author,
+        or when reviewer_session_id matches meta['author_session_id'].
         """
         meta = task.get("gate_metadata") or {}
         authors = [
@@ -111,15 +121,63 @@ class GateEngine:
             for a in (task.get("author_id"), meta.get("author_id"), task.get("claimed_by"))
             if isinstance(a, str) and a.strip()
         ]
-        if not authors:
-            return None
-        for rev in reviewer_ids:
-            if isinstance(rev, str) and rev.strip() and rev.strip().lower() in authors:
+        enforce_author = require_author or bool(meta.get("require_independent_author"))
+        if enforce_author and not authors:
+            return (
+                f"Independent Review REJECTED: task {task['id']} has no recorded author_id/claimed_by. "
+                "Record author provenance before independent certification."
+            )
+        non_empty_reviewers = [r.strip() for r in reviewer_ids if isinstance(r, str) and r.strip()]
+        if enforce_author and not non_empty_reviewers:
+            return "Independent Review REJECTED: reviewer identity is required."
+        for rev in non_empty_reviewers:
+            if rev.lower() in authors:
                 return (
                     f"Independent Review REJECTED: author '{rev}' cannot self-approve task {task['id']}. "
                     "Spawn a fresh-context reviewer."
                 )
+        if isinstance(reviewer_session_id, str) and reviewer_session_id.strip():
+            author_session = meta.get("author_session_id")
+            if (
+                isinstance(author_session, str)
+                and author_session.strip()
+                and reviewer_session_id.strip().lower() == author_session.strip().lower()
+            ):
+                return (
+                    f"Independent Review REJECTED: reviewer session '{reviewer_session_id.strip()}' "
+                    f"matches author session for task {task['id']}. Spawn a fresh-context reviewer."
+                )
         return None
+
+    def _validate_evidence_artifact(self, evidence_path: str) -> Tuple[Optional[Dict[str, Any]], Optional[str]]:
+        """
+        Validates an evidence artifact on disk (exists, regular file, non-empty,
+        valid passing JSON if .json) and returns its sha256 metadata.
+        """
+        path = Path(evidence_path).resolve()
+        if not path.exists() or not path.is_file():
+            return None, f"Evidence artifact not found or not a regular file: {evidence_path}"
+        size = path.stat().st_size
+        if size == 0:
+            return None, f"Evidence artifact is empty (0 bytes): {evidence_path}"
+        raw = path.read_bytes()
+        if path.suffix.lower() == ".json":
+            try:
+                data = json.loads(raw.decode("utf-8"))
+            except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+                return None, f"Evidence JSON artifact is invalid ({exc}): {evidence_path}"
+            if isinstance(data, dict):
+                if data.get("ok") is False or data.get("passed") is False:
+                    return None, f"Evidence JSON artifact reports failure: {evidence_path}"
+                errors = data.get("errors")
+                if isinstance(errors, list) and len(errors) > 0:
+                    return None, f"Evidence JSON artifact reports {len(errors)} error(s): {evidence_path}"
+        digest = hashlib.sha256(raw).hexdigest()
+        return {
+            "evidence_path": str(path),
+            "evidence_sha256": digest,
+            "evidence_bytes": size,
+        }, None
 
     def certify_qa_gate(
         self,
@@ -127,20 +185,30 @@ class GateEngine:
         engineer_signature: str = "Seikojin-QA-Engineer",
         rabbit_path_verified: bool = True,
         pass_rate: float = 1.0,
-        notes: str = ""
+        notes: str = "",
+        evidence_path: Optional[str] = None,
+        verify_command: Optional[str] = None,
+        require_evidence: bool = False,
+        require_author: bool = False,
+        reviewer_session_id: Optional[str] = None
     ) -> Tuple[bool, str]:
         """
         Certifies a QA gate according to Seikojin QA Rules:
         - Independent reviewer (author cannot self-approve)
         - 100% Pass Rate Mandate
         - Rabbit Path verification
-        - Clean Slate state
+        - Optional/enforced evidence artifact or verification command (Rule 01: Done means proven)
         """
         task = self.graph.get_task(task_id)
         if not task:
             return False, f"Task {task_id} not found."
 
-        self_approve_err = self._check_independent_reviewer(task, engineer_signature)
+        self_approve_err = self._check_independent_reviewer(
+            task,
+            engineer_signature,
+            require_author=require_author,
+            reviewer_session_id=reviewer_session_id
+        )
         if self_approve_err:
             self._set_gate_status(task_id, "failed")
             return False, self_approve_err
@@ -153,8 +221,36 @@ class GateEngine:
             self._set_gate_status(task_id, "failed")
             return False, f"Seikojin QA Certification REJECTED: Pass rate is {pass_rate * 100:.1f}%. Seikojin Rule #4 mandates 100% stable pass rate."
 
+        meta = task.get("gate_metadata") or {}
+        enforce_evidence = require_evidence or bool(meta.get("require_evidence"))
+        if enforce_evidence and not evidence_path and not verify_command:
+            self._set_gate_status(task_id, "failed")
+            return False, "Seikojin QA Certification REJECTED: Evidence artifact or verification command is required (Rule 01: Done means proven)."
+
+        if evidence_path:
+            ev_meta, ev_err = self._validate_evidence_artifact(evidence_path)
+            if ev_err:
+                self._set_gate_status(task_id, "failed")
+                return False, ev_err
+            meta.update(ev_meta)
+
+        if verify_command:
+            res = subprocess.run(
+                verify_command,
+                shell=True,
+                capture_output=True,
+                text=True,
+                timeout=120
+            )
+            if res.returncode != 0:
+                self._set_gate_status(task_id, "failed")
+                snippet = (res.stderr or res.stdout or "").strip()[:300]
+                return False, f"Seikojin QA Certification REJECTED: Verification command failed (exit {res.returncode}): {snippet}"
+            meta["verify_command"] = verify_command
+            meta["verify_exit_code"] = 0
+            meta["verify_output_snippet"] = (res.stdout or res.stderr or "").strip()[:300]
+
         # Update gate status and metadata
-        meta = task.get("gate_metadata", {})
         meta["qa_certified_by"] = engineer_signature
         meta["qa_certified_at"] = datetime.now().isoformat()
         meta["qa_notes"] = notes
@@ -186,7 +282,9 @@ class GateEngine:
         has_blocking_issues: bool = False,
         notes: str = "",
         reviewer_id: Optional[str] = None,
-        require_failure_scenarios: bool = False
+        require_failure_scenarios: bool = False,
+        require_author: bool = False,
+        reviewer_session_id: Optional[str] = None
     ) -> Tuple[bool, str]:
         """
         Certifies an Adversarial Interrogation gate:
@@ -201,7 +299,13 @@ class GateEngine:
         if not task:
             return False, f"Task {task_id} not found."
 
-        self_approve_err = self._check_independent_reviewer(task, reviewer_model, reviewer_id)
+        self_approve_err = self._check_independent_reviewer(
+            task,
+            reviewer_model,
+            reviewer_id,
+            require_author=require_author,
+            reviewer_session_id=reviewer_session_id
+        )
         if self_approve_err:
             self._set_gate_status(task_id, "failed")
             return False, self_approve_err
@@ -266,7 +370,9 @@ class GateEngine:
         stages_completed: Optional[list] = None,
         findings: Optional[list] = None,
         blocking_issues_count: int = 0,
-        notes: str = ""
+        notes: str = "",
+        require_author: bool = False,
+        reviewer_session_id: Optional[str] = None
     ) -> Tuple[bool, str]:
         """
         Certifies a Spec Review gate:
@@ -278,7 +384,12 @@ class GateEngine:
         if not task:
             return False, f"Task {task_id} not found."
 
-        self_approve_err = self._check_independent_reviewer(task, reviewer)
+        self_approve_err = self._check_independent_reviewer(
+            task,
+            reviewer,
+            require_author=require_author,
+            reviewer_session_id=reviewer_session_id
+        )
         if self_approve_err:
             self._set_gate_status(task_id, "failed")
             return False, self_approve_err
@@ -326,7 +437,9 @@ class GateEngine:
         candidate_falsified: bool = False,
         source_trace_verified: bool = True,
         disproof_attempts: list = None,
-        notes: str = ""
+        notes: str = "",
+        require_author: bool = False,
+        reviewer_session_id: Optional[str] = None
     ) -> Tuple[bool, str]:
         """
         Certifies an Adversarial Disproof gate (derived from Cloudflare security-audit methodology):
@@ -341,7 +454,12 @@ class GateEngine:
         if not task:
             return False, f"Task {task_id} not found."
 
-        self_approve_err = self._check_independent_reviewer(task, verifier)
+        self_approve_err = self._check_independent_reviewer(
+            task,
+            verifier,
+            require_author=require_author,
+            reviewer_session_id=reviewer_session_id
+        )
         if self_approve_err:
             self._set_gate_status(task_id, "failed")
             return False, self_approve_err

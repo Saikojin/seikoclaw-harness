@@ -24,10 +24,11 @@ To decompose a high-level goal into independent, verifiable sub-tasks, establish
 2. **Decompose the Goal**
    Break the project directive down into discrete execution blocks using the 5-part goal contract from `seikoclaw-goal-prompter` (Objective, Read First, Constraints, Validate, Document, Stop Condition). A good block should take no more than 1-2 code edits and a single verification run.
 
-3. **Mandatory Task List (`task.md`) Generation**
-   - **Rule**: Every implementation plan MUST output a concrete `task.md` checklist with verifiable checkboxes (`- [ ]`) and test commands before proceeding to execution.
-   - Write the checklist to `task.md` (or `<appDataDir>\brain\<conversation-id>/task.md`).
-   - This task list acts as the deterministic trigger for the **Automated Post-Task Reflection Hook** (`auto_capture.py` / `seikoclaw reflect`) upon completion.
+3. **Execution Plan & Lifecycle Tracking**
+   - **Rule**: Every implementation plan MUST produce a concrete, verifiable checklist with test commands before proceeding to execution.
+   - **Modern Orchestrator / Swarm Lifecycles**: Use native `exit_plan_mode`, `update_steps`, `.system_generated/swarm/plan.json`, or `decisions.tsv` to track execution state.
+   - **Optional `task.md`**: When working outside a native plan/swarm lifecycle, write a `task.md` checklist (or `<appDataDir>\brain\<conversation-id>/task.md`) with verifiable `- [ ]` checkboxes.
+   - **Automated Memory & Reflection**: Memory capture and skill reflection fire automatically via AGY/Claude `Stop` hooks, or manually via `python seikoclaw.py capture` (and `python seikoclaw.py reflect`).
 
 4. **Token Budget Assessment & Visual Plan**
    - Estimate output weight using `token_estimator.py`.

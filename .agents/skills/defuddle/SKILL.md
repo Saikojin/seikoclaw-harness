@@ -1,6 +1,6 @@
 ---
 name: defuddle
-description: Extract clean, readable Markdown from web pages using Defuddle CLI, stripping navigation, ads, headers, and clutter to minimize token usage. Use when fetching, reading, or scraping web URLs, or converting HTML pages into clean markdown.
+description: Extract clean, readable Markdown from web URLs or HTML pages using Defuddle CLI, stripping navigation, ads, headers, and clutter to minimize token usage.
 author: Steph Ango (kepano)
 ---
 

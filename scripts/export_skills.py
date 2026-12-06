@@ -10,7 +10,7 @@ import re
 import shutil
 import argparse
 from pathlib import Path
-from typing import Optional
+from typing import Optional, Iterable, List
 
 HARNESS_MAP = {
     "claude": os.path.expanduser("~/.claude/skills"),
@@ -21,8 +21,23 @@ HARNESS_MAP = {
 }
 
 
-def export_skills(source_dir: str, target_dir: str, use_symlinks: bool = False, overwrite: bool = False) -> int:
-    """Exports all skills from source_dir to target_dir."""
+def _remove_path(p: Path) -> None:
+    """Safely removes a file, symlink, or directory."""
+    if p.is_symlink() or p.is_file():
+        p.unlink()
+    elif p.is_dir():
+        shutil.rmtree(p)
+
+
+def export_skills(
+    source_dir: str,
+    target_dir: str,
+    use_symlinks: bool = False,
+    overwrite: bool = False,
+    sync_packs: bool = True,
+    prune_names: Optional[Iterable[str]] = None,
+) -> int:
+    """Exports all Tier 1 skills from source_dir to target_dir, optionally syncing sibling skill-packs and pruning retired names."""
     source_path = Path(source_dir).resolve()
     target_path = Path(target_dir).resolve()
 
@@ -36,15 +51,14 @@ def export_skills(source_dir: str, target_dir: str, use_symlinks: bool = False, 
     for item in source_path.iterdir():
         if not item.is_dir() or item.name.startswith("."):
             continue
+        if not (item / "SKILL.md").is_file():
+            continue
 
         dest_item = target_path / item.name
         if dest_item.exists() or dest_item.is_symlink():
             if not overwrite:
                 continue
-            if dest_item.is_dir() and not dest_item.is_symlink():
-                shutil.rmtree(dest_item)
-            else:
-                dest_item.unlink()
+            _remove_path(dest_item)
 
         if use_symlinks:
             try:
@@ -57,6 +71,28 @@ def export_skills(source_dir: str, target_dir: str, use_symlinks: bool = False, 
         else:
             shutil.copytree(item, dest_item)
             exported_count += 1
+
+    if sync_packs:
+        packs_src = source_path.parent / "skill-packs"
+        if packs_src.is_dir():
+            packs_dest = target_path.parent / "skill-packs"
+            if packs_dest.exists() or packs_dest.is_symlink():
+                if overwrite:
+                    _remove_path(packs_dest)
+            if not packs_dest.exists() and not packs_dest.is_symlink():
+                if use_symlinks:
+                    try:
+                        packs_dest.symlink_to(packs_src, target_is_directory=True)
+                    except OSError:
+                        shutil.copytree(packs_src, packs_dest)
+                else:
+                    shutil.copytree(packs_src, packs_dest)
+
+    if prune_names:
+        for name in prune_names:
+            stale = target_path / name
+            if stale.exists() or stale.is_symlink():
+                _remove_path(stale)
 
     return exported_count
 
@@ -179,6 +215,7 @@ def main():
     parser.add_argument("--namespace", type=str, help="Namespace prefix for imported skills (e.g. 'addy')")
     parser.add_argument("--symlink", action="store_true", help="Use symlinks instead of copying (export only)")
     parser.add_argument("--overwrite", action="store_true", help="Overwrite existing destination skills")
+    parser.add_argument("--prune-packs", action="store_true", help="Prune Tier 2 pack leaves and retired twins from target skills dir")
     parser.add_argument("--allow-unsafe", action="store_true", help="Allow importing skills with supply-chain audit warnings/blocks")
 
     args = parser.parse_args()
@@ -210,8 +247,31 @@ def main():
         else:
             targets = [HARNESS_MAP[args.harness]]
 
+        prune_list: Optional[List[str]] = None
+        if args.prune_packs:
+            prune_list = [
+                "godot-engine-developer",
+                "unity-engine-developer",
+                "unreal-engine-developer",
+                "gamedev-router",
+            ]
+            packs_root = Path(source_dir).resolve().parent / "skill-packs"
+            if packs_root.is_dir():
+                for pack_dir in packs_root.iterdir():
+                    if not pack_dir.is_dir() or pack_dir.name.startswith("."):
+                        continue
+                    for leaf in pack_dir.iterdir():
+                        if leaf.is_dir() and not leaf.name.startswith(".") and leaf.name != "references":
+                            prune_list.append(leaf.name)
+
         for t in targets:
-            count = export_skills(source_dir, t, use_symlinks=args.symlink, overwrite=args.overwrite)
+            count = export_skills(
+                source_dir,
+                t,
+                use_symlinks=args.symlink,
+                overwrite=args.overwrite,
+                prune_names=prune_list,
+            )
             print(f"[EXPORT SUCCESS] Exported {count} skills to {t} (symlink={args.symlink})")
 
 

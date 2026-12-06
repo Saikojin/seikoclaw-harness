@@ -30,7 +30,7 @@ PLAYBOOKS: Dict[str, Dict[str, Any]] = {
             },
             {
                 "title": "Verify Passing State (Passing Evidence)",
-                "description": "Re-run the reproduction test to prove the defect is resolved with real runtime output.",
+                "description": "Re-run the reproduction test to prove the defect is resolved with real runtime output, attach evidence artifact, and run real-user path check (/verify or [E2E_CONTRACT]) when user-facing.",
                 "task_type": "wisp",
                 "gate_type": "test"
             },
@@ -42,7 +42,7 @@ PLAYBOOKS: Dict[str, Dict[str, Any]] = {
             },
             {
                 "title": "Anti-Slop Clean (/no-comments, /deslop)",
-                "description": "Strip noisy comments, remove dead weight and single-caller wrappers, convert invariants to assertions.",
+                "description": "Strip noisy comments, remove dead weight and single-caller wrappers, convert invariants to assertions, and promote any repeatable correction/error class via scripts/promote_correction_check.py or permanent regression test (Rule 05).",
                 "task_type": "wisp",
                 "gate_type": None
             }
@@ -78,7 +78,7 @@ PLAYBOOKS: Dict[str, Dict[str, Any]] = {
             },
             {
                 "title": "Interactive Probe, Fresh-Context Review & Anti-Slop Hardening",
-                "description": "Exercise live UI/prototype via scripts/app_probe.mjs, run fresh-context review (author != approver, failure scenario required for blocking findings), clean diff with /deslop, and certify QA gate.",
+                "description": "Drive real user surface via /verify, [E2E_CONTRACT], or scripts/app_probe.mjs; run independent fresh-context QA review (author != approver, fail-closed) with --evidence or --verify-cmd; clean diff with /deslop and certify QA gate.",
                 "task_type": "wisp",
                 "gate_type": "qa"
             }

@@ -2,6 +2,15 @@
 
 These principles govern all agent coding, architecture, refactoring, and verification tasks in SeikoClaw. They enforce zero-slop, verifiable, root-cause-focused engineering.
 
+### Five Operational Invariants
+| Rule | Invariant | Mapped Principles |
+|---|---|---|
+| **01** | **Done means proven** | Principle 17 (Prove It Works) |
+| **02** | **Use it like a real person** | Principle 20 (Test Behavior, Not Implementation) |
+| **03** | **The builder never grades** | Independent grading (`author != reviewer`, `/interrogate`, `seikojin-qa`) |
+| **04** | **Guard the one-way doors** | Principle 23 (Irreversible Action Gate / Human Sign-off) |
+| **05** | **Every correction becomes a check** | Principle 24 (Encode Mechanical Corrections as Automated Checks) |
+
 ---
 
 ## 🏛️ Core Principles

@@ -115,11 +115,27 @@ def parse_skill_file(skill_path: Path) -> Tuple[Optional[Dict[str, Any]], List[s
     }, errors
 
 
-def load_all_skills(skills_dir: str, include_candidates: bool = False) -> Tuple[Dict[str, Dict[str, Any]], Dict[str, List[str]]]:
-    """Scans skills directory and loads all SKILL.md definitions."""
+def discover_skill_packs(skills_dir: str) -> List[Path]:
+    """Discovers Tier 2 skill-pack directories in sibling ../skill-packs/ or ../references/skill-packs/."""
     base_path = Path(skills_dir).resolve()
-    skills = {}
-    lint_results = {}
+    packs: List[Path] = []
+    for candidate_root in (base_path.parent / "skill-packs", base_path.parent / "references" / "skill-packs"):
+        if candidate_root.is_dir():
+            for pack_dir in sorted(candidate_root.iterdir()):
+                if pack_dir.is_dir() and not pack_dir.name.startswith("."):
+                    packs.append(pack_dir)
+    return packs
+
+
+def load_all_skills(
+    skills_dir: str,
+    include_candidates: bool = False,
+    include_packs: bool = True,
+) -> Tuple[Dict[str, Dict[str, Any]], Dict[str, List[str]]]:
+    """Scans Tier 1 skills directory and optional Tier 2 skill-packs, loading all SKILL.md definitions."""
+    base_path = Path(skills_dir).resolve()
+    skills: Dict[str, Dict[str, Any]] = {}
+    lint_results: Dict[str, List[str]] = {}
 
     if not base_path.exists():
         return skills, {str(base_path): ["Directory does not exist"]}
@@ -138,7 +154,25 @@ def load_all_skills(skills_dir: str, include_candidates: bool = False) -> Tuple[
         if errors:
             lint_results[item.name] = errors
         if skill_data:
+            skill_data["tier"] = "hub"
+            skill_data["pack"] = None
             skills[skill_data["name"]] = skill_data
+
+    if include_packs:
+        for pack_dir in discover_skill_packs(skills_dir):
+            for item in sorted(pack_dir.iterdir()):
+                if not item.is_dir() or item.name.startswith(".") or item.name == "references":
+                    continue
+                skill_file = item / "SKILL.md"
+                if not skill_file.exists():
+                    continue
+                skill_data, errors = parse_skill_file(skill_file)
+                if errors:
+                    lint_results[f"{pack_dir.name}/{item.name}"] = errors
+                if skill_data:
+                    skill_data["tier"] = "pack"
+                    skill_data["pack"] = pack_dir.name
+                    skills[skill_data["name"]] = skill_data
 
     return skills, lint_results
 
@@ -316,8 +350,54 @@ def strip_fenced_blocks(markdown: str) -> str:
     return "\n".join(kept)
 
 
-def validate_skill_links(skills_dir: str, include_candidates: bool = False) -> Dict[str, List[str]]:
-    """Checks local reference/script paths and relative sibling SKILL.md links across all skills."""
+def _validate_single_skill_links(
+    item: Path,
+    base_path: Path,
+    pack_dir: Optional[Path] = None,
+) -> List[str]:
+    """Validates local reference paths and relative markdown links for a single skill directory."""
+    skill_file = item / "SKILL.md"
+    try:
+        content = skill_file.read_text(encoding="utf-8-sig").replace("\r\n", "\n")
+    except Exception as exc:
+        return [f"Failed to read SKILL.md: {exc}"]
+
+    match = re.match(r"^---\s*\n(.*?)\n---\s*(?:\n|$)(.*)$", content, re.DOTALL)
+    body = match.group(2) if match else content
+    prose = strip_fenced_blocks(body)
+    errors: List[str] = []
+
+    # 1. Local skill references mentioned in prose (references/*.md)
+    for m in re.finditer(r"(?<![A-Za-z0-9_/-])(references/[A-Za-z0-9._/-]+\.md)\b", prose):
+        rel = m.group(1)
+        local_target = item / rel
+        repo_target = base_path.parent.parent / rel
+        pack_target = (pack_dir / rel) if pack_dir is not None else None
+        if not local_target.is_file() and not repo_target.is_file() and not (pack_target and pack_target.is_file()):
+            errors.append(f"Missing referenced file: {rel}")
+
+    # 2. Explicit <this-skill-dir>/<path> references anywhere in body
+    for m in re.finditer(r"<this-skill-dir>/([A-Za-z0-9._/-]+)", body):
+        rel = m.group(1).rstrip("/.,);:")
+        if not (item / rel).exists():
+            errors.append(f"Missing <this-skill-dir>/{rel}")
+
+    # 3. Relative markdown links to sibling skills or local files
+    for m in re.finditer(r"\[[^\]]+\]\((\.\.?/[^)\s#]+)(?:#[^)]*)?\)", prose):
+        rel = m.group(1)
+        target = (item / rel).resolve()
+        if not target.exists():
+            errors.append(f"Broken relative markdown link: {rel}")
+
+    return sorted(set(errors))
+
+
+def validate_skill_links(
+    skills_dir: str,
+    include_candidates: bool = False,
+    include_packs: bool = True,
+) -> Dict[str, List[str]]:
+    """Checks local reference/script paths and relative sibling SKILL.md links across Tier 1 and Tier 2 skills."""
     base_path = Path(skills_dir).resolve()
     link_errors: Dict[str, List[str]] = {}
     if not base_path.exists():
@@ -328,46 +408,54 @@ def validate_skill_links(skills_dir: str, include_candidates: bool = False) -> D
             continue
         if item.name.startswith(".") and not (include_candidates and item.name == ".candidates"):
             continue
-        skill_file = item / "SKILL.md"
-        if not skill_file.exists():
+        if not (item / "SKILL.md").exists():
             continue
-
-        try:
-            content = skill_file.read_text(encoding="utf-8-sig").replace("\r\n", "\n")
-        except Exception as exc:
-            link_errors[item.name] = [f"Failed to read SKILL.md: {exc}"]
-            continue
-
-        match = re.match(r"^---\s*\n(.*?)\n---\s*(?:\n|$)(.*)$", content, re.DOTALL)
-        body = match.group(2) if match else content
-        prose = strip_fenced_blocks(body)
-        errors: List[str] = []
-
-        # 1. Local skill references mentioned in prose (references/*.md)
-        for m in re.finditer(r"(?<![A-Za-z0-9_/-])(references/[A-Za-z0-9._/-]+\.md)\b", prose):
-            rel = m.group(1)
-            local_target = item / rel
-            repo_target = base_path.parent.parent / rel
-            if not local_target.is_file() and not repo_target.is_file():
-                errors.append(f"Missing referenced file: {rel}")
-
-        # 2. Explicit <this-skill-dir>/<path> references anywhere in body
-        for m in re.finditer(r"<this-skill-dir>/([A-Za-z0-9._/-]+)", body):
-            rel = m.group(1).rstrip("/.,);:")
-            if not (item / rel).exists():
-                errors.append(f"Missing <this-skill-dir>/{rel}")
-
-        # 3. Relative markdown links to sibling skills or local files
-        for m in re.finditer(r"\[[^\]]+\]\((\.\.?/[^)\s#]+)(?:#[^)]*)?\)", prose):
-            rel = m.group(1)
-            target = (item / rel).resolve()
-            if not target.exists():
-                errors.append(f"Broken relative markdown link: {rel}")
-
+        errors = _validate_single_skill_links(item, base_path)
         if errors:
-            link_errors[item.name] = sorted(set(errors))
+            link_errors[item.name] = errors
+
+    if include_packs:
+        for pack_dir in discover_skill_packs(skills_dir):
+            for item in sorted(pack_dir.iterdir()):
+                if not item.is_dir() or item.name.startswith(".") or item.name == "references":
+                    continue
+                if not (item / "SKILL.md").exists():
+                    continue
+                errors = _validate_single_skill_links(item, base_path, pack_dir=pack_dir)
+                if errors:
+                    link_errors[f"{pack_dir.name}/{item.name}"] = errors
 
     return link_errors
+
+
+def check_catalog_budget(
+    skills_dir: str,
+    max_desc_chars: int = 240,
+    max_total_tokens: int = 12000,
+) -> Dict[str, Any]:
+    """Checks Tier 1 frontloaded catalog description lengths and estimated Antigravity token budget."""
+    skills, _ = load_all_skills(skills_dir, include_candidates=False, include_packs=False)
+    total_est_tokens = 0
+    over_desc_limit: List[Dict[str, Any]] = []
+
+    for name, s in sorted(skills.items()):
+        desc = s.get("description", "")
+        path = s.get("path", "")
+        entry_str = f"- {name} ({path}): {desc}"
+        total_est_tokens += math.ceil(len(entry_str) / 3.1)
+        if len(desc) > max_desc_chars:
+            over_desc_limit.append({"name": name, "length": len(desc), "max": max_desc_chars})
+
+    over_token_budget = total_est_tokens > max_total_tokens
+    return {
+        "total_skills": len(skills),
+        "total_est_tokens": total_est_tokens,
+        "max_total_tokens": max_total_tokens,
+        "max_desc_chars": max_desc_chars,
+        "over_desc_limit": over_desc_limit,
+        "over_token_budget": over_token_budget,
+        "passed": len(over_desc_limit) == 0 and not over_token_budget,
+    }
 
 
 def main():
@@ -379,11 +467,16 @@ def main():
     parser.add_argument("--collision-threshold", type=float, default=0.65, help="Jaccard similarity threshold for collision detection")
     parser.add_argument("--query", type=str, help="Route a single query and print top skill matches")
     parser.add_argument("--cases", type=str, help="Run routing benchmark test cases JSON file")
+    parser.add_argument("--check-budget", action="store_true", help="Check Tier 1 catalog description lengths and token budget")
+    parser.add_argument("--max-desc-chars", type=int, default=240, help="Max allowed description length for Tier 1 skills")
+    parser.add_argument("--max-total-tokens", type=int, default=12000, help="Max allowed estimated tokens for Tier 1 catalog")
+    parser.add_argument("--no-packs", action="store_true", help="Exclude Tier 2 skill-packs from loading and validation")
     parser.add_argument("--json", action="store_true", help="Output results in JSON format")
 
     args = parser.parse_args()
 
-    skills, lint_errors = load_all_skills(args.skills_dir)
+    include_packs = not args.no_packs
+    skills, lint_errors = load_all_skills(args.skills_dir, include_packs=include_packs)
     has_errors = False
     output = {}
 
@@ -404,7 +497,7 @@ def main():
                 print(f"[OK] All {len(skills)} skills have valid frontmatter (name, description).")
 
     if args.check_links:
-        link_errors = validate_skill_links(args.skills_dir)
+        link_errors = validate_skill_links(args.skills_dir, include_packs=include_packs)
         output["links"] = {
             "total_skills": len(skills),
             "errors": link_errors,
@@ -436,6 +529,26 @@ def main():
             else:
                 print(f"[OK] No vocabulary collisions detected above threshold {args.collision_threshold}.")
 
+    if args.check_budget:
+        budget = check_catalog_budget(
+            args.skills_dir,
+            max_desc_chars=args.max_desc_chars,
+            max_total_tokens=args.max_total_tokens,
+        )
+        output["budget"] = budget
+        if not args.json:
+            print(f"\n=== 📏 Tier 1 Catalog Budget ({budget['total_skills']} hubs, ~{budget['total_est_tokens']}/{budget['max_total_tokens']} est. tokens) ===")
+            if not budget["passed"]:
+                if budget["over_token_budget"]:
+                    print(f"[FAIL] Total estimated tokens {budget['total_est_tokens']} exceeds {budget['max_total_tokens']}.")
+                if budget["over_desc_limit"]:
+                    print(f"[FAIL] {len(budget['over_desc_limit'])} skills exceed {budget['max_desc_chars']} chars:")
+                    for item in budget["over_desc_limit"]:
+                        print(f"  - {item['name']}: {item['length']} chars")
+                has_errors = True
+            else:
+                print(f"[OK] Tier 1 catalog is within budget (<= {budget['max_desc_chars']} chars/desc, <= {budget['max_total_tokens']} tokens).")
+
     if args.query:
         matches = route_query(skills, args.query, top_k=5)
         output["query"] = {
@@ -445,7 +558,9 @@ def main():
         if not args.json:
             print(f"\n=== 🎯 Query Routing: '{args.query}' ===")
             for rank, (name, sc) in enumerate(matches, 1):
-                print(f"  {rank}. {name} (score: {sc})")
+                s_info = skills.get(name, {})
+                tier_tag = f"[PACK:{s_info['pack']}]" if s_info.get("tier") == "pack" else "[HUB]"
+                print(f"  {rank}. {tier_tag} {name} (score: {sc}) -> {s_info.get('path', '')}")
 
     if args.cases:
         eval_res = run_eval_cases(skills, args.cases)

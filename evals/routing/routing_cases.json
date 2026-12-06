@@ -333,5 +333,10 @@
     "category": "architecture_map",
     "query": "Make a floorplan blueprint from this PRD showing every subsystem file and endpoint before any code exists",
     "expected": "floorplan"
+  },
+  {
+    "category": "formal_verification",
+    "query": "Verify a universal invariant using formal proofs, model checking, bounded checks, or property tests with a break check",
+    "expected": "formal-verification"
   }
 ]

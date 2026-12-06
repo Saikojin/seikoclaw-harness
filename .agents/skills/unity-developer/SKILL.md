@@ -8,6 +8,19 @@ author: Saikojin (SeikoClaw - Game Forge)
 
 The **Unity Engine Developer** skill provides autonomous, bi-directional control over a live running Unity Editor instance (Unity 2022.3 LTS, 6000.x / Unity 6+) via the Model Context Protocol (MCP) and `unity-mcp-cli`. It translates high-level game architecture, Game Design Documents, and mathematical balance models directly into live Unity scenes, GameObjects, Prefabs, and compiled C# scripts without manual editor friction.
 
+## Specialist Playbooks (On-Demand)
+
+| Domain | Playbook |
+|---|---|
+| Animator, Blend Trees, Avatar masks | [gamedev-unity-animation](../../skill-packs/gamedev/gamedev-unity-animation/SKILL.md) |
+| BuildPipeline, Addressables, platform targets | [gamedev-unity-build-pipeline](../../skill-packs/gamedev/gamedev-unity-build-pipeline/SKILL.md) |
+| MonoBehaviour, async/await, C# patterns | [gamedev-unity-csharp-scripting](../../skill-packs/gamedev/gamedev-unity-csharp-scripting/SKILL.md) |
+| InputActionAsset, PlayerInput, rebinding | [gamedev-unity-input-system](../../skill-packs/gamedev/gamedev-unity-input-system/SKILL.md) |
+| NavMeshSurface, NavMeshAgent, off-mesh links | [gamedev-unity-navmesh](../../skill-packs/gamedev/gamedev-unity-navmesh/SKILL.md) |
+| Rigidbody, Physics/Physics2D, layers, raycasts | [gamedev-unity-physics](../../skill-packs/gamedev/gamedev-unity-physics/SKILL.md) |
+| ScriptableObject data-driven architecture | [gamedev-unity-scriptableobjects](../../skill-packs/gamedev/gamedev-unity-scriptableobjects/SKILL.md) |
+| 2D Tilemap, Rule Tiles, Grid palettes | [gamedev-unity-tilemap-2d](../../skill-packs/gamedev/gamedev-unity-tilemap-2d/SKILL.md) |
+
 ---
 
 ## 1. System Architecture & Connection Protocol

@@ -12,3 +12,6 @@
 
 # LLM Provider configuration for background cognitive loops
 # llm_provider: localmind # options: localmind, heuristic, llmworkbench, ollama
+
+# Default delivery rigor tier for QA & validation workflows
+# delivery_rigor: standard # options: quick, standard, reviewed

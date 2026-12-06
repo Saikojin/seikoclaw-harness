@@ -1,8 +1,15 @@
 import hashlib
+import json
 import time
 import sqlite3
 import os
 from typing import List, Dict, Any, Optional, Tuple
+
+
+def canonical_digest(value: Any) -> str:
+    """Compute a deterministic SHA-256 hex digest for any JSON-serializable value."""
+    canonical = json.dumps(value, sort_keys=True, separators=(",", ":"), default=str)
+    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
 
 class HealthPatrol:
     """
@@ -10,13 +17,24 @@ class HealthPatrol:
     Detects loop spin, repetitive failures, command stalls, and context ceiling limits.
     Supports in-memory and SQLite-backed telemetry persistence.
     """
-    def __init__(self, spin_threshold: int = 3, context_limit: int = 1000000, ceiling_ratio: float = 0.85, db_path: Optional[str] = None):
+    def __init__(
+        self,
+        spin_threshold: int = 3,
+        context_limit: int = 1000000,
+        ceiling_ratio: float = 0.85,
+        db_path: Optional[str] = None,
+        fail_spin_threshold: Optional[int] = None,
+        success_spin_threshold: int = 10,
+    ):
         self.spin_threshold = spin_threshold
+        self.fail_spin_threshold = fail_spin_threshold if fail_spin_threshold is not None else spin_threshold
+        self.success_spin_threshold = success_spin_threshold
         self.context_limit = context_limit
         self.ceiling_ratio = ceiling_ratio
         self.db_path = db_path
         self.action_history: List[Dict[str, Any]] = []
         self.stall_events: List[Dict[str, Any]] = []
+        self.operation_streaks: Dict[str, Dict[str, Any]] = {}
         if self.db_path:
             self._init_db()
 
@@ -40,21 +58,36 @@ class HealthPatrol:
         except Exception:
             pass
 
-    def record_action(self, action_type: str, target: str, result_snippet: str = "", success: bool = True):
+    def record_action(self, action_type: str, target: Any, result_snippet: str = "", success: bool = True):
         """
-        Records an action signature into health patrol buffer and database.
+        Records an action signature into health patrol buffer, per-operation streaks, and database.
         """
-        raw = f"{action_type}:{target}:{result_snippet[:200]}"
+        snippet = str(result_snippet)
+        raw = f"{action_type}:{target}:{snippet[:200]}"
         sig = hashlib.sha256(raw.encode('utf-8')).hexdigest()[:12]
-        
+
         entry = {
             "action_type": action_type,
             "target": target,
             "signature": sig,
-            "success": success,
+            "success": bool(success),
             "timestamp": time.time()
         }
         self.action_history.append(entry)
+
+        op_digest = canonical_digest({"action_type": action_type, "target": target})
+        result_digest = canonical_digest({"result": snippet[:500], "success": bool(success)})
+        existing = self.operation_streaks.get(op_digest)
+        if existing and existing["result_digest"] == result_digest:
+            existing["streak"] += 1
+        else:
+            self.operation_streaks[op_digest] = {
+                "action_type": action_type,
+                "target": target,
+                "result_digest": result_digest,
+                "success": bool(success),
+                "streak": 1,
+            }
 
         if self.db_path:
             try:
@@ -63,31 +96,33 @@ class HealthPatrol:
                 cur.execute("""
                     INSERT INTO health_patrol_actions (action_type, target, signature, success, result_snippet)
                     VALUES (?, ?, ?, ?, ?)
-                """, (action_type, target, sig, int(success), result_snippet[:200]))
+                """, (action_type, str(target), sig, int(bool(success)), snippet[:200]))
                 conn.commit()
                 conn.close()
             except Exception:
                 pass
 
+    def reset_streaks(self) -> None:
+        """Retire active per-operation streaks without clearing action_history."""
+        self.operation_streaks.clear()
+
     def check_spin(self) -> Tuple[bool, Optional[str]]:
         """
-        Checks if the last N actions have identical signatures or failure loops.
+        Checks per-operation repetition streaks (asymmetric for failed vs successful actions)
+        and consecutive failure stalls.
         """
-        if len(self.action_history) < self.spin_threshold:
-            return False, None
+        for entry in self.operation_streaks.values():
+            streak = entry["streak"]
+            action_desc = f"{entry['action_type']} on {entry['target']}"
+            if not entry["success"] and streak >= self.fail_spin_threshold:
+                return True, f"Agent spin detected: Repeated identical failed action {streak} times ({action_desc})."
+            if entry["success"] and streak >= self.success_spin_threshold:
+                return True, f"Agent spin detected: Repeated identical action {streak} times ({action_desc})."
 
-        recent = self.action_history[-self.spin_threshold:]
-        first_sig = recent[0]["signature"]
-        all_same = all(a["signature"] == first_sig for a in recent)
-        
-        if all_same:
-            action_desc = f"{recent[0]['action_type']} on {recent[0]['target']}"
-            return True, f"Agent spin detected: Repeated identical action {self.spin_threshold} times ({action_desc})."
-
-        # Check consecutive failures
-        all_failed = all(not a["success"] for a in recent)
-        if all_failed:
-            return True, f"Consecutive failure stall: {self.spin_threshold} actions failed in succession."
+        if len(self.action_history) >= self.spin_threshold:
+            recent = self.action_history[-self.spin_threshold:]
+            if all(not a["success"] for a in recent):
+                return True, f"Consecutive failure stall: {self.spin_threshold} actions failed in succession."
 
         return False, None
 

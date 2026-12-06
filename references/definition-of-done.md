@@ -5,7 +5,11 @@
 ---
 
 ## 🛡️ 1. Empirical Verification & Correctness
-- [ ] **Empirical Proof**: Every assertion ("fixed bug X", "optimized query Y") is backed by executed commands, passing tests, or measured trace logs—not speculation.
+- [ ] **Empirical Proof (Rule 01)**: Every assertion ("fixed bug X", "optimized query Y") is backed by executed commands, passing tests, or measured trace logs—not speculation.
+- [ ] **Real-User Surface Proof (Rule 02)**: User-facing changes exercised via live `/verify` or non-headless `[E2E_CONTRACT]`.
+- [ ] **Independent Grader Sign-Off (Rule 03)**: Reviewed/certified by an independent session/agent (`author_id != reviewer_id`).
+- [ ] **One-Way Door Clearance (Rule 04)**: Irreversible git/DB/publish/infra operations guarded and human-approved.
+- [ ] **Correction-to-Check Promotion (Rule 05)**: Mechanical mistakes/corrections encoded into automated tests, linters, or guard hooks.
 - [ ] **Automated Test Suite**: 100% test pass rate across unit, integration, and contract tests. Zero skipped or silenced tests to get green.
 - [ ] **Root-Cause Resolution**: Fix addresses the underlying mechanical failure rather than masking symptoms with defensive null checks or catch-all exception swallows.
 - [ ] **No Regressions**: Existing test suite and surrounding integration smoke tests run without regressions.

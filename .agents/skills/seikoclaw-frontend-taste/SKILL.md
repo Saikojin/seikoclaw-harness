@@ -1,6 +1,6 @@
 ---
 name: seikoclaw-frontend-taste
-description: Enforces design systems, high-craft UI polish, Emil Kowalski motion physics, optical alignment, and mobile-native ergonomics.
+description: Enforces design systems, high-craft UI polish, Emil Kowalski motion physics, optical alignment, mobile-native ergonomics, and UI stress-testing.
 author: Saikojin (SeikoClaw)
 aliases:
   - frontend-taste
@@ -12,6 +12,20 @@ aliases:
 # Seikoclaw Frontend Taste System
 
 A rigorous design engineering skill to eliminate generic "AI slop" and enforce high-craft user interfaces, fluid physics-based motion, optical typography, and mobile-native ergonomics.
+
+## Specialist Playbooks (On-Demand)
+
+| Signal / Task | Playbook |
+|---|---|
+| Build a transition or motion from scratch | [animate](../../skill-packs/frontend/animate/SKILL.md) |
+| Name an unfamiliar motion or animation effect | [animation-vocabulary](../../skill-packs/frontend/animation-vocabulary/SKILL.md) |
+| Gesture-driven UI, springs, translucent depth | [apple-design](../../skill-packs/frontend/apple-design/SKILL.md) |
+| Stress-test UI with worst-case edge-case data | [break-ui](../../skill-packs/frontend/break-ui/SKILL.md) |
+| Audit UI for places that should animate | [find-animation-opportunities](../../skill-packs/frontend/find-animation-opportunities/SKILL.md) |
+| Codebase-wide motion audit & fix roadmap | [improve-animations](../../skill-packs/frontend/improve-animations/SKILL.md) |
+| Mobile-native CSS, touch, viewport, PWA fixes | [mobile-native](../../skill-packs/frontend/mobile-native/SKILL.md) |
+| Choose a React/web UI component library | [pick-ui-library](../../skill-packs/frontend/pick-ui-library/SKILL.md) |
+| 10-point animation & motion diff gatekeeper | [review-animations](../../skill-packs/frontend/review-animations/SKILL.md) |
 
 ---
 
@@ -136,6 +150,7 @@ When auditing or styling a frontend UI component:
    - Replace `100vh` with `100dvh`.
    - Verify safe area insets and touch target padding ($\ge 44 \times 44\text{px}$).
 6. **Performance & Accessibility Inspection Gates**:
+   - **Automated UI Adherence Scan**: Run `python scripts/check_ui_adherence.py <path> [--json] [--strict]` against [references/adherence.rules.json](references/adherence.rules.json), or wire [references/adherence.eslint.config.mjs](references/adherence.eslint.config.mjs) into ESLint v9 flat configs.
    - **Core Web Vitals Audit**: Audit LCP ($\le 2.5\text{s}$), INP ($\le 200\text{ms}$), and CLS ($\le 0.10$) per [references/performance-checklist.md](../../../references/performance-checklist.md).
    - **WCAG 2.1 AA Audit**: Verify focus rings ($\ge 3:1$ contrast), keyboard tab flows, modal focus traps, and accessible labels per [references/accessibility-checklist.md](../../../references/accessibility-checklist.md).
 7. **Required Audit Output Format**:
@@ -146,8 +161,8 @@ When auditing or styling a frontend UI component:
      | `transform: scale(0)` | `transform: scale(0.95); opacity: 0` | Avoid unnatural scale from 0 singularity. |
      | `ease-in` on dropdown | `ease-out` with custom curve | Entrance must feel responsive immediately. |
 8. **Handoff for QA & Specialized Skills**:
-   - Stress-test with realistic worst-case boundary data using [break-ui](../break-ui/SKILL.md).
-   - For strict 10-point animation gatekeeping, run [review-animations](../review-animations/SKILL.md).
-   - For mobile touch and gesture depth, consult [mobile-native](../mobile-native/SKILL.md) and [apple-design](../apple-design/SKILL.md).
+   - Stress-test with realistic worst-case boundary data using [break-ui](../../skill-packs/frontend/break-ui/SKILL.md).
+   - For strict 10-point animation gatekeeping, run [review-animations](../../skill-packs/frontend/review-animations/SKILL.md).
+   - For mobile touch and gesture depth, consult [mobile-native](../../skill-packs/frontend/mobile-native/SKILL.md) and [apple-design](../../skill-packs/frontend/apple-design/SKILL.md).
    - Pass completed components to `seikoclaw-browser-qa-workflow` or `seikojin-qa` for visual verification.
 

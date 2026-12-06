@@ -17,7 +17,9 @@ if ([string]::IsNullOrWhiteSpace($CommandString)) {
     if ($inputJson) {
         try {
             $parsed = $inputJson | ConvertFrom-Json
-            if ($parsed.command) { $CommandString = $parsed.command }
+            if ($parsed.toolCall -and $parsed.toolCall.args -and $parsed.toolCall.args.CommandLine) { $CommandString = $parsed.toolCall.args.CommandLine }
+            elseif ($parsed.toolCall -and $parsed.toolCall.args -and $parsed.toolCall.args.command) { $CommandString = $parsed.toolCall.args.command }
+            elseif ($parsed.command) { $CommandString = $parsed.command }
             elseif ($parsed.tool_input -and $parsed.tool_input.command) { $CommandString = $parsed.tool_input.command }
             else { $CommandString = $inputJson }
         } catch {
@@ -33,7 +35,7 @@ if ([string]::IsNullOrWhiteSpace($CommandString)) {
 $patterns = Get-Content $patternsFile | Where-Object { $_ -and -not $_.StartsWith("#") }
 
 foreach ($pattern in $patterns) {
-    if ($CommandString -match $pattern) {
+    if ($CommandString -cmatch $pattern) {
         [Console]::Error.WriteLine("BLOCKED: Command contains prohibited dangerous pattern: $pattern")
         exit 2
     }

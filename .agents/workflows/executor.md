@@ -22,11 +22,12 @@ To rapidly implement a technical task and automatically verify it without distra
    - Write the required code adjustments using `replace_file_content` or `multi_replace_file_content`.
    - Write the automated test harness for the change if one doesn't exist.
 
-2. **Automated Verification Loop**
+2. **Automated Verification & Real-User Surface Check (Rules 01 & 02)**
    // turbo-all
-   Run the test command associated with the code.
+   Run the test command associated with the code and capture runtime proof (`--evidence` or `--verify-cmd`).
    - Example Python `run_command`: `pytest test_file.py`
    - Example Node `run_command`: `npm test -- -t "component_name"`
+   - **Real-User Verification (Rule 02)**: For user-facing UI, CLI, or game changes, drive the real surface via project-local `/verify` or `[E2E_CONTRACT]` (non-headless / real inputs) before handoff.
 
 3. **Correction & Retry (The Micro-Loop)**
    If the command fails:
@@ -35,14 +36,15 @@ To rapidly implement a technical task and automatically verify it without distra
    - Rerun the verification.
    - **Self-correct up to a maximum of 3 times**. 
    - **Context Check**: Use `python seikoclaw.py loop` logic to ensure we aren't exceeding the token budget during retries.
+   - **Correction-to-Check Promotion (Rule 05)**: If a failure or user correction revealed a repeatable error class, promote it via `scripts/promote_correction_check.py` (regression test or guard pattern) before closing.
 
-4. **Conclusion & Capture**
-   - If passes: 
+4. **Independent QA Handoff & Capture (Rule 03)**
+   - If passes:
      - Update `task.md` to `[x]`, commit changes.
-     - **Update Kanban**: `python seikoclaw.py kanban --task [ID] --status "Done"`
+     - **Transition to Independent QA**: Never self-mark gated work `"Done"`. Hand off to an independent grader (`seikojin-qa` or `/interrogate`, `author != reviewer`) with runtime proof (`--evidence` or `--verify-cmd`):
+       `python seikoclaw.py kanban --task [ID] --status "In QA"`
      - **Auto-Capture & Visual Recap**: Run `python auto_capture.py` to save session state/new skills to Openbrain and automatically generate a visual recap (`python seikoclaw.py recap`).
-     - Display the local bridge URL for the visual recap to the user for final review.
-     - Notify the user of victory.
+     - Display the local bridge URL for the visual recap and QA handoff evidence to the user.
    - If fails 3 times: 
      - **Update Kanban**: `python seikoclaw.py kanban --task [ID] --status "Blocked"`
      - Stop and generate an "Error Report" outlining the final failure trace, alerting the user for manual review.

@@ -13,17 +13,17 @@ This workflow connects the DevWorkspace local agent to the user's SpacetimeDB Op
 
 ## Steps
 
-1. **Format the Payload**
-   Format the session state or memory item as JSON containing:
-   - `content`: the summarization text
-   - `tier`: Core, Longterm, Midterm, or Shortterm
-   - `metadata`: origin, project name, etc.
+1. **Automatic Hooks (`SessionStart` & `Stop`)**
+   - **`SessionStart` recall hook**: Automatically queries Openbrain at session start to surface relevant memories, past mistakes, and project context.
+   - **`Stop` hook**: Automatically captures session learnings and triggers reflection when a session or swarm completes.
 
-2. **Execute Spacetime Call**
-   Use the `run_command` tool to invoke SpacetimeDB:
-   `spacetime call openbrain insert_memory '{"content": "...", "tier": "Shortterm"}'`
+2. **Portable CLI Capture & History Sync**
+   - Capture a session manually:
+     `python seikoclaw.py capture --runtime <platform> [--transcript ... | --decisions decisions.tsv | --summary "..."] [--reflect]`
+   - Backfill or sync historical transcripts:
+     `python seikoclaw.py sync-history`
 
-3. **Verify Insertion**
-   Run an inspection command:
-   `spacetime sql openbrain "SELECT * FROM memories ORDER BY created_at DESC LIMIT 1"`
-   Compare the output to ensure the row was saved.
+3. **Direct SpacetimeDB Fallback**
+   If needed, invoke SpacetimeDB directly via `run_command`:
+   - Insert: `spacetime call openbrain insert_memory '{"content": "...", "tier": "Shortterm"}'`
+   - Verify: `spacetime sql openbrain "SELECT * FROM memories ORDER BY created_at DESC LIMIT 1"`

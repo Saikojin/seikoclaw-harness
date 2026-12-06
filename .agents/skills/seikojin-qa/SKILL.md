@@ -1,6 +1,6 @@
 ---
 name: seikojin-qa
-description: The Seikojin QA Agent Cabinet. Includes the QA Strategist (Brain) for RBT, Rabbit Path, and exploration charters, and the QA Engineer (Hands) for Adaptive test automation (e2e, Playwright, Karate, Pytest, ADB), visual defect punch lists, and Visual Bar certifications.
+description: 'Seikojin QA Agent Cabinet: QA Strategist for RBT, Rabbit Path, and exploration charters, plus QA Engineer for adaptive test automation (e2e, Playwright, Karate, Pytest, ADB) and Visual Bar checks.'
 author: Saikojin (SeikoClaw)
 ---
 
@@ -232,6 +232,21 @@ flowchart LR
 
 ---
 
+## Delivery Rigor Tiers (`quick` / `standard` / `reviewed`) & Review-Before-Live-Proof Protocol
+
+Configure `delivery_rigor` in `.seikoclaw.yaml` (default: `standard`):
+- **`quick`**: Fast focused checks (unit tests / linter) for low-risk or exploratory edits.
+- **`standard`**: Pre-edit scenario declaration (`plan`), focused checks during coding, and live verification before handoff.
+- **`reviewed`**: Full **Review-Before-Live-Proof** discipline:
+  1. Declare scenarios upfront (`kind: "plan"`).
+  2. Run fast focused checks during coding.
+  3. Complete independent review (`kind: "review"`) **before** expensive live E2E or visual proof—so review findings are fixed before spending a live run.
+  4. Execute a single live proof pass (`kind: "run"`) at the reviewed commit SHA (`head`) and verify it with `python scripts/check_evidence.py <project> --validation <path>` (anti-soft-pass enforced: `verdict: "go"` requires `completion: "complete"`, non-empty `observations` all `pass`, and existing non-stub evidence files).
+
+## When a Goal's Premise Is Untrue
+
+If reality contradicts a prompt's premise (for example, a referenced file/API does not exist, a dependency is absent, or a requested behavior conflicts with locked constraints), **stop and escalate the mismatch** to the user or coordinator instead of silently expanding scope, inventing unrequested fallbacks, or reversing earlier user decisions.
+
 ## CLI Integration Reference
 
 | Action | Command |
@@ -243,4 +258,5 @@ flowchart LR
 | **Certify Gate (Pass)** | `python seikoclaw.py gate --task <id> --certify-qa --worker "Seikojin-QA"` |
 | **Execute e2e Suite in Sandbox** | `python seikoclaw.py execute --task <id> --command "npx e2e run" --sandbox` |
 | **Explore App for Bugs** | `npx e2e explore --charter "<charter description>"` |
+| **Verify Validation Record** | `python scripts/check_evidence.py <project> --validation <path>` |
 | **Inspect Health Patrol** | `python seikoclaw.py health` |
