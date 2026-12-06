@@ -1,16 +1,16 @@
 ---
 name: vibe-motion
-description: Deterministic CPU agentic rigging, skinning, and parametric motion generation for diverse 3D assets (humanoid, multiped, winged, axial, mechanical). Authors compact JSON motion programs compiled into BVH and animated GLB clips with machine-readable kinematic QA reports (`vibe_report.json`, `skin_report.json`).
+description: Deterministic CPU agentic rigging, skinning, and parametric motion generation for 3D assets (humanoid, multiped, winged, axial, mechanical), compiling JSON motion programs to BVH/GLB with QA reports.
 author: OpenDCAI / 3AGameFactory-Motion (adapted for SeikoClaw)
 license: Apache-2.0
 triggers:
-  - vibe motion
-  - parametric motion
-  - procedural animation
-  - rig non-humanoid
-  - animate creature mesh
-  - generate bvh
-  - kinematic motion program
+- vibe motion
+- parametric motion
+- procedural animation
+- rig non-humanoid
+- animate creature mesh
+- generate bvh
+- kinematic motion program
 ---
 
 # Vibe Motion: Deterministic Parametric Rigging & Motion Engine

@@ -8,6 +8,27 @@ author: Saikojin (SeikoClaw - Game Forge)
 
 The **Godot Engine Developer** skill provides autonomous, bi-directional control over a live running Godot Engine Editor instance (Godot 4.3+, 4.4, 4.5+ C# / .NET mono) via the Model Context Protocol (MCP) and `godot-cli`. It translates high-level game architecture, Game Design Documents, and mathematical balance models directly into live Godot scenes (`.tscn`), Node hierarchies, Resources (`.tres`), and compiled C# / GDScript scripts without manual editor friction.
 
+## Specialist Playbooks (On-Demand)
+
+| Domain | Playbook |
+|---|---|
+| 2D CharacterBody2D, coyote time, dash | [gamedev-godot-2d-movement](../../skill-packs/gamedev/gamedev-godot-2d-movement/SKILL.md) |
+| 3D scenes, cameras, lighting, PBR | [gamedev-godot-3d-essentials](../../skill-packs/gamedev/gamedev-godot-3d-essentials/SKILL.md) |
+| AnimationPlayer, AnimationTree, state machines | [gamedev-godot-animation](../../skill-packs/gamedev/gamedev-godot-animation/SKILL.md) |
+| AudioStreamPlayer, buses, spatial audio | [gamedev-godot-audio](../../skill-packs/gamedev/gamedev-godot-audio/SKILL.md) |
+| C# .NET mono scripting & interop | [gamedev-godot-csharp](../../skill-packs/gamedev/gamedev-godot-csharp/SKILL.md) |
+| Export presets, PC/Web/Mobile builds | [gamedev-godot-export](../../skill-packs/gamedev/gamedev-godot-export/SKILL.md) |
+| GDScript typed syntax, patterns, idioms | [gamedev-godot-gdscript](../../skill-packs/gamedev/gamedev-godot-gdscript/SKILL.md) |
+| Headless GUT/gdUnit4 CLI testing | [gamedev-godot-gdscript-headless-testing](../../skill-packs/gamedev/gamedev-godot-gdscript-headless-testing/SKILL.md) |
+| MultiplayerSpawner, RPCs, ENet | [gamedev-godot-multiplayer](../../skill-packs/gamedev/gamedev-godot-multiplayer/SKILL.md) |
+| Scene tree, node composition, instancing | [gamedev-godot-nodes-scenes](../../skill-packs/gamedev/gamedev-godot-nodes-scenes/SKILL.md) |
+| RigidBody, Area, layers/masks, raycasts | [gamedev-godot-physics](../../skill-packs/gamedev/gamedev-godot-physics/SKILL.md) |
+| Custom Resource `.tres` data architecture | [gamedev-godot-resources](../../skill-packs/gamedev/gamedev-godot-resources/SKILL.md) |
+| Godot Shading Language, spatial/canvas shaders | [gamedev-godot-shaders](../../skill-packs/gamedev/gamedev-godot-shaders/SKILL.md) |
+| Signals, groups, decoupled event buses | [gamedev-godot-signals-groups](../../skill-packs/gamedev/gamedev-godot-signals-groups/SKILL.md) |
+| TileMapLayer, terrains, autotiling | [gamedev-godot-tilemap](../../skill-packs/gamedev/gamedev-godot-tilemap/SKILL.md) |
+| Control nodes, anchors, themes, HUDs | [gamedev-godot-ui-control](../../skill-packs/gamedev/gamedev-godot-ui-control/SKILL.md) |
+
 ---
 
 ## 1. System Architecture & Connection Protocol

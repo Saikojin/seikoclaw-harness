@@ -8,6 +8,9 @@ from openbrain.memory_engine import MemoryEngine
 from openbrain.watchdog import HealthPatrol
 from openbrain.history_sync import (
     ConversationHistorySyncer,
+    ClaudeCodeTranscriptAdapter,
+    DecisionTrailAdapter,
+    extract_reflection_markers,
     parse_iso_datetime,
     clean_user_content
 )
@@ -232,4 +235,211 @@ def test_conversation_sync_lifecycle():
         assert wm2 is not None
         assert wm2["last_synced_step"] == 1
         assert wm2["memories_count"] == 1
+
+
+def test_extract_reflection_markers():
+    assert extract_reflection_markers("[SEIKOCLAW:LEARN]") == [{"kind": "learn", "skill": ""}]
+    assert extract_reflection_markers("[agy:learn]") == [{"kind": "learn", "skill": ""}]
+    assert extract_reflection_markers("[SEIKOCLAW:EVOLVE skill=tdd]") == [{"kind": "evolve", "skill": "tdd"}]
+    assert extract_reflection_markers("[AGY:EVOLVE skill=code-review]") == [{"kind": "evolve", "skill": "code-review"}]
+    assert extract_reflection_markers("[SEIKOCLAW:REFLECT]") == [{"kind": "reflect", "skill": ""}]
+    assert extract_reflection_markers("<!-- agy:reflect skill=swarm -->") == [{"kind": "reflect", "skill": "swarm"}]
+    assert extract_reflection_markers("/learn how to do X") == [{"kind": "learn", "skill": ""}]
+    assert extract_reflection_markers("  /retro on last sprint") == [{"kind": "learn", "skill": ""}]
+    assert extract_reflection_markers("normal user request") == []
+
+
+def test_sync_transcript_agy_plan_execute():
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as temp_dir:
+        db_path = os.path.join(temp_dir, "test_openbrain.db")
+        chroma_path = os.path.join(temp_dir, "test_chroma")
+        brain_dir = os.path.join(temp_dir, "brain")
+        conv_id = "11111111-2222-3333-4444-555555555555"
+        logs_dir = os.path.join(brain_dir, conv_id, ".system_generated", "logs")
+        os.makedirs(logs_dir, exist_ok=True)
+        transcript_path = os.path.join(logs_dir, "transcript.jsonl")
+
+        steps = [
+            {
+                "step_index": 0,
+                "source": "USER_EXPLICIT",
+                "type": "USER_INPUT",
+                "created_at": "2026-10-01T10:00:00Z",
+                "content": "<USER_REQUEST>Refactor auth module</USER_REQUEST><user_information>d:\\DevWorkspace\\PlanProj</user_information>",
+            },
+            {
+                "step_index": 1,
+                "source": "MODEL",
+                "type": "PLANNER_RESPONSE",
+                "created_at": "2026-10-01T10:01:00Z",
+                "content": "[Plan Review] Ready to execute.",
+                "tool_calls": [
+                    {"name": "read_file", "args": {"toolSummary": "Read auth.py"}},
+                    {"name": "exit_plan_mode", "args": {"toolSummary": "Exit plan mode"}},
+                    {"name": "edit_file", "args": {"toolSummary": "Edit auth.py"}},
+                    {"name": "run_command", "args": {"toolSummary": "Run pytest"}},
+                ],
+            },
+        ]
+        with open(transcript_path, "w", encoding="utf-8") as f:
+            for s in steps:
+                f.write(json.dumps(s) + "\n")
+
+        memory = MemoryEngine(db_path=db_path, chroma_path=chroma_path)
+        watchdog = HealthPatrol(db_path=db_path)
+        syncer = ConversationHistorySyncer(memory_engine=memory, watchdog=watchdog, brain_dir=brain_dir)
+
+        res = syncer.sync_transcript(transcript_path)
+        assert res["runtime"] == "agy"
+        assert res["role"] == "orchestrator"
+        assert res["project_name"] == "PlanProj"
+        assert res["memories_created"] == 1
+        assert res["should_reflect"] is True
+
+
+def test_sync_transcript_agy_swarm_and_linked_worker():
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as temp_dir:
+        db_path = os.path.join(temp_dir, "test_openbrain.db")
+        chroma_path = os.path.join(temp_dir, "test_chroma")
+        brain_dir = os.path.join(temp_dir, "brain")
+
+        coord_id = "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee"
+        worker_id = "ffffffff-1111-2222-3333-444444444444"
+
+        coord_logs = os.path.join(brain_dir, coord_id, ".system_generated", "logs")
+        coord_swarm = os.path.join(brain_dir, coord_id, ".system_generated", "swarm")
+        worker_logs = os.path.join(brain_dir, worker_id, ".system_generated", "logs")
+        os.makedirs(coord_logs, exist_ok=True)
+        os.makedirs(coord_swarm, exist_ok=True)
+        os.makedirs(worker_logs, exist_ok=True)
+
+        with open(os.path.join(coord_swarm, "plan.json"), "w", encoding="utf-8") as f:
+            json.dump({"title": "Swarm Plan"}, f)
+
+        coord_transcript = os.path.join(coord_logs, "transcript.jsonl")
+        with open(coord_transcript, "w", encoding="utf-8") as f:
+            f.write(json.dumps({
+                "step_index": 0,
+                "source": "USER_EXPLICIT",
+                "type": "USER_INPUT",
+                "created_at": "2026-10-02T10:00:00Z",
+                "content": "<USER_REQUEST>Run swarm</USER_REQUEST><user_information>d:\\DevWorkspace\\SwarmProj</user_information>",
+            }) + "\n")
+            f.write(json.dumps({
+                "step_index": 1,
+                "source": "MODEL",
+                "type": "PLANNER_RESPONSE",
+                "created_at": "2026-10-02T10:01:00Z",
+                "content": f"Spawned worker {worker_id}",
+                "tool_calls": [{"name": "swarm", "args": {"action": "add", "name": "worker"}}],
+            }) + "\n")
+
+        worker_transcript = os.path.join(worker_logs, "transcript.jsonl")
+        with open(worker_transcript, "w", encoding="utf-8") as f:
+            f.write(json.dumps({
+                "step_index": 0,
+                "source": "USER_EXPLICIT",
+                "type": "USER_INPUT",
+                "created_at": "2026-10-02T10:02:00Z",
+                "content": "<USER_REQUEST>Execute worker slice</USER_REQUEST>",
+            }) + "\n")
+            f.write(json.dumps({
+                "step_index": 1,
+                "source": "MODEL",
+                "type": "PLANNER_RESPONSE",
+                "created_at": "2026-10-02T10:03:00Z",
+                "content": "Completed worker slice.",
+                "tool_calls": [{"name": "write_to_file", "args": {"toolSummary": "Write output"}}],
+            }) + "\n")
+
+        memory = MemoryEngine(db_path=db_path, chroma_path=chroma_path)
+        watchdog = HealthPatrol(db_path=db_path)
+        syncer = ConversationHistorySyncer(memory_engine=memory, watchdog=watchdog, brain_dir=brain_dir)
+
+        res = syncer.sync_transcript(coord_transcript)
+        assert res["runtime"] == "agy"
+        assert res["role"] == "swarm-coordinator"
+        assert res["swarm_id"] == coord_id
+        assert res["linked_synced"] == 1
+        assert res["memories_created"] == 2
+        assert res["should_reflect"] is True
+
+
+def test_claude_code_transcript_adapter_and_sync():
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as temp_dir:
+        db_path = os.path.join(temp_dir, "test_openbrain.db")
+        chroma_path = os.path.join(temp_dir, "test_chroma")
+        claude_dir = os.path.join(temp_dir, ".claude", "projects", "my-app")
+        os.makedirs(claude_dir, exist_ok=True)
+        transcript_path = os.path.join(claude_dir, "session-1.jsonl")
+
+        entries = [
+            {
+                "type": "user",
+                "sessionId": "sess-123",
+                "cwd": "d:\\DevWorkspace\\MyClaudeApp",
+                "timestamp": "2026-10-03T09:00:00Z",
+                "message": {"content": "Fix failing test [SEIKOCLAW:EVOLVE skill=tdd]"},
+            },
+            {
+                "type": "assistant",
+                "sessionId": "sess-123",
+                "timestamp": "2026-10-03T09:01:00Z",
+                "message": {
+                    "content": [
+                        {"type": "text", "text": "Running pytest now."},
+                        {"type": "tool_use", "name": "Bash", "input": {"command": "pytest"}},
+                    ]
+                },
+            },
+        ]
+        with open(transcript_path, "w", encoding="utf-8") as f:
+            for e in entries:
+                f.write(json.dumps(e) + "\n")
+
+        turns = ClaudeCodeTranscriptAdapter.parse_turns(transcript_path)
+        assert len(turns) == 1
+        assert turns[0]["reflection_markers"] == [{"kind": "evolve", "skill": "tdd"}]
+        assert len(turns[0]["tool_actions"]) == 1
+
+        memory = MemoryEngine(db_path=db_path, chroma_path=chroma_path)
+        watchdog = HealthPatrol(db_path=db_path)
+        syncer = ConversationHistorySyncer(memory_engine=memory, watchdog=watchdog, brain_dir=temp_dir)
+
+        res = syncer.sync_transcript(transcript_path, cwd="d:\\DevWorkspace\\MyClaudeApp")
+        assert res["runtime"] == "claude"
+        assert res["project_name"] == "MyClaudeApp"
+        assert res["memories_created"] == 1
+        assert res["should_reflect"] is True
+        assert res["reflection_skill"] == "tdd"
+
+
+def test_decision_trail_adapter_both_schemas():
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as temp_dir:
+        db_path = os.path.join(temp_dir, "test_openbrain.db")
+        chroma_path = os.path.join(temp_dir, "test_chroma")
+        memory = MemoryEngine(db_path=db_path, chroma_path=chroma_path)
+
+        # 1. show-me-your-work schema
+        smyw_tsv = os.path.join(temp_dir, "smyw.tsv")
+        with open(smyw_tsv, "w", encoding="utf-8") as f:
+            f.write("ts\tphase\tdecision\twhy\tevidence\tresult\n")
+            f.write("2026-10-04T10:00:00Z\timpl\tUse SQLite\tFast local storage\tbench.py\tpassed\n")
+
+        res1 = DecisionTrailAdapter.ingest(smyw_tsv, memory, runtime="claude", project_name="ProjA")
+        assert res1["rows_ingested"] == 1
+        assert res1["runtime"] == "claude"
+        assert res1["should_reflect"] is False
+
+        # 2. Legacy MemoryEngine schema
+        legacy_tsv = os.path.join(temp_dir, "legacy.tsv")
+        with open(legacy_tsv, "w", encoding="utf-8") as f:
+            f.write("timestamp\ttask_id\tdecision\talternatives\trationale\ttradeoffs\n")
+            for i in range(4):
+                f.write(f"2026-10-04T11:0{i}:00Z\ttask-{i}\tDecision {i}\tAlt\tBecause\tNone\n")
+
+        res2 = DecisionTrailAdapter.ingest(legacy_tsv, memory, runtime="agy", project_name="ProjB")
+        assert res2["rows_ingested"] == 4
+        assert res2["should_reflect"] is True
+
 

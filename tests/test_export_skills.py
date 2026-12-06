@@ -66,3 +66,36 @@ def test_import_skills_skip_existing_without_overwrite(mock_skills_env):
     # Second import without overwrite should skip
     count2 = import_skills(str(source_dir), str(target_dir), overwrite=False)
     assert count2 == 0
+
+
+def test_export_skills_mirrors_packs_and_prunes_retired(tmp_path):
+    agents_dir = tmp_path / ".agents"
+    source_dir = agents_dir / "skills"
+    packs_dir = agents_dir / "skill-packs" / "gamedev" / "gamedev-card-game"
+    source_dir.mkdir(parents=True)
+    packs_dir.mkdir(parents=True)
+
+    hub = source_dir / "game-router"
+    hub.mkdir()
+    (hub / "SKILL.md").write_text("---\nname: game-router\ndescription: Route gamedev.\n---\n", encoding="utf-8")
+    (packs_dir / "SKILL.md").write_text("---\nname: gamedev-card-game\ndescription: Card game.\n---\n", encoding="utf-8")
+
+    target_root = tmp_path / "dest"
+    target_skills = target_root / "skills"
+    target_skills.mkdir(parents=True)
+    # Pre-populate retired twin and unrelated custom skill
+    (target_skills / "gamedev-card-game").mkdir()
+    (target_skills / "custom-user-skill").mkdir()
+
+    count = export_skills(
+        str(source_dir),
+        str(target_skills),
+        overwrite=True,
+        sync_packs=True,
+        prune_names=["gamedev-card-game"],
+    )
+    assert count == 1
+    assert (target_skills / "game-router" / "SKILL.md").is_file()
+    assert not (target_skills / "gamedev-card-game").exists()
+    assert (target_skills / "custom-user-skill").is_dir()
+    assert (target_root / "skill-packs" / "gamedev" / "gamedev-card-game" / "SKILL.md").is_file()

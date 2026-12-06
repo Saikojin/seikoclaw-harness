@@ -6,7 +6,7 @@ author: Saikojin (SeikoClaw)
 
 # SeikoClaw Harness Router
 
-Index of canonical developer, game-dev, and autonomous harness skills available in `.agents/skills/`:
+Index of canonical developer, game-dev, and autonomous harness skills available in `.agents/skills/` (top-level hubs) and `.agents/skill-packs/` (specialist leaf playbooks; search with `python seikoclaw.py skill --find "<query>"`):
 
 ## 1. Game Development & Visual Parity (Master Framework & Toolkit)
 - [game-forge](../game-forge/SKILL.md) — Master autonomous game creation framework: coordinates Stage Gates A–E, locked reference pipeline (`refs-locked/`), 16-Pillar Configurable Foundations Baseline Matrix (`GAME_FOUNDATIONS_BASELINE.md`) with explicit user override callouts in Stage A, zero-install prototyping, balance modeling, assets, developer workbenches, Side-by-Side (SxS) Visual Bar parity loops, and stuck-loop diagnoser ($D^*$).
@@ -26,43 +26,42 @@ Index of canonical developer, game-dev, and autonomous harness skills available 
 - [effigy-asset-pipeline](../effigy-asset-pipeline/SKILL.md) — Offline local neural 2D/3D game asset foundry: automated TRELLIS.2 / Pixal3D mesh synthesis, topology healing, PBR texture baking, 52-joint humanoid and creature rigging, skinning, CC0 / Kimodo motion retargeting, and 2D pixel-art sprite sheet projection via Effigy MCP.
 - [vibe-motion](../vibe-motion/SKILL.md) — Deterministic CPU-only agentic rigging, skinning, and parametric motion compiler (`scripts/vibe_motion.py`, `sidecars/vibe-motion/`) for diverse 3D morphologies (humanoid, multiped, winged, axial, mechanical), emitting BVH, animated GLB, and `vibe_report.json` / `skin_report.json` QA reports.
 - [game-cg-director](../game-cg-director/SKILL.md) — Schema-validated CG cutscene/opening/ultimate/promo prompt director supporting `T2VA`, `I2VA`, `FL2VA`, and `Ref2VA` across Veo, H3, and Seedance with deterministic zero-LLM envelope validation (`scripts/validate_output.py`).
-- [unreal-engine-developer](../unreal-engine-developer/SKILL.md) / [unreal-developer](../unreal-developer/SKILL.md) — Live Unreal Engine editor automation, Blueprint authoring, and MCP bridge orchestration via UnrealMCP, enforcing Chaos physics raycast discipline, frame-latch input debouncing, and shipping footprint hygiene.
-- [unity-developer](../unity-developer/SKILL.md) / [unity-engine-developer](../unity-engine-developer/SKILL.md) — Live Unity Engine editor automation, C# Roslyn scripting, GameObject/Prefab authoring, and MCP bridge orchestration via Unity-MCP, enforcing URP anti-magenta shaders, new Input System ergonomics, and headless build packaging.
-- [godot-developer](../godot-developer/SKILL.md) / [godot-engine-developer](../godot-engine-developer/SKILL.md) — Live Godot Engine editor automation, GDScript and C# scripting, Scene and Node authoring, and MCP bridge orchestration via Godot-MCP, enforcing -Z character heading discipline, input map isolation, and headless Windows export.
-- [gamedev-threejs-gameplay](../gamedev-threejs-gameplay/SKILL.md) — Three.js Vite/TypeScript game scaffold (`create_threejs_game.py`), deterministic test hooks, Rapier physics ladder, game feel, and responsive HUD/touch UI patterns.
-- [gamedev-threejs-graphics](../gamedev-threejs-graphics/SKILL.md) — Three.js AAA graphics pass: procedural model kits, `RoomEnvironment` IBL, `onBeforeCompile` shader cookbook, `HalfFloatType` bloom, desktop/mobile render budgets, and calibrated 10-category visual scorecard with anchor screenshots.
-- [gamedev-threejs-vfx](../gamedev-threejs-vfx/SKILL.md) — Real-time AAA Three.js VFX with a drop-in strict-TypeScript `vfx-kit/` (`VfxTimeline`, `ProceduralVfxTextures`, `VfxGeometry`, `VfxShaders`, `ImpactPostPass`), 5-beat choreography, anti-circle 3D topologies, and 2-pass `DepthTexture` soft particles.
-- [gamedev-threejs-debug](../gamedev-threejs-debug/SKILL.md) — WebGL/Three.js defect triage & profiler: HDR `NaN` bloom blackouts, 8-bit composer clamping, `DepthTexture` feedback loops, GLB spurious `COLOR_0`, Mixamo Z-up bind mismatches, and SwiftShader detection.
+- [unreal-developer](../unreal-developer/SKILL.md) — Live Unreal Engine editor automation, Blueprint authoring, and MCP bridge orchestration via UnrealMCP, enforcing Chaos physics raycast discipline, frame-latch input debouncing, and shipping footprint hygiene.
+- [unity-developer](../unity-developer/SKILL.md) — Live Unity Engine editor automation, C# Roslyn scripting, GameObject/Prefab authoring, and MCP bridge orchestration via Unity-MCP, enforcing URP anti-magenta shaders, new Input System ergonomics, and headless build packaging.
+- [godot-developer](../godot-developer/SKILL.md) — Live Godot Engine editor automation, GDScript and C# scripting, Scene and Node authoring, and MCP bridge orchestration via Godot-MCP, enforcing -Z character heading discipline, input map isolation, and headless Windows export.
+- [gamedev-threejs](../gamedev-threejs/SKILL.md) — Three.js and WebGL/WebGPU game development hub routing scene setup, PBR materials/lighting, glTF loading, gameplay loops, custom shaders/graphics, VFX particles, and debugging.
+- [gamedev-roblox](../gamedev-roblox/SKILL.md) — Roblox Studio and Luau game development hub routing Luau scripting, Studio workflow, characters, physics, networking, DataStores, UI, and simulator economy systems.
 - [obsidian-atlas-vtt](../obsidian-atlas-vtt/SKILL.md) — Virtual Tabletop scene authoring inside Obsidian with Atlas VTT: `.atlasmap` JSON scenes, Universal VTT (`.uvtt`) map imports, note pins with inline dice rolling, and modular `.atlas-collection.zip` bundles.
 
 ## 2. Quality Engineering & Gatekeeping
-- [seikojin-qa](../seikojin-qa/SKILL.md) — Automated QA Gatekeeper: QA Strategist (RBT / Rabbit Path) and QA Engineer (100% automation pass rate, Clean Slate wipe, Non-Headless live windowed execution, `[E2E_CONTRACT]` task certification, Visual Defect Punch Lists, and QA Constitution Rule #8 Anti-Soft-Pass).
-- [break-ui](../break-ui/SKILL.md) — Adversarial UI stress-testing: feeds components worst-case realistic data (long names, missing avatars, extreme counts, non-Latin text) behind a dev-only toggle to catch layout breaking before production.
-- [review-animations](../review-animations/SKILL.md) — 10 non-negotiable motion standards gatekeeper (justification, sub-300ms budget, origin-aware popovers, exit faster than enter, zero reflow) with companion `STANDARDS.md`.
+- [seikojin-qa](../seikojin-qa/SKILL.md) — Automated QA Gatekeeper: QA Strategist (RBT / Rabbit Path) and QA Engineer (100% automation pass rate, Clean Slate wipe, Non-Headless live windowed execution, Delivery Rigor tiers `quick`/`standard`/`reviewed` with `--validation` shape verification, `[E2E_CONTRACT]` task certification, Visual Defect Punch Lists, and QA Constitution Rule #8 Anti-Soft-Pass).
+- [break-ui](../../skill-packs/frontend/break-ui/SKILL.md) — Adversarial UI stress-testing: feeds components worst-case realistic data (long names, missing avatars, extreme counts, non-Latin text) behind a dev-only toggle to catch layout breaking before production.
+- [review-animations](../../skill-packs/frontend/review-animations/SKILL.md) — 10 non-negotiable motion standards gatekeeper (justification, sub-300ms budget, origin-aware popovers, exit faster than enter, zero reflow) with companion `STANDARDS.md`.
 - [seikoclaw-browser-qa-workflow](../seikoclaw-browser-qa-workflow/SKILL.md) — Browser automation, visual layout verification, and console error audits.
 - [coverage-loop](../coverage-loop/SKILL.md) — Iteratively writes tests and runs coverage tools until target threshold is met.
 - [code-review](../code-review/SKILL.md) — Two-axis parallel review (Standards + Spec) with Fowler smell baseline.
 - [diagnosing-bugs](../diagnosing-bugs/SKILL.md) — Disciplined diagnosis loop for hard bugs: tight feedback loop → minimize → hypothesize → instrument → fix → regression test → retro.
 - [retro](../retro/SKILL.md) — Session retrospective optimizing the agent environment: pushes mechanical errors to deterministic checks (linters, hooks, CI) and judgment calls to coding standards.
 - [cloudflare-security-audit](../cloudflare-security-audit/SKILL.md) — Multi-phase defensive security audit engine (Cloudflare methodology): reconnaissance, coverage-led hunting, fresh-agent adversarial disproof gating (gate:disproof), deterministic coverage ledgers (validate-coverage-ledger.cjs), and schema-validated findings.
+- [formal-verification](../formal-verification/SKILL.md) — Universal invariant verification ladder (machine-checked proof → spec/model check → bounded exhaustive check → fixed-seed property test with independent oracle) enforcing plain-language rules, mandatory break checks, and honest claim scoping.
 
 ## 3. Architecture & Task Orchestration
 - [architect](../architect/SKILL.md) / [seikoclaw-architect](../seikoclaw-architect/SKILL.md) — Decomposes high-level goals into granular DAG tasks and `task.md` checklists with `[GATE: QA]` and `[GATE: VISUAL_CRITIC]` verification contracts, auditing game foundation baselines against user overrides.
 - [implement](../implement/SKILL.md) — Builds work per ticket or spec with automated verification *(aliases: `executor`)*.
-- [implement-spec](../implement-spec/SKILL.md) — Whole-spec parallel DAG orchestrator: runs concurrent implementer subagents across Git worktrees against a shared integration branch.
+- [implement-spec](../implement-spec/SKILL.md) — Whole-spec parallel DAG orchestrator: runs concurrent implementer subagents across Git worktrees against a shared integration branch, with full failure-accounting batch repair (`../implement-spec/references/batch-repair.md`).
 - [tdd](../tdd/SKILL.md) — Test-driven development: red→green loop at pre-agreed seams.
 - [codebase-design](../codebase-design/SKILL.md) — Domain modeling, context mapping, and deepening opportunities following design-it-twice principles *(aliases: `domain-modeling`, `improve-codebase-architecture`)*.
 - [floorplan](../floorplan/SKILL.md) — Interactive plain-English architecture mapper and pre-code PRD Blueprint visualizer (`floorplan/index.html`) with multi-repo HTTP request-to-endpoint tracing, Screen-to-DB vertical slices, Recent Work diff boards, static Health checks, and offline ELK layout *(MIT, Hayden Smith)*. Complements `graphify` (agent AST index) and `/how` (chat walkthroughs).
 - [setup-ts-deep-modules](../setup-ts-deep-modules/SKILL.md) — Enforces deep module boundaries in TypeScript repos via dependency-cruiser (public root entry points, private subfolders, no barrel files).
 - [adr](../adr/SKILL.md) — Turn architectural decisions into Architecture Decision Records in `docs/adr/`.
-- [seikoclaw-frontend-taste](../seikoclaw-frontend-taste/SKILL.md) — Enforces design systems, Emil Kowalski motion physics, optical alignment, and mobile-native ergonomics.
-- [animate](../animate/SKILL.md) — Builds animations from scratch with frequency gating, hardware-accelerated transforms, and `RECIPES.md` (accordions, modals, tabs, drag).
-- [mobile-native](../mobile-native/SKILL.md) — Eradicates web-on-mobile tells: `100dvh`, iOS 16px input auto-zoom, tap highlight color, sticky touch hover states, and safe-area insets.
-- [apple-design](../apple-design/SKILL.md) — Fluid interaction and momentum physics translated for the web: pointer-down instant feedback, momentum projection, continuous velocity, and interruptible springs.
-- [pick-ui-library](../pick-ui-library/SKILL.md) — Curated dependency whitelist (Base UI, cmdk, Sonner, NumberFlow, motion, input-otp) preventing agents from picking abandoned packages.
-- [improve-animations](../improve-animations/SKILL.md) — Scans existing codebases for animations and generates prioritized, self-contained implementation tickets.
-- [find-animation-opportunities](../find-animation-opportunities/SKILL.md) — Identifies high-leverage UI locations where motion aids comprehension vs what never to animate.
-- [animation-vocabulary](../animation-vocabulary/SKILL.md) — Reverse-lookup glossary translating sensory descriptions ("bouncy pop-in", "rubber-band") into exact technical primitives.
+- [seikoclaw-frontend-taste](../seikoclaw-frontend-taste/SKILL.md) — Enforces design systems, Emil Kowalski motion physics, optical alignment, mobile-native ergonomics, and executable adherence rules (`adherence.rules.json`, ESLint config, and `scripts/check_ui_adherence.py`).
+- [animate](../../skill-packs/frontend/animate/SKILL.md) — Builds animations from scratch with frequency gating, hardware-accelerated transforms, and `RECIPES.md` (accordions, modals, tabs, drag).
+- [mobile-native](../../skill-packs/frontend/mobile-native/SKILL.md) — Eradicates web-on-mobile tells: `100dvh`, iOS 16px input auto-zoom, tap highlight color, sticky touch hover states, and safe-area insets.
+- [apple-design](../../skill-packs/frontend/apple-design/SKILL.md) — Fluid interaction and momentum physics translated for the web: pointer-down instant feedback, momentum projection, continuous velocity, and interruptible springs.
+- [pick-ui-library](../../skill-packs/frontend/pick-ui-library/SKILL.md) — Curated dependency whitelist (Base UI, cmdk, Sonner, NumberFlow, motion, input-otp) preventing agents from picking abandoned packages.
+- [improve-animations](../../skill-packs/frontend/improve-animations/SKILL.md) — Scans existing codebases for animations and generates prioritized, self-contained implementation tickets.
+- [find-animation-opportunities](../../skill-packs/frontend/find-animation-opportunities/SKILL.md) — Identifies high-leverage UI locations where motion aids comprehension vs what never to animate.
+- [animation-vocabulary](../../skill-packs/frontend/animation-vocabulary/SKILL.md) — Reverse-lookup glossary translating sensory descriptions ("bouncy pop-in", "rubber-band") into exact technical primitives.
 - [seikoclaw-operating-map](../seikoclaw-operating-map/SKILL.md) — Multi-agent concurrency map, ownership lanes, and blockers.
 - [seikoclaw-goal-prompter](../seikoclaw-goal-prompter/SKILL.md) — Hardens executor prompts using the 7-field contract format.
 

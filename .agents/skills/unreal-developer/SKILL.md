@@ -8,6 +8,17 @@ author: Saikojin (SeikoClaw - Game Forge)
 
 The **Unreal Engine Developer** skill provides autonomous, bi-directional control over a live running Unreal Engine editor instance (UE 5.5, 5.7, 5.8+) via the Model Context Protocol (MCP). It translates high-level game architecture, design documents, and mathematical balance models directly into live Unreal assets, level geometry, and wired Blueprint graphs without manual editor friction.
 
+## Specialist Playbooks (On-Demand)
+
+| Domain | Playbook |
+|---|---|
+| Behavior Trees, Blackboard, EQS, AIController | [gamedev-unreal-behavior-trees](../../skill-packs/gamedev/gamedev-unreal-behavior-trees/SKILL.md) |
+| Blueprint graphs, interfaces, Event Dispatchers | [gamedev-unreal-blueprints](../../skill-packs/gamedev/gamedev-unreal-blueprints/SKILL.md) |
+| UCLASS/UPROPERTY, Gameplay Ability, C++ | [gamedev-unreal-cpp-gameplay](../../skill-packs/gamedev/gamedev-unreal-cpp-gameplay/SKILL.md) |
+| Enhanced Input, InputMappingContext, triggers | [gamedev-unreal-enhanced-input](../../skill-packs/gamedev/gamedev-unreal-enhanced-input/SKILL.md) |
+| Niagara systems, emitters, GPU particles | [gamedev-unreal-niagara](../../skill-packs/gamedev/gamedev-unreal-niagara/SKILL.md) |
+| Cooking, packaging, UAT, platform builds | [gamedev-unreal-packaging](../../skill-packs/gamedev/gamedev-unreal-packaging/SKILL.md) |
+
 ---
 
 ## 1. System Architecture & Connection Protocol

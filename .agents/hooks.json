@@ -1,28 +1,36 @@
 {
-  "openbrain-history-sync": {
+  "openbrain-session-recall": {
     "enabled": true,
-    "PreInvocation": [
+    "SessionStart": [
       {
         "type": "command",
-        "command": "python .agents/hooks/sync-history.py",
+        "command": "python ./hooks/session-start.py",
+        "timeout": 10
+      }
+    ]
+  },
+  "openbrain-stop-capture": {
+    "enabled": true,
+    "Stop": [
+      {
+        "type": "command",
+        "command": "python ./hooks/sync-history.py",
         "timeout": 20
       }
     ]
   },
   "deny-dangerous-guard": {
     "enabled": true,
-    "PreExecution": [
+    "PreToolUse": [
       {
-        "type": "command",
-        "command": "powershell -NoProfile -ExecutionPolicy Bypass -File .agents/hooks/deny-dangerous.ps1",
-        "timeout": 10,
-        "platform": "windows"
-      },
-      {
-        "type": "command",
-        "command": ".agents/hooks/deny-dangerous.sh",
-        "timeout": 10,
-        "platform": "unix"
+        "matcher": "run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python ./hooks/deny-dangerous.py",
+            "timeout": 10
+          }
+        ]
       }
     ]
   }

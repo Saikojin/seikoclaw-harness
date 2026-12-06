@@ -1,6 +1,6 @@
 ---
 name: game-cg-director
-description: Convert game CG intent and optional media references into validated, model-specific directing envelopes for opening, cutscene, ultimate, or promo clips. Use for standalone CG prompt direction or as a child capability of Game Forge. Supports T2VA/text-only, I2VA/first-frame image, FL2VA/first-and-last-frame images, and Ref2VA/reference media across Veo, H3, and Seedance; never calls a video-generation API itself.
+description: Convert game CG intent and media references into validated directing envelopes for opening, cutscene, ultimate, or promo clips across Veo, H3, and Seedance (T2VA, I2VA, FL2VA, Ref2VA).
 author: OpenDCAI / GameFactory-3A (adapted for SeikoClaw)
 license: Apache-2.0
 ---

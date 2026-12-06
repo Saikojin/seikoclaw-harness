@@ -1,6 +1,6 @@
 ---
 name: shadowdark-bard-ranger
-description: "Rules reference, stat mechanics, and talent progression for the Bard and Ranger classes in the Shadowdark RPG system. Use when players or the GM need exact mechanical details for Bardic Arts, Magical Dabbler, Presence, Wayfinder, Herbalism remedies, talent rolls, and alignment titles."
+description: 'Rules reference, stat mechanics, and talent progression for Bard and Ranger classes in Shadowdark RPG: Bardic Arts, Magical Dabbler, Presence, Wayfinder, Herbalism remedies, and alignment titles.'
 ---
 
 # Shadowdark: Bard & Ranger Classes

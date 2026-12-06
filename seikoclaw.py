@@ -6,6 +6,7 @@ import concurrent.futures
 import json
 import shutil
 from datetime import datetime
+from typing import Optional, Dict, Any
 
 import re
 try:
@@ -25,7 +26,11 @@ from openbrain.task_graph import TaskGraph
 from openbrain.gates import GateEngine
 from openbrain.watchdog import HealthPatrol
 from openbrain.llm_provider import get_llm_provider
-from openbrain.history_sync import ConversationHistorySyncer
+from openbrain.history_sync import (
+    ConversationHistorySyncer,
+    DecisionTrailAdapter,
+    extract_reflection_markers,
+)
 
 def validate_command_safety(command: str) -> tuple:
     """Validates a command against dangerous regex patterns in .agents/hooks/dangerous-patterns.txt."""
@@ -426,35 +431,40 @@ class SeikoClaw:
                     shutil.copy2(s, d)
                     print(f"[COPIED-WORKFLOW] {item} -> {global_workflows}")
 
-    def reflect_on_task(self, task_file: str):
-        """Analyzes a task file and synthesizes or evolves a skill using pluggable LLM provider."""
-        if not os.path.exists(task_file):
-            return "Error: Task file not found."
-
-        with open(task_file, "r", encoding="utf-8") as f:
-            content = f.read()
-
-        if "[x]" not in content:
-            return "No completed tasks found to reflect upon."
-
-        print(f"[SeikoClaw] Reflecting on completed tasks in {os.path.basename(task_file)}...")
-        
-        # 1. Check if a neural LLM is configured
-        llm = get_llm_provider()
-        if getattr(llm, "is_heuristic", False) or not getattr(llm, "is_neural", False):
-            print(f"[INFO] Skipping automated skill reflection: No neural LLM configured (using '{llm.name}').")
-            return None
-
-        # 2. Synthesis via Pluggable Neural LLM Provider
+    def reflect_on_trajectory(
+        self,
+        trajectory_text: str,
+        skill_hint: Optional[str] = None,
+        source_label: str = "trajectory",
+        runtime: str = "generic",
+        cleanup_path: Optional[str] = None,
+    ) -> Optional[str]:
+        """Analyzes a trajectory text and synthesizes or evolves a skill using pluggable LLM provider."""
         try:
+            print(f"[SeikoClaw] Reflecting on {source_label}...")
+
+            # 1. Check if a neural LLM is configured
+            llm = get_llm_provider()
+            if getattr(llm, "is_heuristic", False) or not getattr(llm, "is_neural", False):
+                print(f"[INFO] Skipping automated skill reflection: No neural LLM configured (using '{llm.name}').")
+                snippet = (trajectory_text or "")[:1500]
+                self.memory.save_memory(
+                    f"Pending skill reflection ({source_label}, runtime={runtime}):\n{snippet}",
+                    tier="Midterm",
+                    source="SkillReflectionPending",
+                    tags=f"reflection,pending,runtime:{runtime}",
+                )
+                return None
+
+            # 2. Synthesis via Pluggable Neural LLM Provider
             print(f"[SeikoClaw] Using Neural LLM Provider for reflection: {llm.name}")
-            
-            import re
-            skill_name_candidate = None
-            match = re.search(r"Skill:\s*(.*)", content)
-            if match:
-                skill_name_candidate = match.group(1).strip()
-            
+
+            skill_name_candidate = skill_hint.strip() if skill_hint else None
+            if not skill_name_candidate:
+                match = re.search(r"Skill:\s*(.*)", trajectory_text)
+                if match:
+                    skill_name_candidate = match.group(1).strip()
+
             previous_skill_text = "None"
             if skill_name_candidate:
                 prev = self.memory.get_skill(skill_name_candidate)
@@ -469,19 +479,19 @@ class SeikoClaw:
                                 previous_skill_text = f.read()
                         except Exception:
                             pass
-            
-            prompt = SKILL_SYNTHESIS_PROMPT.format(trajectory=content, previous_skill=previous_skill_text)
+
+            prompt = SKILL_SYNTHESIS_PROMPT.format(trajectory=trajectory_text, previous_skill=previous_skill_text)
             skill_text = llm.generate(prompt, max_tokens=1024)
-            
+
             if skill_text and "[Mock Response]" not in skill_text:
                 # 3. Extract and Sanitize Skill Name
                 name_match = re.search(r"name:\s*(.*)", skill_text)
-                raw_name = name_match.group(1).strip() if name_match else "new-skill"
+                raw_name = name_match.group(1).strip() if name_match else (skill_name_candidate or "new-skill")
                 skill_name = re.sub(r"[^\w\-]", "-", raw_name.lower()).strip("-") or "new-skill"
-                
+
                 # Ensure skill_text has the sanitized name
                 skill_text = re.sub(r"name:\s*.*", f"name: {skill_name}", skill_text, count=1)
-                
+
                 # 4. Gating check before saving to candidate staging directory
                 passed, gate_msg = self.gater.gate_and_save(
                     skill_text=skill_text,
@@ -489,19 +499,144 @@ class SeikoClaw:
                     memory_engine=self.memory,
                     target_dir=".agents/skills",
                     previous_skill_text=previous_skill_text if previous_skill_text != "None" else None,
-                    staging=True
+                    staging=True,
                 )
-                
+
                 if passed:
-                    print(f"[STAGED CANDIDATE] { 'Evolved' if previous_skill_text != 'None' else 'Synthesized' } candidate skill: {skill_name}")
+                    print(f"[STAGED CANDIDATE] {'Evolved' if previous_skill_text != 'None' else 'Synthesized'} candidate skill: {skill_name}")
                     print(f"[INFO] Candidate saved to .agents/skills/.candidates/{skill_name}/SKILL.md. Use 'seikoclaw skill --promote {skill_name}' to apply.")
                     return skill_name
                 else:
                     print(f"[GATING FAILED] {gate_msg}")
                     return None
+            return None
         except Exception as e:
             print(f"[ERROR] Skill reflection failed: {e}")
             return None
+        finally:
+            if cleanup_path and os.path.exists(cleanup_path):
+                try:
+                    os.remove(cleanup_path)
+                except Exception:
+                    pass
+
+    def reflect_on_task(self, task_file: str):
+        """Analyzes a task file and synthesizes or evolves a skill using pluggable LLM provider."""
+        if not os.path.exists(task_file):
+            return "Error: Task file not found."
+
+        with open(task_file, "r", encoding="utf-8") as f:
+            content = f.read()
+
+        if "[x]" not in content:
+            return "No completed tasks found to reflect upon."
+
+        return self.reflect_on_trajectory(
+            trajectory_text=content,
+            source_label=f"completed tasks in {os.path.basename(task_file)}",
+            runtime="generic",
+        )
+
+    def capture_turn(
+        self,
+        runtime: str = "auto",
+        transcript: Optional[str] = None,
+        decisions: Optional[str] = None,
+        summary: Optional[str] = None,
+        project: Optional[str] = None,
+        conv_id: Optional[str] = None,
+        swarm_id: Optional[str] = None,
+        role: str = "agent",
+        reflect: bool = False,
+        dry_run: bool = False,
+        force: bool = False,
+        use_llm: bool = False,
+    ) -> Dict[str, Any]:
+        """Captures turn/session context from any runtime (transcript, decisions TSV, or summary)."""
+        rt = runtime if runtime and runtime != "auto" else "cli"
+        proj = project or os.path.basename(os.getcwd()) or "default-project"
+        stats: Dict[str, Any] = {
+            "runtime": rt,
+            "project": proj,
+            "role": role,
+            "dry_run": dry_run,
+            "memories_saved": 0,
+            "decisions_ingested": 0,
+            "should_reflect": False,
+            "reflection_skill": None,
+            "reflected_skill": None,
+        }
+
+        if transcript:
+            t_stats = self.history_syncer.sync_transcript(
+                transcript_path=transcript,
+                conversation_id=conv_id,
+                runtime=runtime,
+                project_name=proj,
+                swarm_id=swarm_id,
+                role_override=role,
+                dry_run=dry_run,
+                force=force,
+                use_llm=use_llm,
+            )
+            stats["runtime"] = t_stats.get("runtime", rt)
+            rt = stats["runtime"]
+            stats["memories_saved"] += t_stats.get("memories_created", t_stats.get("memories_saved", 0))
+            if t_stats.get("should_reflect"):
+                stats["should_reflect"] = True
+            if t_stats.get("reflection_skill") and not stats["reflection_skill"]:
+                stats["reflection_skill"] = t_stats.get("reflection_skill")
+
+        if decisions:
+            d_res = DecisionTrailAdapter().ingest(
+                tsv_path=decisions,
+                memory_engine=self.memory,
+                runtime=rt,
+                project_name=proj,
+                dry_run=dry_run,
+            )
+            d_count = (
+                d_res.get("rows_ingested", d_res.get("memories_saved", d_res.get("ingested", 0)))
+                if isinstance(d_res, dict)
+                else int(d_res or 0)
+            )
+            stats["decisions_ingested"] += d_count
+            stats["memories_saved"] += d_count
+
+        if summary:
+            markers = extract_reflection_markers(summary)
+            if markers:
+                stats["should_reflect"] = True
+                for m in markers:
+                    if m.get("skill") and not stats["reflection_skill"]:
+                        stats["reflection_skill"] = m["skill"]
+                        break
+            if not dry_run:
+                self.memory.save_memory(
+                    summary,
+                    tier="Shortterm",
+                    source=f"capture:{rt}",
+                    tags=f"runtime:{rt},role:{role},{proj}",
+                )
+                stats["memories_saved"] += 1
+
+        if reflect and not dry_run and (stats["should_reflect"] or force):
+            traj_parts = []
+            if summary:
+                traj_parts.append(summary)
+            if transcript:
+                traj_parts.append(f"Transcript: {transcript}")
+            if decisions:
+                traj_parts.append(f"Decisions: {decisions}")
+            trajectory_text = "\n".join(traj_parts) or f"Capture turn ({rt}) in {proj}"
+            stats["reflected_skill"] = self.reflect_on_trajectory(
+                trajectory_text=trajectory_text,
+                skill_hint=stats.get("reflection_skill"),
+                source_label=f"capture:{rt}",
+                runtime=rt,
+            )
+
+        return stats
 
     def gate_skill(self, skill_target: str):
         """Runs validation and regression tests against a skill file or registered skill."""
@@ -946,11 +1081,12 @@ def main():
         "plan", "execute", "usage", "doctor", "sync-global", "memory", 
         "reflect", "wiki-sync", "kanban", "loop", "recap", "gate-skill", "skill",
         "ready", "claim", "task", "dep", "wisp", "gate", "health", "sync-tasks", "vault",
-        "sync-history", "history-sync", "export-skills", "eval-skills", "import-skills",
+        "sync-history", "history-sync", "capture", "export-skills", "eval-skills", "import-skills",
         "preflight", "build-agy-plugin"
     ])
     parser.add_argument("--task", type=str, help="Task ID or target")
     parser.add_argument("--skill", type=str, help="Skill name or file to test/gate")
+    parser.add_argument("--find", type=str, help="Find top matching skills across Tier 1 hubs and Tier 2 packs")
     parser.add_argument("--cases", type=str, help="Path to routing eval benchmark cases JSON")
     parser.add_argument("--source", type=str, help="Source directory for import-skills")
     parser.add_argument("--namespace", type=str, help="Namespace prefix for import-skills")
@@ -1010,6 +1146,11 @@ def main():
     parser.add_argument("--spec", type=str, default="", help="Path to specification file being certified")
     parser.add_argument("--blockers", type=int, default=0, help="Number of unaddressed blocking issues for spec review")
     parser.add_argument("--pass-rate", type=float, default=1.0, help="Test pass rate for Seikojin QA certification (1.0 = 100%%)")
+    parser.add_argument("--evidence", type=str, default=None, help="Path to evidence artifact for QA gate certification")
+    parser.add_argument("--verify-cmd", type=str, default=None, help="Verification command to execute for QA gate certification")
+    parser.add_argument("--require-evidence", action="store_true", help="Require evidence artifact or verification command for QA gate")
+    parser.add_argument("--require-author", action="store_true", help="Require recorded author provenance and independent reviewer")
+    parser.add_argument("--session-id", type=str, default=None, help="Reviewer session ID to enforce fresh-context review")
     parser.add_argument("--playbook", type=str, help="Declarative playbook name (bug-fix, feature, hillclimb, refactoring, visual-parity, shipping, spec-driven)")
     parser.add_argument("--approve", action="store_true", help="Approve human or verification gate")
     parser.add_argument("--purge", action="store_true", help="Purge completed ephemeral wisps")
@@ -1024,6 +1165,18 @@ def main():
     parser.add_argument("--packs", type=str, default="core", help="Comma-separated packs to install with --install (core,gamedev,blender,all)")
     parser.add_argument("--install-dir", type=str, help="Override target Antigravity plugins directory for --install")
     parser.add_argument("--init-git", action="store_true", help="Initialize a git repository in --out if not already initialized")
+
+    # Runtime-agnostic Capture & Reflection flags
+    parser.add_argument("--runtime", type=str, default="auto", help="Runtime identifier (auto, agy, claude, codex, cli)")
+    parser.add_argument("--transcript", type=str, help="Path to transcript file (JSONL) for capture")
+    parser.add_argument("--decisions", type=str, help="Path to decisions.tsv file for capture")
+    parser.add_argument("--summary", type=str, help="Inline turn/session summary text for capture")
+    parser.add_argument("--conv-id", type=str, help="Conversation ID for capture")
+    parser.add_argument("--swarm-id", type=str, help="Swarm ID for capture")
+    parser.add_argument("--role", type=str, default="agent", help="Agent role for capture")
+    parser.add_argument("--reflect", action="store_true", help="Trigger skill reflection during capture")
+    parser.add_argument("--trajectory", type=str, help="Path to trajectory text file for reflect")
+    parser.add_argument("--cleanup", action="store_true", help="Delete --trajectory file after reflection")
     
     args = parser.parse_args()
     claw = SeikoClaw(config_path=args.config, brain_dir=args.brain_dir)
@@ -1096,7 +1249,12 @@ def main():
                 args.task,
                 engineer_signature=args.worker,
                 pass_rate=args.pass_rate,
-                notes=args.notes
+                notes=args.notes,
+                evidence_path=args.evidence,
+                verify_command=args.verify_cmd,
+                require_evidence=args.require_evidence,
+                require_author=args.require_author,
+                reviewer_session_id=args.session_id
             )
             print(f"[{'PASS' if ok else 'REJECT'}] {msg}")
             if ok:
@@ -1105,7 +1263,9 @@ def main():
             ok, msg = claw.gates.certify_adversarial_gate(
                 args.task,
                 reviewer_model=args.worker,
-                notes=args.notes
+                notes=args.notes,
+                require_author=args.require_author,
+                reviewer_session_id=args.session_id
             )
             print(f"[{'PASS' if ok else 'REJECT'}] {msg}")
             if ok:
@@ -1116,7 +1276,9 @@ def main():
                 spec_path=args.spec,
                 reviewer=args.worker,
                 blocking_issues_count=args.blockers,
-                notes=args.notes
+                notes=args.notes,
+                require_author=args.require_author,
+                reviewer_session_id=args.session_id
             )
             print(f"[{'PASS' if ok else 'REJECT'}] {msg}")
             if ok:
@@ -1127,7 +1289,9 @@ def main():
                 verifier=args.worker,
                 candidate_falsified=args.falsified,
                 source_trace_verified=True,
-                notes=args.notes
+                notes=args.notes,
+                require_author=args.require_author,
+                reviewer_session_id=args.session_id
             )
             print(f"[{'PASS' if ok else 'REJECT'}] {msg}")
             if ok:
@@ -1246,11 +1410,43 @@ def main():
                 print("-" * 20)
         else:
             print("Usage: seikoclaw memory --query <search> or seikoclaw memory --sync-history")
+    elif args.action == "capture":
+        stats = claw.capture_turn(
+            runtime=args.runtime,
+            transcript=args.transcript,
+            decisions=args.decisions,
+            summary=args.summary,
+            project=args.project,
+            conv_id=args.conv_id,
+            swarm_id=args.swarm_id,
+            role=args.role,
+            reflect=args.reflect,
+            dry_run=args.dry_run,
+            force=args.force,
+            use_llm=args.use_llm,
+        )
+        if args.json:
+            print(json.dumps(stats, indent=2))
+        else:
+            print(f"[Capture] runtime={stats['runtime']} memories_saved={stats['memories_saved']} decisions={stats['decisions_ingested']} should_reflect={stats['should_reflect']}")
     elif args.action == "reflect":
-        if args.task:
+        if args.trajectory:
+            if not os.path.exists(args.trajectory):
+                print(f"Error: Trajectory file not found: {args.trajectory}")
+                sys.exit(1)
+            with open(args.trajectory, "r", encoding="utf-8") as f:
+                traj_text = f.read()
+            claw.reflect_on_trajectory(
+                trajectory_text=traj_text,
+                skill_hint=args.skill,
+                source_label=os.path.basename(args.trajectory),
+                runtime=args.runtime if args.runtime != "auto" else "generic",
+                cleanup_path=args.trajectory if args.cleanup else None,
+            )
+        elif args.task:
             claw.reflect_on_task(args.task)
         else:
-            print("Error: --task is required for reflection.")
+            print("Error: --task or --trajectory is required for reflection.")
     elif args.action == "gate-skill":
         skill_target = args.skill or args.task
         if skill_target:
@@ -1259,7 +1455,17 @@ def main():
             print("Error: --skill (or --task) is required for gate-skill.")
     elif args.action == "skill":
         skill_target = args.skill or args.task
-        if args.list_candidates:
+        if args.find:
+            from scripts.eval_skill_routing import load_all_skills, route_query
+            skills_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".agents", "skills")
+            skills, _ = load_all_skills(skills_dir, include_packs=True)
+            matches = route_query(skills, args.find, top_k=5)
+            print(f"=== 🎯 Skill Search: '{args.find}' ===")
+            for rank, (name, sc) in enumerate(matches, 1):
+                s_info = skills.get(name, {})
+                tier_tag = f"[PACK:{s_info['pack']}]" if s_info.get("tier") == "pack" else "[HUB]"
+                print(f"  {rank}. {tier_tag} {name} (score: {sc}) -> {s_info.get('path', '')}")
+        elif args.list_candidates:
             cands = claw.gater.list_candidates()
             print("=== 🧪 Staged Candidate Skills ===")
             if not cands:
@@ -1358,7 +1564,7 @@ def main():
         if not res["ok"]:
             sys.exit(1)
     elif args.action in ["eval-skills", "eval-routing"]:
-        from scripts.eval_skill_routing import load_all_skills, detect_collisions, run_eval_cases, route_query
+        from scripts.eval_skill_routing import load_all_skills, detect_collisions, run_eval_cases, check_catalog_budget
         skills_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".agents", "skills")
         skills, lint_errs = load_all_skills(skills_dir)
         print(f"=== 🔍 SeikoClaw Skill Catalog Evaluation ({len(skills)} skills loaded) ===")
@@ -1377,13 +1583,21 @@ def main():
         else:
             print("[OK] Zero vocabulary collisions detected.")
 
+        budget = check_catalog_budget(skills_dir)
+        print(f"[BUDGET] Tier 1: {budget['total_skills']} hubs, ~{budget['total_est_tokens']}/{budget['max_total_tokens']} est. tokens")
+        if not budget["passed"]:
+            if budget["over_token_budget"]:
+                print(f"[FAIL] Tier 1 estimated tokens ({budget['total_est_tokens']}) exceeds budget ({budget['max_total_tokens']}).")
+            for item in budget["over_desc_limit"]:
+                print(f"[FAIL] Description too long ({item['length']} > {item['max']}): {item['name']}")
+
         cases_path = args.cases or os.path.join(os.path.dirname(os.path.abspath(__file__)), "evals", "routing", "routing_cases.json")
         if os.path.exists(cases_path):
             res = run_eval_cases(skills, cases_path)
             print(f"[EVAL] Benchmark: {res['passed']}/{res['total']} passed ({res['accuracy']}%)")
-            if res["failed"] > 0 or len(lint_errs) > 0:
+            if res["failed"] > 0 or len(lint_errs) > 0 or not budget["passed"]:
                 sys.exit(1)
-        elif len(lint_errs) > 0:
+        elif len(lint_errs) > 0 or not budget["passed"]:
             sys.exit(1)
         print("[SUCCESS] Skill evaluation complete.")
     elif args.action == "usage":

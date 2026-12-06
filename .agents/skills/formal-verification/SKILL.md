@@ -1,6 +1,6 @@
 ---
 name: formal-verification
-description: "Verify universal invariants against real project code using formal proofs, spec/model checking, bounded exhaustive checks, or fixed-seed property-based tests with mandatory break checks. Use when a change introduces rules that must hold for every input or event order (permissions, state machines, round-trips, conservation laws, commutativity/idempotence) and produces structured evidence for PR/task reports and [GATE: QA] / seikojin-qa."
+description: Verify universal invariants against real code using formal proofs, spec/model checking, bounded exhaustive checks, or property-based tests with break checks for permissions, state machines, and QA.
 author: Infinitary Labs (adapted for SeikoClaw)
 ---
 

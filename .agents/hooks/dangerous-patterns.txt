@@ -38,3 +38,14 @@
 (^|[;&|[:space:]\s])git\s+(-C\s+\S+\s+)?push\s+[^;&|]*\+[a-zA-Z0-9_\-\.\/]+
 (^|[;&|[:space:]\s])git\s+(-C\s+\S+\s+)?reset\s+--hard
 (^|[;&|[:space:]\s])gh\s+repo\s+delete
+(^|[;&|[:space:]\s])git\s+(-C\s+\S+\s+)?clean\s+[^;&|]*-[a-zA-Z]*f
+(^|[;&|[:space:]\s])git\s+(-C\s+\S+\s+)?branch\s+[^;&|]*-D(\s+|;|$)
+(^|[;&|[:space:]\s])gh\s+pr\s+merge(\s+|;|$)
+
+# 7. Irreversible DB, Infrastructure, Publish & Windows One-Way Doors
+[Dd][Rr][Oo][Pp]\s+([Tt][Aa][Bb][Ll][Ee]|[Dd][Aa][Tt][Aa][Bb][Aa][Ss][Ee])\s+
+[Tt][Rr][Uu][Nn][Cc][Aa][Tt][Ee]\s+[Tt][Aa][Bb][Ll][Ee]\s+
+(^|[;&|[:space:]\s])(terraform|pulumi)\s+destroy(\s+|;|$)
+(^|[;&|[:space:]\s])(npm|cargo|poetry)\s+publish(\s+|;|$)
+(^|[;&|[:space:]\s])twine\s+upload(\s+|;|$)
+(^|[;&|[:space:]\s])(rmdir|rd)\s+[^;&|]*/[sS][^;&|]*[A-Za-z]:

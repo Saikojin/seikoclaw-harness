@@ -79,11 +79,12 @@ _SKIP_DIR_NAMES = {"__pycache__", ".pytest_cache", "node_modules", ".git"}
 GAMEDEV_EXACT_SKILLS = frozenset({
     "asset-generator",
     "effigy-asset-pipeline",
+    "gamedev-roblox",
+    "gamedev-threejs",
     "gameplay-atlas",
     "gdd-generator",
     "genre-competitor-analysis",
     "godot-developer",
-    "godot-engine-developer",
     "mood-board-curator",
     "playtest-feedback-loop",
     "polyhaven-assets",
@@ -91,9 +92,7 @@ GAMEDEV_EXACT_SKILLS = frozenset({
     "shadowdark-bard-ranger",
     "topdown-pixel-architecture",
     "unity-developer",
-    "unity-engine-developer",
     "unreal-developer",
-    "unreal-engine-developer",
     "vibe-motion",
 })
 
@@ -109,6 +108,7 @@ CORE_PORTABLE_SCRIPTS: Tuple[str, ...] = (
     "scripts/check_evidence.py",
     "scripts/check_spec_coverage.py",
     "scripts/inspect_web_canvas.mjs",
+    "scripts/promote_correction_check.py",
 )
 
 GAMEDEV_PORTABLE_SCRIPTS: Tuple[str, ...] = (
@@ -147,6 +147,7 @@ class PackSpec:
     bundled_scripts: Tuple[str, ...] = ()
     bundled_reference_dirs: Tuple[str, ...] = ()
     bundled_reference_files: Tuple[str, ...] = ()
+    bundled_skill_packs: Tuple[str, ...] = ()
     disabled_by_default: bool = False
 
 
@@ -180,6 +181,7 @@ MODULAR_PACKS: Dict[str, PackSpec] = {
         include_hooks=True,
         bundled_scripts=CORE_PORTABLE_SCRIPTS,
         bundled_reference_dirs=("references",),
+        bundled_skill_packs=("frontend",),
     ),
     "gamedev": PackSpec(
         key="gamedev",
@@ -208,6 +210,7 @@ MODULAR_PACKS: Dict[str, PackSpec] = {
         ),
         bundled_scripts=GAMEDEV_PORTABLE_SCRIPTS,
         bundled_reference_files=GAMEDEV_REFERENCE_FILES,
+        bundled_skill_packs=("gamedev",),
     ),
     "blender": PackSpec(
         key="blender",
@@ -235,6 +238,7 @@ MODULAR_PACKS: Dict[str, PackSpec] = {
         ),
         bundled_scripts=BLENDER_PORTABLE_SCRIPTS,
         bundled_reference_dirs=(".agents/skills/references",),
+        bundled_skill_packs=("blender",),
     ),
 }
 
@@ -267,6 +271,7 @@ FULL_PACK = PackSpec(
     bundled_scripts=tuple(sorted(set(CORE_PORTABLE_SCRIPTS) | set(GAMEDEV_PORTABLE_SCRIPTS) | set(BLENDER_PORTABLE_SCRIPTS))),
     bundled_reference_dirs=("references", ".agents/skills/references"),
     bundled_reference_files=("templates/bot-playtest.template.ts",),
+    bundled_skill_packs=("frontend", "gamedev", "blender"),
 )
 
 
@@ -386,6 +391,8 @@ const patternsPath = path.join(__dirname, "dangerous-patterns.txt");
 function extractCommand(payload) {
   if (!payload || typeof payload !== "object") return "";
   const candidates = [
+    payload.toolCall?.args?.CommandLine,
+    payload.toolCall?.args?.command,
     payload.command,
     payload.CommandLine,
     payload.tool_input?.command,
@@ -428,7 +435,7 @@ function main() {
     return;
   }
 
-  if (!rawInput.trim() || !fs.existsSync(patternsPath)) {
+  if (!rawInput.trim()) {
     process.stdout.write("{}\\n");
     return;
   }
@@ -446,16 +453,34 @@ function main() {
     return;
   }
 
-  const patterns = compilePatterns(fs.readFileSync(patternsPath, "utf8"));
-  for (const { raw, re } of patterns) {
-    if (re.test(command)) {
-      const response = {
-        decision: "deny",
-        reason: `SeikoAGY guard blocked dangerous command matching pattern: ${raw}`,
-      };
-      process.stdout.write(JSON.stringify(response) + "\\n");
-      return;
+  if (!fs.existsSync(patternsPath)) {
+    const response = {
+      decision: "deny",
+      reason: "SeikoAGY guard fail-closed: missing dangerous-patterns.txt",
+    };
+    process.stdout.write(JSON.stringify(response) + "\\n");
+    return;
+  }
+
+  try {
+    const patterns = compilePatterns(fs.readFileSync(patternsPath, "utf8"));
+    for (const { raw, re } of patterns) {
+      if (re.test(command)) {
+        const response = {
+          decision: "deny",
+          reason: `SeikoAGY guard blocked dangerous command matching pattern: ${raw}`,
+        };
+        process.stdout.write(JSON.stringify(response) + "\\n");
+        return;
+      }
     }
+  } catch (err) {
+    const response = {
+      decision: "deny",
+      reason: `SeikoAGY guard fail-closed: ${err?.message || err}`,
+    };
+    process.stdout.write(JSON.stringify(response) + "\\n");
+    return;
   }
 
   process.stdout.write("{}\\n");
@@ -791,7 +816,13 @@ def build_single_plugin(
     skills_dest.mkdir(parents=True, exist_ok=True)
     skill_names: List[str] = []
     for skill_src in sorted(skill_dirs, key=lambda p: p.name):
-        _copy_tree_clean(skill_src, skills_dest / skill_src.name)
+        dest_skill_dir = skills_dest / skill_src.name
+        _copy_tree_clean(skill_src, dest_skill_dir)
+        skill_md = dest_skill_dir / "SKILL.md"
+        if skill_md.is_file():
+            raw = skill_md.read_text(encoding="utf-8-sig")
+            if "../../skill-packs/" in raw:
+                _write_text_lf(skill_md, raw.replace("../../skill-packs/", "../../references/skill-packs/"))
         skill_names.append(skill_src.name)
 
     # 4. rules/AGENTS.md (always-on)
@@ -841,7 +872,7 @@ def build_single_plugin(
                 )
                 copied_scripts.append(src_script.name)
 
-    # 7. Shared references and templates
+    # 7. Shared references, templates, and Tier 2 skill-packs
     refs_dest = dest_dir / "references"
     for rel_dir in spec.bundled_reference_dirs:
         src_ref_dir = source_root / rel_dir
@@ -854,6 +885,17 @@ def build_single_plugin(
             _write_text_lf(
                 refs_dest / src_ref_file.name,
                 src_ref_file.read_text(encoding="utf-8-sig"),
+            )
+
+    pack_playbooks = 0
+    for pack_name in spec.bundled_skill_packs:
+        pack_src = source_root / ".agents" / "skill-packs" / pack_name
+        if pack_src.is_dir():
+            pack_dest = refs_dest / "skill-packs" / pack_name
+            _copy_tree_clean(pack_src, pack_dest, dirs_exist_ok=True)
+            pack_playbooks += sum(
+                1 for item in pack_dest.iterdir()
+                if item.is_dir() and not item.name.startswith(".") and (item / "SKILL.md").is_file()
             )
 
     has_references = refs_dest.is_dir() and any(refs_dest.iterdir())
@@ -1151,6 +1193,8 @@ def build_seikoagy(
             "sourceRepo": "https://github.com/Saikojin/seikoclaw-harness",
             "sourceCommit": source_commit,
             "packs": {spec.name: pack_counts[k] for k, spec in MODULAR_PACKS.items()},
+            "frontloadedSkills": len(valid_skills),
+            "packPlaybooks": sum(r.get("pack_playbooks", 0) for r in pack_results.values()) if "pack_results" in locals() else 0,
             "totalSkills": len(valid_skills),
             "skippedNonSkillDirs": skipped_non_skills,
         }

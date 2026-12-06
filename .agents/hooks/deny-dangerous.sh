@@ -17,11 +17,11 @@ fi
 COMMAND=""
 
 if command -v jq >/dev/null 2>&1; then
-    COMMAND=$(echo "$INPUT_JSON" | jq -r '.command // .tool_input.command // empty' 2>/dev/null)
+    COMMAND=$(echo "$INPUT_JSON" | jq -r '.toolCall.args.CommandLine // .toolCall.args.command // .command // .tool_input.command // empty' 2>/dev/null)
 elif command -v python3 >/dev/null 2>&1; then
-    COMMAND=$(python3 -c "import sys, json; raw=sys.stdin.read(); data=json.loads(raw) if raw.strip().startswith('{') else {}; print(data.get('command') or (data.get('tool_input') or {}).get('command', ''))" <<< "$INPUT_JSON" 2>/dev/null)
+    COMMAND=$(python3 -c "import sys, json; raw=sys.stdin.read(); data=json.loads(raw) if raw.strip().startswith('{') else {}; args=((data.get('toolCall') or {}).get('args') or {}); print(args.get('CommandLine') or args.get('command') or data.get('command') or (data.get('tool_input') or {}).get('command', ''))" <<< "$INPUT_JSON" 2>/dev/null)
 elif command -v python >/dev/null 2>&1; then
-    COMMAND=$(python -c "import sys, json; raw=sys.stdin.read(); data=json.loads(raw) if raw.strip().startswith('{') else {}; print(data.get('command') or (data.get('tool_input') or {}).get('command', ''))" <<< "$INPUT_JSON" 2>/dev/null)
+    COMMAND=$(python -c "import sys, json; raw=sys.stdin.read(); data=json.loads(raw) if raw.strip().startswith('{') else {}; args=((data.get('toolCall') or {}).get('args') or {}); print(args.get('CommandLine') or args.get('command') or data.get('command') or (data.get('tool_input') or {}).get('command', ''))" <<< "$INPUT_JSON" 2>/dev/null)
 else
     echo "BLOCKED: Guard requires jq or python to parse incoming tool execution payload." >&2
     exit 2

@@ -90,13 +90,31 @@ class AutoCapture:
                 )
                 claw.watchdog.record_action("task_error", project_name, progress[:100], success=False)
 
-            # B. Automated Post-Task Reflection Hook
-            if task_md_path and "[x]" in progress and "- [ ]" not in progress:
-                print("[AutoCapture] All tasks marked complete. Triggering automated skill reflection...")
-                evolved_skill = claw.reflect_on_task(task_md_path)
+            # B. Ingest decisions.tsv if present in CWD
+            decisions_path = os.path.join(os.getcwd(), "decisions.tsv")
+            decisions_ingested = 0
+            if os.path.exists(decisions_path):
+                print(f"[AutoCapture] Ingesting decision trail from: {decisions_path}")
+                cap_stats = claw.capture_turn(
+                    runtime="cli",
+                    decisions=decisions_path,
+                    project=project_name,
+                    reflect=False,
+                )
+                decisions_ingested = cap_stats.get("decisions_ingested", 0)
+
+            # C. Automated Post-Task Reflection Hook
+            if (task_md_path and "[x]" in progress) or decisions_ingested > 0:
+                print("[AutoCapture] Triggering automated skill reflection via reflect_on_trajectory...")
+                evolved_skill = claw.reflect_on_trajectory(
+                    trajectory_text=progress,
+                    source_label=f"auto-capture ({project_name})",
+                    runtime="cli",
+                )
                 if evolved_skill:
                     print(f"[AutoCapture] Successfully evolved/gated skill: {evolved_skill}")
-                claw.sync_wiki(f"Auto-sync on task completion for {project_name}")
+                if task_md_path and "[x]" in progress and "- [ ]" not in progress:
+                    claw.sync_wiki(f"Auto-sync on task completion for {project_name}")
             else:
                 # Midterm skill note
                 skill_text = f"Task state in {project_name}: {progress.count('[x]')} completed steps."

@@ -1,6 +1,6 @@
 ---
 name: blender-developer
-description: Automate live Blender 3D modeling, procedural bpy scene generation, PBR materials, 8-directional isometric sprite sheets from 3D models, asset ingestion, visual self-verification, and technical art routing across bld-* skills via Blender MCP.
+description: Live Blender 3D modeling, procedural bpy scene generation, PBR materials, 8-directional isometric sprite sheets, asset ingestion, and technical art routing across bld-* skills via Blender MCP.
 author: Saikojin (SeikoClaw - Game Forge)
 triggers:
   - Blender
@@ -59,7 +59,7 @@ flowchart TD
 
 ## 2. Technical Art Skill Dispatcher & Decision Router (`bld-*` Suite)
 
-`blender-developer` operates as the Senior Technical Director for all 3D operations in SeikoClaw. Rather than improvising general-purpose BPY scripts from scratch, **always analyze the task signals first and dispatch to the matching specialized skill from the 94-skill `bld-*` library** (imported from `arjun988/blender-skills`). 
+`blender-developer` operates as the Senior Technical Director for all 3D operations in SeikoClaw. Rather than improvising general-purpose BPY scripts from scratch, **always analyze the task signals first and dispatch to the matching specialized skill from the 94-skill `bld-*` library** under `../../skill-packs/blender/bld-<name>/SKILL.md` (with shared references in `../../skill-packs/blender/references/<file>.md`). For reference-image matching and full 94-skill routing, consult [bld-blender-director](../../skill-packs/blender/bld-blender-director/SKILL.md) or run `python seikoclaw.py skill --find "<topic>"`.
 
 ### A. The 5-Axis Triage Framework
 Before writing or executing any BPY code, evaluate the user request against these 5 axes:
@@ -76,16 +76,16 @@ Before writing or executing any BPY code, evaluate the user request against thes
 
 | Task Signal / Goal | Recommended `bld-*` Skill | Supporting References & Standards |
 | :--- | :--- | :--- |
-| **Weapons, mechs, sci-fi guns, machinery** | `bld-hard-surface` | `references/polycount-budgets.md`, `references/naming-conventions.md` |
-| **Dungeon props, furniture, crates, loot** | `bld-prop-artist` | `bld-asset-optimization`, `references/polycount-budgets.md` |
+| **Weapons, mechs, sci-fi guns, machinery** | `bld-hard-surface` | `../../skill-packs/blender/references/polycount-budgets.md`, `../../skill-packs/blender/references/naming-conventions.md` |
+| **Dungeon props, furniture, crates, loot** | `bld-prop-artist` | `bld-asset-optimization`, `../../skill-packs/blender/references/polycount-budgets.md` |
 | **Modular dungeon tiles, buildings, terrain** | `bld-environment-artist` | `bld-scene-assembly`, `bld-set-dressing`, `bld-geometry-nodes` |
-| **Trees, foliage, grass, nature assets** | `bld-vegetation-artist` | `bld-lod-pipeline`, `references/polycount-budgets.md` |
+| **Trees, foliage, grass, nature assets** | `bld-vegetation-artist` | `bld-lod-pipeline`, `../../skill-packs/blender/references/polycount-budgets.md` |
 | **Humanoid base meshes, game characters** | `bld-character-artist` | `bld-character-archetypes`, `bld-retopology`, `bld-rigging` |
 | **Monsters, aliens, organic creatures** | `bld-creature-artist` | `bld-sculpting`, `bld-retopology`, `bld-materials` |
 | **Hair, fur cards, particle grooming** | `bld-hair-groom` | `bld-character-artist`, `bld-materials` |
-| **Capes, banners, cloth simulation & bakes** | `bld-cloth-sim` | `bld-physics-sim`, `references/asset-pipeline.md` |
-| **Bones, IK/FK constraints, weight painting** | `bld-rigging` | `bld-animation`, `references/naming-conventions.md` |
-| **Locomotion, walk cycles, attack anims** | `bld-animation` | `.agents/skills/bld-animation/references/walk-cycle.md` |
+| **Capes, banners, cloth simulation & bakes** | `bld-cloth-sim` | `bld-physics-sim`, `../../skill-packs/blender/references/asset-pipeline.md` |
+| **Bones, IK/FK constraints, weight painting** | `bld-rigging` | `bld-animation`, `../../skill-packs/blender/references/naming-conventions.md` |
+| **Locomotion, walk cycles, attack anims** | [bld-animation](../../skill-packs/blender/bld-animation/SKILL.md) | `../../skill-packs/blender/bld-animation/references/walk-cycle.md` |
 | **Procedural scatter, rocks, cable paths** | `bld-geometry-nodes` | `bld-procedural-modeling` |
 | **PBR node trees, procedural shaders, glass** | `bld-materials` | `bld-lookdev`, `bld-texture-workflow` |
 | **PS1 / retro / crunch aesthetic** | `bld-psx-horror-style` | `bld-visual-console-eras`, `bld-lowpoly-style` |
@@ -93,11 +93,11 @@ Before writing or executing any BPY code, evaluate the user request against thes
 | **Godot 4.7 collision & glTF export** | `bld-godot-export` | `bld-collision-proxy`, `bld-asset-optimization` |
 | **Unity 6.3 LTS humanoid & prefab export** | `bld-unity-export` | `bld-lod-pipeline`, `bld-collision-proxy` |
 | **Unreal Engine 5.8 Nanite & UCX collision** | `bld-unreal-export` | `bld-collision-proxy`, `bld-lod-pipeline` |
-| **Reference Image / Concept Art Matching** | `bld-blender-director` | `references/reference-image-match.md`, `references/reference-analysis-template.md` |
+| **Reference Image / Concept Art Matching** | [bld-blender-director](../../skill-packs/blender/bld-blender-director/SKILL.md) | `../../skill-packs/blender/references/reference-image-match.md`, `../../skill-packs/blender/references/reference-analysis-template.md` |
 
 ### C. Multi-Skill Execution Pipeline
 When orchestrating a full asset lifecycle:
-1. **Route & Plan**: Consult `bld-blender-director` or the matrix above to establish polycount limits from `references/polycount-budgets.md`.
+1. **Route & Plan**: Consult [bld-blender-director](../../skill-packs/blender/bld-blender-director/SKILL.md) or the matrix above to establish polycount limits from `../../skill-packs/blender/references/polycount-budgets.md`.
 2. **Execute via MCP**: Run procedural BPY scripts in Blender using the idiomatic patterns in Section 4 (`execute_blender_code`).
 3. **Inspect Visually**: Capture multi-angle renders using `look(mode="angles")` and compare against reference images.
 4. **Deterministic Validation (BVVP)**: Run `validate_blender_asset.py` (Section 6) to verify 0 unapplied transforms, 0 non-manifold edges, and watertight geometry.

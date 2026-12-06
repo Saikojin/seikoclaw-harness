@@ -14,6 +14,7 @@ from scripts.eval_skill_routing import (
     tokenize,
     parse_skill_file,
     validate_skill_links,
+    check_catalog_budget,
 )
 
 
@@ -108,8 +109,12 @@ def test_canonical_routing_cases(skills_dir, routing_cases_file):
 
 
 def test_wave2_threejs_skills_loaded_and_linked(skills_dir):
-    skills, lint_errors = load_all_skills(str(skills_dir))
+    skills, lint_errors = load_all_skills(str(skills_dir), include_packs=True)
     assert len(lint_errors) == 0, f"Unexpected lint errors: {lint_errors}"
+    for hub_name in ["gamedev-threejs", "gamedev-roblox"]:
+        assert hub_name in skills, f"Missing Tier 1 hub: {hub_name}"
+        assert skills[hub_name]["tier"] == "hub"
+
     new_skills = [
         "gamedev-threejs-gameplay",
         "gamedev-threejs-graphics",
@@ -117,10 +122,11 @@ def test_wave2_threejs_skills_loaded_and_linked(skills_dir):
         "gamedev-threejs-debug",
     ]
     for name in new_skills:
-        assert name in skills, f"Missing expected Three.js skill: {name}"
+        assert name in skills, f"Missing expected Three.js playbook: {name}"
+        assert skills[name]["tier"] == "pack"
 
-    all_link_errors = validate_skill_links(str(skills_dir))
-    for name in new_skills + [
+    all_link_errors = validate_skill_links(str(skills_dir), include_packs=True)
+    for name in ["gamedev-threejs", "gamedev-roblox"] + new_skills + [
         "gamedev-threejs-scene-setup",
         "gamedev-threejs-materials-lighting",
         "gamedev-threejs-gltf-loading",
@@ -131,6 +137,12 @@ def test_wave2_threejs_skills_loaded_and_linked(skills_dir):
         "game-router",
     ]:
         assert name not in all_link_errors, f"Broken links in {name}: {all_link_errors.get(name)}"
+        assert f"gamedev/{name}" not in all_link_errors, f"Broken links in gamedev/{name}: {all_link_errors.get(f'gamedev/{name}')}"
+
+
+def test_frontloaded_catalog_within_budget(skills_dir):
+    budget = check_catalog_budget(str(skills_dir), max_desc_chars=240, max_total_tokens=12000)
+    assert budget["passed"], f"Catalog over budget: {budget}"
 
 
 def test_validate_skill_links_catches_broken_references(tmp_path):

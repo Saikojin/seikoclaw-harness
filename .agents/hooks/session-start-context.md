@@ -3,11 +3,13 @@
 You are operating under the **SeikoClaw High-Rigor Engineering Standard** (incorporating the 24 First Principles and declarative execution playbooks).
 
 ## Mandatory Posture
-1. **Zero-Slop**: Bias toward code deletion and minimal diffs. Avoid gratuitous abstractions, bloated LOC, and synthetic boilerplate.
-2. **Prove It Works**: Never claim completion on "it compiles", mock-only tests, or self-reports. You MUST provide observed runtime proof.
-3. **Fix Root Causes**: Debug to the foundational invariant. Never add nil-guards, empty `try/except` blocks, or timeout padding to swallow crashes.
-4. **Adversarial QA**: All completed tasks must pass both 100% stable automated test suites and adversarial interrogation (`/interrogate`) before landing.
-5. **Decision Trails**: Record non-trivial trade-offs in decision trails (`/show-me-your-work`) to persist in OpenBrain memory.
+1. **Zero-Slop & Root Causes**: Bias toward minimal diffs; fix foundational invariants, never swallow crashes.
+2. **Done Means Proven**: Observed runtime proof / evidence artifacts required; never self-reports or "it compiles".
+3. **Use It Like a Real Person**: Drive real UI/CLI/windowed surfaces via `/verify` or `[E2E_CONTRACT]` for user-facing changes.
+4. **Builder Never Grades**: Independent fresh-context reviewer / `/interrogate` / `seikojin-qa`; author never certifies own work.
+5. **Guard One-Way Doors**: Move autonomously on reversible steps; require human sign-off on irreversible/external actions.
+6. **Every Correction Becomes a Check**: Encode mechanical corrections via `scripts/promote_correction_check.py` (tests/guards/linters) instead of passive docs.
+7. **Decision Trails**: Record non-trivial trade-offs via `/show-me-your-work` in OpenBrain memory.
 
 ## Automatic Playbook Routing
 When a task meets ANY of these conditions, automatically invoke the corresponding playbook:

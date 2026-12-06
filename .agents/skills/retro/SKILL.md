@@ -1,7 +1,6 @@
 ---
 name: retro
 description: "Conduct a retrospective on a coding session."
-disable-model-invocation: true
 author: Matt Pocock
 ---
 
@@ -24,6 +23,9 @@ The user has asked for a **retrospective**. You are suggesting improvements to t
 - **Information access**: look for opportunities to increase the agent's access to information. Teeing dev server logs, readonly access to third-party services. _Use when_ a crucial piece of information was not available to the agent.
 
 4. Present these candidates to the user, in order of severity.
+   - **Rule 05 Check Promotion**: For every user correction or recurring mistake, classify it with `python scripts/promote_correction_check.py --kind classify --correction "<text>" --json` and promote mechanical fixes into executable checks rather than passive docs:
+     - Dangerous command/shell guard: `python scripts/promote_correction_check.py --kind guard --pattern "<regex>" --reason "<desc>" --must-block "<cmd>"`
+     - Behavioral regression: `python scripts/promote_correction_check.py --kind pytest --slug "<name>" --correction "<desc>"`
 
 ## Reference
 

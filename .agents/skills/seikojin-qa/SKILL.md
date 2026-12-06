@@ -1,6 +1,6 @@
 ---
 name: seikojin-qa
-description: The Seikojin QA Agent Cabinet. Includes the QA Strategist (Brain) for RBT, Rabbit Path, and exploration charters, and the QA Engineer (Hands) for Adaptive test automation (e2e, Playwright, Karate, Pytest, ADB), visual defect punch lists, and Visual Bar certifications.
+description: 'Seikojin QA Agent Cabinet: QA Strategist for RBT, Rabbit Path, and exploration charters, plus QA Engineer for adaptive test automation (e2e, Playwright, Karate, Pytest, ADB) and Visual Bar checks.'
 author: Saikojin (SeikoClaw)
 ---
 
