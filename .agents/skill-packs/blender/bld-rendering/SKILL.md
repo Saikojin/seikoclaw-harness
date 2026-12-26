@@ -53,17 +53,18 @@ Naming: `CAM_[Shot]_[Number]`
 | Samples | 64–128 | 512–2048 |
 | Denoise | OpenImageDenoise | OpenImageDenoise |
 | Max bounces | 8 | 12 |
-| Caustics | Off (default) | On if glass/water hero |
+| Shadow Caustics | Off (default) | Enable `is_caustics_light` on Sun + `is_caustics_caster` (water/glass) + `is_caustics_receiver` (seabed) |
 
-## Eevee Settings
+## Eevee / Eevee Next Settings (Blender 4.2+ / 5.x)
 
 | Setting | Value |
 |---------|-------|
-| Screen Space Reflections | On for metals |
-| Ambient Occlusion | On |
-| Bloom | Stylized/ emissive scenes |
-| Shadow resolution | 2048+ |
-| Contact Shadows | Ground contact |
+| Raytracing (replaces legacy SSR) | Enabled for glossy metals & water |
+| Planar Reflection Probe | `LIGHT_PROBE` type `'PLANE'` coplanar with water/marble surfaces for sharp flat reflections |
+| Ambient Occlusion | Enabled (plus shader `ShaderNodeAmbientOcclusion` for crevice dirt) |
+| Emissive Bloom | Compositor `Glare` (`FOG_GLOW`, threshold `1.0`, mix `-0.35`) — EEVEE Next moved bloom out of render settings |
+| Soft Shadows | Sun `angle` 3°–8°, jittered shadows / resolution `2048+` |
+| Volumetric Shadows | `use_volumetric_shadows = True` when volumetric fog is active |
 
 ## Render Passes
 
@@ -81,9 +82,9 @@ Naming: `CAM_[Shot]_[Number]`
 ## Color Management
 
 ```
-View Transform: AgX (Blender 4+) or Filmic
-Look: Medium Contrast (default) or High Contrast (dramatic)
-Exposure: Adjust in compositor, not by blowing lights
+View Transform: AgX (Blender 4+/5+ native filmic), Filmic, or ACES 1.3 (when ACES OCIO config is active)
+Look: AgX - Medium Contrast / Medium High Contrast (cinematic rolloff without highlight clipping)
+Exposure: Adjust in view_settings / compositor, not by blowing lights
 ```
 
 ## Render Optimization

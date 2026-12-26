@@ -114,6 +114,25 @@ When building tools during Stage 2, consult [tooling_catalog.md](references/tool
 
 ---
 
+## 5.5 Visual Lookdev & Rendering Pipeline Baseline (12 Techniques)
+
+When specifying asset preprocessors, material pipelines, or 3D scene/lighting workbenches for a 3D game, ensure the pipeline accounts for these 12 lookdev layers so art exports and engine imports stay consistent:
+
+1. **Procedural noise** — tileable Perlin/Simplex/Voronoi generators for organic roughness/imperfection masks.
+2. **Normal mapping** — enforce consistent tangent-space handedness (`+Y` OpenGL for Blender/Godot/Three.js; `-Y` DirectX for Unity/Unreal) in preprocessing/export validators.
+3. **Roughness map** — standardize linear single-channel roughness (or ORM packing: `R=AO, G=Roughness, B=Metallic`; convert to `Smoothness = 1 - Roughness` for Unity).
+4. **Ambient occlusion** — bake crevice AO into linear textures (never bake AO into Albedo) and pair with engine SSAO/GTAO.
+5. **Soft directional shadows** — expose directional sun angular softness + PCF/VSM shadow-map budgets in scene templates.
+6. **Subsurface scattering** — provide thickness maps / SSS presets for skin, foliage, wax, or translucent props.
+7. **Planar reflection** — budget dedicated half-res reflection probes/cameras for hero flat water or glossy floors.
+8. **Water caustics** — ship seamless tileable Voronoi/caustic textures for dual-scroll underwater projection or light functions.
+9. **Fresnel rim light** — expose rim color/power parameters on hero/character master materials for silhouette readability.
+10. **Volumetric fog** — configure global/local fog density and directional scattering anisotropy in biome lighting presets.
+11. **Emissive bloom** — maintain linear HDR pipelines with selective bloom (`threshold >= 1.0`) so only authored emissives (`> 1.0`) glow.
+12. **ACES / AgX filmic tone mapping** — lock a single filmic view transform (`ACES` or `AgX`) across DCC preview and target engine so asset values match.
+
+---
+
 ## 6. Boundaries & Relationships
 
 - **Do NOT** critique game feel, player psychology, or 10-second fun loops: Delegate to `/game-design-critic`.

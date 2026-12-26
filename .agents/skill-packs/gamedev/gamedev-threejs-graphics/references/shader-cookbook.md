@@ -200,6 +200,116 @@ material.customProgramCacheKey = () => 'dissolve';
 - **Cost:** one hash + `discard` (discard disables early-Z; keep it to spawning objects, not the whole scene).
 - **Read:** the edge color/direction telegraphs the event — spawn vs destroy must look different.
 
+### (e) Subsurface scattering (cheap backlit translucency)
+
+Inject backlit scatter into `MeshStandardMaterial` without paying for a transmission render target (ideal for leaves, cloth canopies, wax, ears).
+
+```ts
+material.onBeforeCompile = (shader) => {
+  shader.uniforms.uSunDir = { value: new THREE.Vector3(0.4, 0.7, 0.5).normalize() };
+  shader.uniforms.uSssColor = { value: new THREE.Color(0xff7744) };
+  shader.uniforms.uSssStrength = { value: 0.65 };
+  material.userData.shader = shader;
+  shader.vertexShader = 'varying vec3 vSssWorldNormal;\nvarying vec3 vSssWorldPos;\n' +
+    shader.vertexShader.replace('#include <worldpos_vertex>',
+      `#include <worldpos_vertex>
+       vSssWorldNormal = normalize(mat3(modelMatrix) * objectNormal);
+       vSssWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;`);
+  shader.fragmentShader =
+    'uniform vec3 uSunDir;\nuniform vec3 uSssColor;\nuniform float uSssStrength;\nvarying vec3 vSssWorldNormal;\nvarying vec3 vSssWorldPos;\n' +
+    shader.fragmentShader.replace(
+      '#include <emissivemap_fragment>',
+      `#include <emissivemap_fragment>
+       vec3 viewW = normalize(cameraPosition - vSssWorldPos + vec3(1e-5));
+       vec3 backDir = normalize(uSunDir + vSssWorldNormal * 0.35 + vec3(1e-5));
+       float sss = pow(max(0.0001, saturate(dot(viewW, -backDir))), 3.5);
+       totalEmissiveRadiance += uSssColor * sss * uSssStrength;`
+    );
+};
+material.customProgramCacheKey = () => 'backlit-sss';
+```
+
+- **When:** foliage, wax candles, skin ears, translucent banners backlit by the key sun.
+- **Cost:** ~6 ALU ops, zero extra passes.
+
+### (f) Procedural surface noise (micro-roughness imperfection)
+
+Break up flat plastic PBR roughness in world space with a 2-octave value noise (no extra texture fetch).
+
+```ts
+material.onBeforeCompile = (shader) => {
+  shader.vertexShader = 'varying vec3 vNoiseWPos;\n' + shader.vertexShader.replace(
+    '#include <worldpos_vertex>',
+    `#include <worldpos_vertex>\n vNoiseWPos = (modelMatrix * vec4(transformed, 1.0)).xyz;`);
+  shader.fragmentShader =
+    `varying vec3 vNoiseWPos;
+     float h31(vec3 p){ p = fract(p * 0.1031); p += dot(p, p.yzx + 33.33); return fract((p.x + p.y) * p.z); }
+     float vnoise(vec3 p){
+       vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+       return mix(mix(mix(h31(i), h31(i+vec3(1,0,0)), f.x), mix(h31(i+vec3(0,1,0)), h31(i+vec3(1,1,0)), f.x), f.y),
+                  mix(mix(h31(i+vec3(0,0,1)), h31(i+vec3(1,0,1)), f.x), mix(h31(i+vec3(0,1,1)), h31(i+vec3(1,1,1)), f.x), f.y), f.z);
+     }\n` +
+    shader.fragmentShader.replace(
+      '#include <roughnessmap_fragment>',
+      `#include <roughnessmap_fragment>
+       float pn = vnoise(vNoiseWPos * 3.5) * 0.65 + vnoise(vNoiseWPos * 11.0) * 0.35;
+       roughnessFactor = clamp(roughnessFactor + (pn - 0.5) * 0.25, 0.08, 0.96);`
+    );
+};
+material.customProgramCacheKey = () => 'proc-roughness-noise';
+```
+
+### (g) Planar water reflection (`Reflector`) + animated water caustics
+
+Combine a half-res `Reflector` for crisp flat mirror reflections with dual-scrolling interference caustics on the underwater seabed:
+
+```ts
+import { Reflector } from 'three/addons/objects/Reflector.js';
+
+// 1. Planar mirror reflection plane (half-res for 60 FPS)
+const waterReflector = new Reflector(new THREE.PlaneGeometry(40, 40), {
+  textureWidth: Math.floor(innerWidth * 0.5),
+  textureHeight: Math.floor(innerHeight * 0.5),
+  color: 0x6f93a8,
+});
+waterReflector.rotation.x = -Math.PI / 2;
+waterReflector.position.y = 0.0;
+scene.add(waterReflector);
+
+// 2. Underwater seabed caustic projection via onBeforeCompile (world-space dual interference)
+seabedMat.onBeforeCompile = (shader) => {
+  shader.uniforms.uTime = { value: 0 };
+  shader.uniforms.uWaterY = { value: 0.0 };
+  seabedMat.userData.shader = shader;
+  shader.vertexShader = 'varying vec3 vCaustWPos;\n' + shader.vertexShader.replace(
+    '#include <worldpos_vertex>',
+    `#include <worldpos_vertex>\n vCaustWPos = (modelMatrix * vec4(transformed, 1.0)).xyz;`);
+  shader.fragmentShader =
+    `uniform float uTime;\nuniform float uWaterY;\nvarying vec3 vCaustWPos;
+     float causticLayer(vec2 p, float t){
+       vec2 i = p; float c = 0.0;
+       for (int n = 0; n < 3; n++) {
+         i = p + vec2(cos(t - i.x) + sin(t + i.y), sin(t - i.y) + cos(t + i.x));
+         c += 1.0 / max(0.05, length(vec2(p.x / (sin(i.x + t) * 0.5 + 1.1), p.y / (cos(i.y + t) * 0.5 + 1.1))));
+       }
+       return clamp(pow(max(0.0001, c * 0.14), 3.0), 0.0, 1.5);
+     }\n` +
+    shader.fragmentShader.replace(
+      '#include <emissivemap_fragment>',
+      `#include <emissivemap_fragment>
+       float depth = uWaterY - vCaustWPos.y;
+       float underwater = smoothstep(0.0, 0.25, depth) * (1.0 - smoothstep(2.0, 12.0, depth));
+       float caust = causticLayer(vCaustWPos.xz * 0.8, uTime * 0.9);
+       totalEmissiveRadiance += vec3(0.35, 0.85, 1.0) * caust * underwater * 0.65;`
+    );
+};
+seabedMat.customProgramCacheKey = () => 'water-caustics';
+```
+
+### (h) Volumetric fog haze & additive light shafts
+
+Pair `scene.fog = new THREE.FogExp2(0x8ea9c4, 0.015)` with edge-faded volumetric shaft cones (`ConeGeometry` open-ended, `depthWrite: false`, `AdditiveBlending`) where fragment alpha uses `pow(max(0.0001, abs(dot(N, V))), 2.5) * smoothstep(0.0, 0.25, vUv.y) * smoothstep(1.0, 0.15, vUv.y)` so shafts dissolve softly at grazing edges and endpoints without hard polygon silhouettes.
+
 ## Gradient Sky Dome
 
 Cheaper than a cubemap for stylized scenes: a `BackSide` sphere with a top/horizon lerp plus a sun disc and halo.

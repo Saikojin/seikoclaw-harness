@@ -30,9 +30,9 @@ Godot 3D convention: **-Z is forward**, +Y is up, +X is right.
 
 | Node | Role | Key props |
 |------|------|-----------|
-| `DirectionalLight3D` | Sun (parallel rays) | `shadow_enabled`, `light_energy`, `directional_shadow_mode` |
-| `OmniLight3D` | Point light | `omni_range`, `light_energy`, `shadow_enabled` |
-| `SpotLight3D` | Cone | `spot_range`, `spot_angle`, `shadow_enabled` |
+| `DirectionalLight3D` | Sun (parallel rays) | `shadow_enabled`, `light_energy`, `light_angular_distance` (1.5°–4° soft penumbra), `shadow_blur` (1.5–2.5), `directional_shadow_mode` (`SHADOW_PARALLEL_4_SPLITS`), `directional_shadow_blend_splits` |
+| `OmniLight3D` | Point light | `omni_range`, `light_energy`, `shadow_enabled`, `light_projector` |
+| `SpotLight3D` | Cone | `spot_range`, `spot_angle`, `shadow_enabled`, `light_projector` (caustics/gobos) |
 | `AreaLight3D` (4.7+) | Rectangle (screens, light panels) | `area_size`, `area_range`, `area_attenuation`, `area_texture` |
 
 Common: `light_color`, `light_energy`, `light_indirect_energy`, shadow bias settings.
@@ -51,8 +51,8 @@ and high-end targets.
   `ambient_light_energy`.
 - **Tonemap:** `tonemap_mode` (`TONE_MAPPER_LINEAR`, `_REINHARDT`, `_FILMIC`, `_ACES`,
   `_AGX`), `tonemap_exposure`, `tonemap_white`.
-- **Post:** `glow_enabled` (+ bloom/levels), `ssao_enabled`, `ssil_enabled`,
-  `sdfgi_enabled` (real-time GI), `fog_enabled`/`volumetric_fog_enabled`,
+- **Post:** `glow_enabled` (`glow_hdr_threshold = 1.0`, `glow_bloom = 0.2`, selective HDR bloom), `ssao_enabled` (`ssao_radius`, `ssao_intensity`), `ssil_enabled`,
+  `sdfgi_enabled` (real-time GI), `fog_enabled`/`volumetric_fog_enabled` (`volumetric_fog_density = 0.01..0.05`, `volumetric_fog_anisotropy = 0.6`, plus `FogVolume` for local fog),
   `adjustment_enabled` (brightness/contrast/saturation + color correction).
 
 A `CameraAttributes` resource (Practical/Physical) adds DOF, auto-exposure, and exposure
@@ -61,11 +61,25 @@ controls, assigned on the camera or environment.
 ## Materials
 
 `StandardMaterial3D` (PBR) key fields: `albedo_color`/`albedo_texture`, `metallic`,
-`roughness`, `normal_enabled`+`normal_texture`, `emission_enabled`+`emission`,
+`roughness` + `roughness_texture`, `normal_enabled`+`normal_texture` (OpenGL `+Y`),
+`ao_enabled`+`ao_texture`, `rim_enabled`+`rim`+`rim_tint`, `subsurf_scatter_enabled` +
+`subsurf_scatter_strength` (`subsurf_scatter_skin_mode` or `subsurf_scatter_transmittance_enabled`),
+`emission_enabled`+`emission`+`emission_energy_multiplier` (>1.0 feeds bloom),
 `transparency` (`TRANSPARENCY_ALPHA`/`ALPHA_SCISSOR`), `cull_mode`, `shading_mode`
 (`SHADING_MODE_PER_PIXEL` / `UNSHADED`). Apply via `MeshInstance3D.material_override` (all
 surfaces) or `set_surface_override_material(i, mat)` (per surface). `ORMMaterial3D` packs
-occlusion/roughness/metallic into one texture.
+occlusion/roughness/metallic into one texture. Attach `NoiseTexture2D` (`FastNoiseLite`,
+`seamless = true`, optional `as_normal_map = true`) for procedural surface detail.
+
+## Planar Reflections & Water Caustics
+
+- **Planar reflection (flat water/floors):** Pair a `SubViewport` + mirrored `Camera3D`
+  (position reflected across `y = water_y`, inverted X rotation, water layer excluded from
+  `cull_mask`) and sample `ViewportTexture` in the water shader at flipped `SCREEN_UV` with
+  wave-normal distortion and Fresnel blend.
+- **Water caustics:** Scroll two seamless Voronoi/cellular `NoiseTexture2D` layers in
+  opposite directions inside a spatial shader (`EMISSION` on seabed) or project a caustic
+  texture via `SpotLight3D.light_projector` / `Decal`.
 
 ## GridMap & MeshLibrary
 

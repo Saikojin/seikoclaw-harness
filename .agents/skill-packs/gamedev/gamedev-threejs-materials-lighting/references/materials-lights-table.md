@@ -8,7 +8,7 @@ Lookup tables and detail behind the materials & lighting skill.
 |----------|:----:|---------|-----------|
 | `MeshBasicMaterial` | no | UI, flat color, billboards, debug | `color`, `map`, `wireframe` |
 | `MeshStandardMaterial` | yes (PBR) | most realistic surfaces | `roughness`, `metalness`, `map`, `normalMap`, `roughnessMap`, `metalnessMap`, `aoMap`, `emissive` |
-| `MeshPhysicalMaterial` | yes (PBR+) | car paint, glass, coatings | adds `clearcoat`, `transmission`, `ior`, `sheen` |
+| `MeshPhysicalMaterial` | yes (PBR+) | car paint, glass, coatings, SSS | adds `clearcoat`, `transmission`, `thickness`, `attenuationColor`, `attenuationDistance`, `ior`, `sheen` |
 | `MeshPhongMaterial` | yes (legacy) | cheap shiny look, older tutorials | `shininess`, `specular` |
 | `MeshLambertMaterial` | yes (legacy) | cheap matte | `color`, `map` |
 | `MeshNormalMaterial` | no | debug orientation (no light needed) | — |
@@ -113,3 +113,25 @@ out too dark and untoned.
 
 Scale all IBL at once with `scene.environmentIntensity` (r163+);
 `material.envMapIntensity` only scales a material's own `envMap`.
+
+## Subsurface Scattering, Planar Reflections & Volumetric Fog
+
+- **Subsurface scattering (SSS):**
+  - Thick translucent solids (wax, jade, frosted glass): `MeshPhysicalMaterial` with `transmission: 0.6–0.9`, `thickness: 0.5–2.0`, `attenuationColor: new THREE.Color(0xff9966)`, `attenuationDistance: 0.8`, `roughness: 0.35`.
+  - Thin foliage/skin at low cost: inject backlit wrap-SSS via `onBeforeCompile` (see `shader-cookbook.md`).
+- **Planar reflection (flat water / polished marble):**
+  ```js
+  import { Reflector } from 'three/addons/objects/Reflector.js';
+  const mirror = new Reflector(new THREE.PlaneGeometry(40, 40), {
+    textureWidth: Math.floor(innerWidth * 0.5),
+    textureHeight: Math.floor(innerHeight * 0.5),
+    color: 0x7799aa,
+  });
+  mirror.rotation.x = -Math.PI / 2;
+  scene.add(mirror);
+  ```
+  Cost: +1 full scene render pass per `Reflector` — keep to 1 hero water/floor plane at half resolution and layer a low-opacity normal-perturbed Fresnel water mesh 0.01 units above it.
+- **Atmospheric / Volumetric Fog:**
+  - Fast depth haze: `scene.fog = new THREE.FogExp2(0x9ab4cc, 0.015)` (matches sky horizon color).
+  - Visible light shafts: pair `FogExp2` with additive, edge-softened (`pow(abs(dot(N, V)), 2.5)`) volumetric beam cones (`transparent: true, depthWrite: false, blending: THREE.AdditiveBlending`) aligned to the key `DirectionalLight`.
+
