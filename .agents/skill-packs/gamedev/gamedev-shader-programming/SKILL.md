@@ -132,6 +132,76 @@ void main() {
 // Correctness: normal and view_dir MUST be in the same space and normalized.
 ```
 
+### 5. Procedural 2D FBM noise (surface roughness / micro-bump variation)
+
+```glsl
+float hash21(vec2 p) {
+    p = fract(p * vec2(123.34, 456.21));
+    p += dot(p, p + 45.32);
+    return fract(p.x * p.y);
+}
+float vnoise(vec2 p) {
+    vec2 i = floor(p), f = fract(p);
+    f = f * f * (3.0 - 2.0 * f);
+    return mix(mix(hash21(i), hash21(i + vec2(1.0, 0.0)), f.x),
+               mix(hash21(i + vec2(0.0, 1.0)), hash21(i + vec2(1.0, 1.0)), f.x), f.y);
+}
+float fbm(vec2 p) {
+    return vnoise(p) * 0.5 + vnoise(p * 2.03) * 0.25 + vnoise(p * 4.07) * 0.125;
+}
+// Use to modulate roughness: float rough = clamp(base_rough + (fbm(uv * 8.0) - 0.5) * 0.3, 0.05, 0.98);
+```
+
+### 6. Subsurface scattering (cheap backlit translucency)
+
+```glsl
+// Add warm backlit glow for foliage, wax, or skin without full raytraced SSS.
+vec3 sss_backlit(vec3 N, vec3 V, vec3 L, vec3 sss_color, float thickness, float power) {
+    vec3 back_dir = normalize(L + N * 0.35);
+    float scatter = pow(clamp(dot(V, -back_dir), 0.0, 1.0), power);
+    return sss_color * scatter * thickness;
+}
+```
+
+### 7. Animated water caustics (dual-scrolling texture / Voronoi ridges)
+
+```glsl
+// Sample one seamless Voronoi/caustic grayscale map twice at opposing velocities and scales.
+float water_caustics(sampler2D caustic_tex, vec2 world_xz, float time) {
+    float c1 = texture(caustic_tex, world_xz * 0.22 + vec2(time * 0.04, time * 0.02)).r;
+    float c2 = texture(caustic_tex, world_xz * 0.31 - vec2(time * 0.03, time * 0.05)).r;
+    return pow(clamp(min(c1, c2) * 1.85, 0.0, 1.0), 2.5);
+}
+```
+
+### 8. Planar reflection sampling + Fresnel water blend
+
+```glsl
+// Mirror camera renders upside-down/flipped reflection into refl_tex; distort by wave normal.
+vec3 planar_water(sampler2D refl_tex, vec2 screen_uv, vec2 wave_n, vec3 N, vec3 V, vec3 deep_col) {
+    vec2 uv = clamp(vec2(1.0 - screen_uv.x, screen_uv.y) + wave_n * 0.025, vec2(0.001), vec2(0.999));
+    float fresnel = 0.02 + 0.98 * pow(1.0 - clamp(dot(N, V), 0.0, 1.0), 5.0);
+    return mix(deep_col, texture(refl_tex, uv).rgb, fresnel);
+}
+```
+
+### 9. 12-Technique Cross-Engine Lookdev Map
+
+| # | Technique | Portable Shader / Pipeline Mechanism |
+|---|---|---|
+| 01 | Procedural noise | World/UV FBM or seamless `NoiseTexture` modulating roughness & height-bump |
+| 02 | Normal mapping | Tangent-space normal map (`+Y` OpenGL: Blender/Godot/Three.js; `-Y` DirectX: Unity/Unreal) |
+| 03 | Roughness map | Linear single-channel roughness (`1 - Smoothness` in Unity) or packed ORM (`R=AO, G=Rough, B=Metal`) |
+| 04 | Ambient occlusion | Baked AO texture (`R` in ORM) + screen-space SSAO/GTAO |
+| 05 | Soft directional shadows | Angular sun diameter (`angle` / `LightSourceAngle` / `light_angular_distance`) + PCF/VSM/PCSS |
+| 06 | Subsurface scattering | Random-walk/Diffusion Profile SSS or backlit `dot(V, -(L + N*distort))` wrap translucency |
+| 07 | Planar reflection | Mirrored camera + oblique clip plane (or planar probe / `Reflector`) blended via Schlick Fresnel |
+| 08 | Water caustics | Dual-scrolling Voronoi/caustic map projected onto underwater surfaces or light function |
+| 09 | Fresnel rim light | `pow(1.0 - saturate(dot(N, V)), power) * rim_color` added to emissive/lighting |
+| 10 | Volumetric fog | Exponential depth fog + anisotropic scattering (`0.5–0.75`) or Fresnel-faded light-shaft volumes |
+| 11 | Emissive bloom | Linear HDR buffer (`HalfFloat`) + emissive `> 1.0` + selective bloom (`threshold >= 1.0`) |
+| 12 | ACES filmic tone mapping | ACES Filmic (or AgX) curve applied once in HDR post before sRGB display output |
+
 ## Pitfalls
 
 - **Mixing coordinate spaces** (lighting a world-space normal against a

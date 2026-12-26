@@ -17,6 +17,7 @@ The **Unreal Engine Developer** skill provides autonomous, bi-directional contro
 | UCLASS/UPROPERTY, Gameplay Ability, C++ | [gamedev-unreal-cpp-gameplay](../../skill-packs/gamedev/gamedev-unreal-cpp-gameplay/SKILL.md) |
 | Enhanced Input, InputMappingContext, triggers | [gamedev-unreal-enhanced-input](../../skill-packs/gamedev/gamedev-unreal-enhanced-input/SKILL.md) |
 | Niagara systems, emitters, GPU particles | [gamedev-unreal-niagara](../../skill-packs/gamedev/gamedev-unreal-niagara/SKILL.md) |
+| UE5 PBR, Lumen, VSM shadows, SSS, water, fog, ACES | [gamedev-unreal-rendering-lookdev](../../skill-packs/gamedev/gamedev-unreal-rendering-lookdev/SKILL.md) |
 | Cooking, packaging, UAT, platform builds | [gamedev-unreal-packaging](../../skill-packs/gamedev/gamedev-unreal-packaging/SKILL.md) |
 
 ---
@@ -245,4 +246,26 @@ The following engineering rules address critical failure modes identified during
 | **Aircraft flies sideways ("crabbing") or camera looks into strut** | FBX coordinate mismatch (+Y forward in DCC vs +X forward in UE) | Re-import FBX with Yaw offset `-90.0°` to align nose with Unreal $+X$ forward axis. |
 | **Inno Setup compilation fails with Error 32** | Output installer executable is locked by running process | Auto-increment version (e.g. `v1.1`) or terminate hanging installer tasks before compiling. |
 | **Packaged game occupies ~1 GB on disk** | Visual Studio PDB symbols (320+ MB) and unused plugins included | Add `Excludes: "*.pdb,*.log"` in Inno Setup; compile with `-clientconfig=Shipping`. |
+
+---
+
+## 7. 12-Technique 3D Lookdev, Water & Atmosphere Stack (Unreal Engine 5.5–5.8)
+
+Self-contained lighting, material, water, and post-processing reference when invoking `unreal-developer` directly (full Material/HLSL/Python/C++ recipes in [gamedev-unreal-rendering-lookdev](../../skill-packs/gamedev/gamedev-unreal-rendering-lookdev/SKILL.md)):
+
+| # | Technique | Unreal Engine 5 Implementation |
+|---|---|---|
+| **01** | **Procedural noise** | Material `Noise` (Simplex/FastGradient/Voronoi) or `VectorNoise` node fed from `WorldPosition` → `Lerp` into `Roughness`, `BaseColor`, or `NormalFromHeightMap` for surface micro-imperfections. |
+| **02** | **Normal mapping** | Texture compression `TC_Normalmap` (DirectX `-Y` green channel; check `Flip Green Channel` for OpenGL maps) → `FlattenNormal` (`Flatness` 0–1) or `BlendAngleCorrectedNormals` → Material `Normal`. |
+| **03** | **Roughness map** | Pack **ORM** texture (`TC_Masks`, `sRGB = false`): `R = AO`, `G = Roughness`, `B = Metallic`. Pipe `G` → `Lerp(MinRough, MaxRough)` → Material `Roughness`. |
+| **04** | **Ambient occlusion** | Material `AmbientOcclusion` pin (ORM `R` channel) + Lumen short-range AO / GTAO (`r.AmbientOcclusionLevels`, `PostProcessVolume` AO Intensity `0.4–0.7`, Radius `80–150 cm`). |
+| **05** | **Soft directional shadows** | On `DirectionalLight`: raise `LightSourceAngle` (`1.5°–5.0°`, default `0.5357°` is crisp sun) with **Virtual Shadow Maps (VSM)** (`r.Shadow.Virtual.Enable 1`) or Distance Field Soft Shadows (`bUseRayTracedDistanceFieldShadows`). |
+| **06** | **Subsurface scattering** | Set Material Shading Model to `Subsurface` (wax/jade/ice: feed `SubsurfaceColor` + `Opacity`), `Two Sided Foliage` (leaves/grass), or `Subsurface Profile` (characters/skin with a `SubsurfaceProfile` asset). |
+| **07** | **Planar reflection** | Enable `r.SupportGlobalClipPlane=1` in `DefaultEngine.ini`, place a `PlanarReflection` actor coplanar with water/marble surfaces (`ScreenPercentage` 50–75%), or use **Lumen Hardware Ray-Traced Reflections** (`SingleLayerWater` shading model for water). |
+| **08** | **Water caustics** | Dual-`Panner` seamless Voronoi/caustic textures multiplied and raised to `Power(2.5–3.5)`, driven either in a **Light Function Material** on the `DirectionalLight` (masked below `WaterZ`) or via a `DecalActor` / `SingleLayerWater` underwater absorption pass. |
+| **09** | **Fresnel rim light** | Material `Fresnel` node (`ExponentIn = 3.0–5.0`, `BaseReflectFractionIn = 0.04`) × `RimColor` × `RimStrength` added into `EmissiveColor`. |
+| **10** | **Volumetric fog** | On `ExponentialHeightFog`: enable `bEnableVolumetricFog = true`, set `VolumetricFogScatteringDistribution` (`0.5–0.75` for directional god rays), `VolumetricFogExtinctionScale`, and `DirectionalLight.VolumetricScatteringIntensity = 1.0–2.5`. Add local Volumetric Fog Materials on `Fog` domain meshes. |
+| **11** | **Emissive bloom** | Drive `EmissiveColor` with linear HDR values (`2.0–12.0`); on an unbound `PostProcessVolume`, set `BloomMethod = BM_SOG` (or `BM_FFT` Convolution for hero cinema), `BloomIntensity = 0.4–0.8`, `BloomThreshold = 1.0`. |
+| **12** | **ACES filmic tone mapping** | UE5 enables the **ACES Filmic Tonemapper** by default (`r.TonemapperFilm 1`). Tune filmic contrast and highlight rolloff in `PostProcessVolume → Film`: `FilmSlope = 0.88`, `FilmToe = 0.55`, `FilmShoulder = 0.26` (keep `ColorGrading` subtle, never disable filmic curve). |
+
 

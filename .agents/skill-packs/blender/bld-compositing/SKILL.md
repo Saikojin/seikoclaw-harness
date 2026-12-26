@@ -45,8 +45,8 @@ Enable passes → Render multilayer EXR (or needed passes)
 
 ```
 Combined
-  → Exposure / Color Balance (AgX-aware)
-  → Glare (fog glow / streaks sparingly)
+  → Exposure / Color Balance (AgX / ACES-aware)
+  → Glare (FOG_GLOW: threshold 1.0, size 7, mix -0.35 for selective HDR emissive bloom in Cycles & EEVEE Next)
   → Lens distortion (subtle)
   → Vignette (subtle)
   → Output

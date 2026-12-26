@@ -346,4 +346,246 @@ if mat and mat.use_nodes:
     bsdf.inputs["Base Color"].default_value = (0.78, 0.57, 0.22, 1.0)
 ```
 
+---
+
+## 7. 12-Technique Lookdev, Water & Atmosphere `bpy` Recipes (Blender 4.2+ / 5.x)
+
+All snippets below look up nodes by `node.type` (never localized display names) so they run safely across any Blender locale.
+
+### A. PBR Surface Stack: Procedural Noise (01), Normal Map (02), Roughness Map (03), AO (04), SSS (06) & Fresnel Rim (09)
+```python
+import bpy
+
+def build_lookdev_material(
+    name="MAT_Lookdev_Hero",
+    base_color=(0.45, 0.36, 0.30, 1.0),
+    normal_img_path=None,
+    roughness_img_path=None,
+    sss_weight=0.0,
+    rim_color=(0.35, 0.75, 1.0, 1.0),
+    rim_strength=0.4,
+):
+    mat = bpy.data.materials.new(name=name)
+    mat.use_nodes = True
+    nt = mat.node_tree
+    nodes, links = nt.nodes, nt.links
+    bsdf = next(n for n in nodes if n.type == "BSDF_PRINCIPLED")
+
+    # 01. Procedural Noise -> micro-imperfection roughness & subtle bump
+    tex_coord = nodes.new("ShaderNodeTexCoord")
+    noise = nodes.new("ShaderNodeTexNoise")
+    noise.inputs["Scale"].default_value = 12.0
+    noise.inputs["Detail"].default_value = 8.0
+    noise.inputs["Roughness"].default_value = 0.6
+    links.new(tex_coord.outputs["Object"], noise.inputs["Vector"])
+
+    # 03. Roughness Map (or procedural roughness variation via Map Range)
+    if roughness_img_path:
+        rough_tex = nodes.new("ShaderNodeTexImage")
+        rough_tex.image = bpy.data.images.load(roughness_img_path, check_existing=True)
+        rough_tex.image.colorspace_settings.name = "Non-Color"
+        links.new(rough_tex.outputs["Color"], bsdf.inputs["Roughness"])
+    else:
+        map_r = nodes.new("ShaderNodeMapRange")
+        map_r.inputs["To Min"].default_value = 0.35
+        map_r.inputs["To Max"].default_value = 0.72
+        links.new(noise.outputs["Fac"], map_r.inputs["Value"])
+        links.new(map_r.outputs["Result"], bsdf.inputs["Roughness"])
+
+    # 02. Normal Mapping (Non-Color tangent-space map) or Noise Bump fallback
+    if normal_img_path:
+        norm_tex = nodes.new("ShaderNodeTexImage")
+        norm_tex.image = bpy.data.images.load(normal_img_path, check_existing=True)
+        norm_tex.image.colorspace_settings.name = "Non-Color"
+        norm_map = nodes.new("ShaderNodeNormalMap")
+        norm_map.inputs["Strength"].default_value = 0.85
+        links.new(norm_tex.outputs["Color"], norm_map.inputs["Color"])
+        links.new(norm_map.outputs["Normal"], bsdf.inputs["Normal"])
+    else:
+        bump = nodes.new("ShaderNodeBump")
+        bump.inputs["Strength"].default_value = 0.12
+        bump.inputs["Distance"].default_value = 0.02
+        links.new(noise.outputs["Fac"], bump.inputs["Height"])
+        links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
+
+    # 04. Ambient Occlusion -> crevice darkening multiplied into Base Color
+    ao = nodes.new("ShaderNodeAmbientOcclusion")
+    ao.samples = 16
+    ao.inputs["Distance"].default_value = 0.45
+    ao.inputs["Color"].default_value = base_color
+    mix_ao = nodes.new("ShaderNodeMix")
+    mix_ao.data_type = "RGBA"
+    mix_ao.blend_type = "MULTIPLY"
+    mix_ao.inputs["Factor"].default_value = 0.5
+    mix_ao.inputs["A"].default_value = base_color
+    links.new(ao.outputs["AO"], mix_ao.inputs["B"])
+    links.new(mix_ao.outputs["Result"], bsdf.inputs["Base Color"])
+
+    # 06. Subsurface Scattering (skin, wax, foliage, jade)
+    if sss_weight > 0.0:
+        bsdf.subsurface_method = "RANDOM_WALK"
+        if "Subsurface Weight" in bsdf.inputs:
+            bsdf.inputs["Subsurface Weight"].default_value = sss_weight
+        if "Subsurface Radius" in bsdf.inputs:
+            bsdf.inputs["Subsurface Radius"].default_value = (1.0, 0.2, 0.1)
+        if "Subsurface Scale" in bsdf.inputs:
+            bsdf.inputs["Subsurface Scale"].default_value = 0.02
+
+    # 09. Fresnel Rim Light -> grazing-angle edge emission
+    if rim_strength > 0.0:
+        lw = nodes.new("ShaderNodeLayerWeight")
+        lw.inputs["Blend"].default_value = 0.35
+        pwr = nodes.new("ShaderNodeMath")
+        pwr.operation = "POWER"
+        pwr.inputs[1].default_value = 3.0
+        links.new(lw.outputs["Facing"], pwr.inputs[0])
+        scale = nodes.new("ShaderNodeMath")
+        scale.operation = "MULTIPLY"
+        scale.inputs[1].default_value = rim_strength
+        links.new(pwr.outputs["Value"], scale.inputs[0])
+        if "Emission Color" in bsdf.inputs:
+            bsdf.inputs["Emission Color"].default_value = rim_color
+            links.new(scale.outputs["Value"], bsdf.inputs["Emission Strength"])
+
+    return mat
+```
+
+### B. Water Surface: Planar Reflection Probe (07) & Animated Procedural Water Caustics (08)
+```python
+import bpy
+import math
+
+def setup_planar_water_and_caustics(water_z=0.0, size=20.0, seabed_obj=None):
+    # 07. Water mesh + EEVEE Next Planar Reflection Probe
+    bpy.ops.mesh.primitive_plane_add(size=size, location=(0, 0, water_z))
+    water = bpy.context.active_object
+    water.name = "Water_Surface"
+
+    mat = bpy.data.materials.new(name="MAT_Water_Planar")
+    mat.use_nodes = True
+    nodes, links = mat.node_tree.nodes, mat.node_tree.links
+    bsdf = next(n for n in nodes if n.type == "BSDF_PRINCIPLED")
+    bsdf.inputs["Base Color"].default_value = (0.04, 0.16, 0.22, 1.0)
+    bsdf.inputs["Roughness"].default_value = 0.03
+    bsdf.inputs["IOR"].default_value = 1.333
+    if "Transmission Weight" in bsdf.inputs:
+        bsdf.inputs["Transmission Weight"].default_value = 0.85
+
+    # Subtle animated wave normal via Noise -> Bump
+    tc = nodes.new("ShaderNodeTexCoord")
+    wave_noise = nodes.new("ShaderNodeTexNoise")
+    wave_noise.noise_dimensions = "4D"
+    wave_noise.inputs["Scale"].default_value = 6.0
+    wave_noise.inputs["Detail"].default_value = 4.0
+    bump = nodes.new("ShaderNodeBump")
+    bump.inputs["Strength"].default_value = 0.06
+    links.new(tc.outputs["Object"], wave_noise.inputs["Vector"])
+    links.new(wave_noise.outputs["Fac"], bump.inputs["Height"])
+    links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
+    water.data.materials.append(mat)
+
+    # Planar Reflection Light Probe (EEVEE Next crisp flat reflections)
+    bpy.ops.object.lightprobe_add(type="PLANE", location=(0, 0, water_z + 0.01))
+    probe = bpy.context.active_object
+    probe.name = "LPR_Water_Planar"
+    probe.scale = (size * 0.5, size * 0.5, 1.0)
+
+    # 08. Cycles Shadow Caustics flags (water casts, seabed receives)
+    if hasattr(water, "cycles"):
+        water.cycles.is_caustics_caster = True
+    if seabed_obj and hasattr(seabed_obj, "cycles"):
+        seabed_obj.cycles.is_caustics_receiver = True
+
+    # Real-time / EEVEE procedural Voronoi caustic overlay material for seabed
+    if seabed_obj:
+        bed_mat = bpy.data.materials.new(name="MAT_Seabed_Caustics")
+        bed_mat.use_nodes = True
+        bn, bl = bed_mat.node_tree.nodes, bed_mat.node_tree.links
+        bed_bsdf = next(n for n in bn if n.type == "BSDF_PRINCIPLED")
+        bed_bsdf.inputs["Base Color"].default_value = (0.18, 0.22, 0.20, 1.0)
+        bed_bsdf.inputs["Roughness"].default_value = 0.85
+
+        btc = bn.new("ShaderNodeTexCoord")
+        vor = bn.new("ShaderNodeTexVoronoi")
+        vor.voronoi_dimensions = "4D"
+        vor.feature = "DISTANCE_TO_EDGE"
+        vor.inputs["Scale"].default_value = 4.5
+        # Invert + sharpen Voronoi ridges into glowing underwater caustic webs
+        ramp = bn.new("ShaderNodeValToRGB")
+        ramp.color_ramp.elements[0].position = 0.0
+        ramp.color_ramp.elements[0].color = (0.55, 0.92, 1.0, 1.0)
+        ramp.color_ramp.elements[1].position = 0.12
+        ramp.color_ramp.elements[1].color = (0.0, 0.0, 0.0, 1.0)
+        bl.new(btc.outputs["Object"], vor.inputs["Vector"])
+        bl.new(vor.outputs["Distance"], ramp.inputs["Fac"])
+        if "Emission Color" in bed_bsdf.inputs:
+            bl.new(ramp.outputs["Color"], bed_bsdf.inputs["Emission Color"])
+            bed_bsdf.inputs["Emission Strength"].default_value = 1.6
+        seabed_obj.data.materials.clear()
+        seabed_obj.data.materials.append(bed_mat)
+
+    return water, probe
+```
+
+### C. Atmosphere & Cinema Finishing: Soft Sun Shadows (05), Volumetric Fog (10), Emissive Bloom (11) & AgX/ACES Tone Mapping (12)
+```python
+import bpy
+import math
+
+def setup_atmosphere_and_post(sun_softness_deg=5.0, fog_density=0.015, bloom_threshold=1.0):
+    scene = bpy.context.scene
+
+    # 05. Soft Directional Shadows (Sun angular diameter controls penumbra softness)
+    bpy.ops.object.light_add(type="SUN", location=(0, 0, 10))
+    sun = bpy.context.active_object
+    sun.name = "LGT_Key_Sun_Soft"
+    sun.rotation_euler = (math.radians(48), math.radians(15), math.radians(32))
+    sun.data.energy = 4.0
+    sun.data.angle = math.radians(sun_softness_deg)  # 0.5 deg = sharp, 4-8 deg = soft natural
+    if hasattr(sun.data, "cycles"):
+        sun.data.cycles.is_caustics_light = True
+
+    # 10. Volumetric Fog (World Volume Scatter with directional anisotropy for light shafts)
+    world = scene.world or bpy.data.worlds.new("World")
+    scene.world = world
+    world.use_nodes = True
+    wn, wl = world.node_tree.nodes, world.node_tree.links
+    w_out = next(n for n in wn if n.type == "OUTPUT_WORLD")
+    vol = wn.new("ShaderNodeVolumeScatter")
+    vol.inputs["Color"].default_value = (0.78, 0.85, 0.94, 1.0)
+    vol.inputs["Density"].default_value = fog_density
+    vol.inputs["Anisotropy"].default_value = 0.6
+    wl.new(vol.outputs["Volume"], w_out.inputs["Volume"])
+    if hasattr(scene.eevee, "use_volumetric_shadows"):
+        scene.eevee.use_volumetric_shadows = True
+
+    # 11. Emissive Bloom via Compositor Glare (Fog Glow) - works in Cycles & EEVEE Next (4.2+/5.x)
+    scene.use_nodes = True
+    cn, cl = scene.node_tree.nodes, scene.node_tree.links
+    rl = next((n for n in cn if n.type == "R_LAYERS"), None) or cn.new("CompositorNodeRLayers")
+    comp = next((n for n in cn if n.type == "COMPOSITE"), None) or cn.new("CompositorNodeComposite")
+    glare = cn.new("CompositorNodeGlare")
+    glare.glare_type = "FOG_GLOW"
+    glare.quality = "HIGH"
+    glare.threshold = bloom_threshold
+    glare.size = 7
+    glare.mix = -0.35
+    cl.new(rl.outputs["Image"], glare.inputs["Image"])
+    cl.new(glare.outputs["Image"], comp.inputs["Image"])
+
+    # 12. Filmic / AgX / ACES Tone Mapping (check available OCIO view transforms safely)
+    valid_vt = [i.identifier for i in scene.view_settings.bl_rna.properties["view_transform"].enum_items]
+    for preferred in ("ACES 1.3 - SDR Video", "AgX", "Filmic"):
+        if preferred in valid_vt:
+            scene.view_settings.view_transform = preferred
+            break
+    valid_looks = [i.identifier for i in scene.view_settings.bl_rna.properties["look"].enum_items]
+    for look in ("AgX - Medium High Contrast", "Medium High Contrast", "None"):
+        if look in valid_looks:
+            scene.view_settings.look = look
+            break
+    scene.view_settings.exposure = 0.1
+```
+
+
 

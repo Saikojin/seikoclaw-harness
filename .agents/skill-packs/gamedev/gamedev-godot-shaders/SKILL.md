@@ -106,6 +106,61 @@ void fragment() {
 }
 ```
 
+### 5. 3D (spatial): Planar water reflection + Fresnel + animated dual-Voronoi caustics
+
+```glsl
+shader_type spatial;
+
+uniform sampler2D reflection_tex : source_color, filter_linear_mipmap; // mirrored SubViewport texture
+uniform sampler2D wave_normal : hint_normal, repeat_enable;            // NoiseTexture2D (as_normal_map=true)
+uniform sampler2D caustic_noise : repeat_enable;                       // seamless cellular/Voronoi NoiseTexture2D
+uniform vec3 deep_color : source_color = vec3(0.02, 0.14, 0.22);
+uniform vec3 caustic_color : source_color = vec3(0.45, 0.9, 1.0);
+uniform float distortion : hint_range(0.0, 0.1) = 0.025;
+
+void fragment() {
+    vec2 n1 = texture(wave_normal, UV * 4.0 + vec2(TIME * 0.04, TIME * 0.02)).xy * 2.0 - 1.0;
+    vec2 n2 = texture(wave_normal, UV * 6.5 - vec2(TIME * 0.03, TIME * 0.05)).xy * 2.0 - 1.0;
+    vec2 wave = (n1 + n2) * 0.5;
+
+    // Planar reflection UV (horizontally flipped mirror camera) + Fresnel blend
+    vec2 refl_uv = clamp(vec2(1.0 - SCREEN_UV.x, SCREEN_UV.y) + wave * distortion, vec2(0.001), vec2(0.999));
+    vec3 refl = texture(reflection_tex, refl_uv).rgb;
+    float fresnel = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 4.0);
+
+    // Animated dual-layer water caustics
+    float c1 = texture(caustic_noise, UV * 5.0 + vec2(TIME * 0.05, 0.02 * TIME)).r;
+    float c2 = texture(caustic_noise, UV * 7.0 - vec2(TIME * 0.04, 0.06 * TIME)).r;
+    float caustics = pow(clamp(c1 * c2 * 2.2, 0.0, 1.0), 3.0);
+
+    ALBEDO = mix(deep_color, refl, clamp(0.15 + fresnel * 0.85, 0.0, 1.0));
+    ROUGHNESS = 0.05;
+    NORMAL_MAP = vec3(wave * 0.5 + 0.5, 1.0);
+    EMISSION = caustic_color * caustics * 0.8;
+}
+```
+
+### 6. 3D (spatial): Procedural noise roughness + SSS + AO surface
+
+```glsl
+shader_type spatial;
+
+uniform sampler2D noise_tex : repeat_enable;      // FastNoiseLite seamless
+uniform sampler2D normal_tex : hint_normal, repeat_enable;
+uniform sampler2D ao_tex;
+uniform vec3 base_color : source_color = vec3(0.65, 0.48, 0.40);
+
+void fragment() {
+    float n = texture(noise_tex, UV * 6.0).r;
+    float ao = texture(ao_tex, UV).r;
+    ALBEDO = base_color * mix(0.85, 1.05, n);
+    ROUGHNESS = mix(0.35, 0.75, n);
+    AO = ao;
+    NORMAL_MAP = texture(normal_tex, UV).rgb;
+    SSS_STRENGTH = 0.35;                          // Forward+ subsurface scattering
+}
+```
+
 Set a uniform from GDScript:
 
 ```gdscript

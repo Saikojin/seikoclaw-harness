@@ -44,10 +44,15 @@ Naming: `LGT_Key_Main`, `LGT_Fill_Soft`, `LGT_Rim_Back`
 
 | Type | Use Case |
 |------|----------|
-| Sun | Outdoor directional |
-| Area | Soft studio, windows |
-| Spot | Flashlights, stage, horror |
+| Sun | Outdoor directional (`angle` 0.5° hard sun, 3°–8° soft directional shadows) |
+| Area | Soft studio, windows (larger `size` = softer shadow penumbra) |
+| Spot | Flashlights, stage, horror, caustic light projections |
 | Point | Bulbs, emissive fill |
+
+## Soft Directional Shadows & Water Caustics
+
+- **Soft directional shadows**: Raise `SUN` light `angle` (`math.radians(3.0..8.0)`) to widen the penumbra naturally instead of relying on flat ambient fill. In EEVEE Next, enable jittered shadow softness / raytracing and keep shadow map resolution `2048+`.
+- **Water caustics**: In Cycles, enable `cycles.is_caustics_light = True` on the key Sun/Spot paired with `is_caustics_caster` on water and `is_caustics_receiver` on underwater geometry. In EEVEE, drive a Spot/Sun light node tree with animated 4D Voronoi (`DISTANCE_TO_EDGE`) or project caustic emission onto seabed materials.
 
 ## Color Temperature
 

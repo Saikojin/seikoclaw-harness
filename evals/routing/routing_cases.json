@@ -338,5 +338,15 @@
     "category": "formal_verification",
     "query": "Verify a universal invariant using formal proofs, model checking, bounded checks, or property tests with a break check",
     "expected": "formal-verification"
+  },
+  {
+    "category": "personal_taste",
+    "query": "Apply UserSeiko personal taste across visual style, color choices, composition, writing themes, and communication pacing",
+    "expected": "userseiko"
+  },
+  {
+    "category": "personal_taste",
+    "query": "Use the UserSeiko taste profile for narrative themes, writing voice, and game system styling",
+    "expected": "userseiko"
   }
 ]

@@ -18,6 +18,7 @@ The **Unity Engine Developer** skill provides autonomous, bi-directional control
 | InputActionAsset, PlayerInput, rebinding | [gamedev-unity-input-system](../../skill-packs/gamedev/gamedev-unity-input-system/SKILL.md) |
 | NavMeshSurface, NavMeshAgent, off-mesh links | [gamedev-unity-navmesh](../../skill-packs/gamedev/gamedev-unity-navmesh/SKILL.md) |
 | Rigidbody, Physics/Physics2D, layers, raycasts | [gamedev-unity-physics](../../skill-packs/gamedev/gamedev-unity-physics/SKILL.md) |
+| URP/HDRP PBR, lighting, water, SSS, volumetrics, post | [gamedev-unity-rendering-lookdev](../../skill-packs/gamedev/gamedev-unity-rendering-lookdev/SKILL.md) |
 | ScriptableObject data-driven architecture | [gamedev-unity-scriptableobjects](../../skill-packs/gamedev/gamedev-unity-scriptableobjects/SKILL.md) |
 | 2D Tilemap, Rule Tiles, Grid palettes | [gamedev-unity-tilemap-2d](../../skill-packs/gamedev/gamedev-unity-tilemap-2d/SKILL.md) |
 
@@ -308,3 +309,25 @@ Automate standalone player compilation and installer creation without touching t
 | **`No audio in standalone build`** | Audio clip assets missing on disk | Implement procedural audio synthesis via `OnAudioFilterRead` or procedural `AudioClip.Create` sine/noise generator. |
 | **`Entities clip through trees / buildings`** | Colliders destroyed or missing Rigidbody | Retain `BoxCollider` or convex `MeshCollider` on props and attach `OnCollisionEnter` damage receiver. |
 | **`Player continues playing at 0 HP`** | Missing defeat state transition | Wire `currentHealth <= 0` to freeze input, pause simulation (`Time.timeScale = 0f`), and trigger Game Over UI. |
+
+---
+
+## 7. 12-Technique 3D Lookdev, Water & Atmosphere Stack (Unity 6 / URP & HDRP)
+
+Self-contained lighting, material, water, and post-processing reference when invoking `unity-developer` directly (full HLSL/C# recipes in [gamedev-unity-rendering-lookdev](../../skill-packs/gamedev/gamedev-unity-rendering-lookdev/SKILL.md)):
+
+| # | Technique | Unity 6 (URP / HDRP) Implementation |
+|---|---|---|
+| **01** | **Procedural noise** | Use Shader Graph `Simple Noise` / `Gradient Noise` / `Voronoi` nodes (or `Mathf.PerlinNoise` baked into a tileable `Texture2D`) to modulate Smoothness, micro-bump, and wear masks. |
+| **02** | **Normal mapping** | Import texture as `TextureType = NormalMap` (DirectX `-Y` green channel; invert green when importing OpenGL maps); bind `_BumpMap` + `_BumpScale` (`0.5–1.0`) and enable `_NORMALMAP` keyword on `Universal Render Pipeline/Lit`. |
+| **03** | **Roughness map** | Unity uses **Smoothness** (`1 - Roughness`). Pack Smoothness into `_MetallicGlossMap` Alpha (or `_BaseMap` Alpha) and tune `_Smoothness` (`0–1`), or use HDRP Mask Map (`R=Metallic, G=AO, B=Detail, A=Smoothness`). |
+| **04** | **Ambient occlusion** | Per-material: `_OcclusionMap` + `_OcclusionStrength` (`0.6–1.0`). Screen-space: add the **Screen Space Ambient Occlusion (SSAO)** Renderer Feature to `UniversalRendererData` (Depth Normals source, Direct Lighting Strength `0.25–0.4`). |
+| **05** | **Soft directional shadows** | On `Directional Light`: `shadows = LightShadows.Soft`, enable **Soft Shadows** (PCF Medium/High) and 4 shadow cascades in `UniversalRenderPipelineAsset`; in HDRP set `HDAdditionalLightData.angularDiameter` (`2°–6°`) + PCSS filter quality. |
+| **06** | **Subsurface scattering** | **HDRP**: set Material Type to `Subsurface Scattering` and assign a `DiffusionProfileSettings` asset (scatter radius `R > G > B`). **URP**: add wrap diffuse + backlit view-dependent translucency (`pow(saturate(dot(-lightDir, viewDir)), p) * thickness`) in Shader Graph / HLSL. |
+| **07** | **Planar reflection** | **HDRP**: add a `PlanarReflectionProbe` coplanar with the water/floor plane. **URP**: render a mirrored `Camera` (oblique projection matrix via `CalculateObliqueMatrix`, water layer culled) to a `RenderTexture`, sample at `ScreenPosition` + wave normal offset, and blend by Fresnel. |
+| **08** | **Water caustics** | Dual-panning seamless Voronoi/caustic textures sampled in world XZ (`uv1 = pos.xz * s1 + t`, `uv2 = pos.xz * s2 - t`), `min`/multiplied and raised to a power, projected via a **URP Decal Projector** or directional Light Cookie / underwater terrain shader. |
+| **09** | **Fresnel rim light** | Shader Graph `Fresnel Effect` node (`Power = 3.0–5.0`) multiplied by HDR tint into `Emission` (HLSL: `pow(1.0 - saturate(dot(N, V)), _RimPower) * _RimColor`). |
+| **10** | **Volumetric fog** | **HDRP**: enable `Fog` Volume override with `enableVolumetricFog = true`, `meanFreePath`, `anisotropy = 0.5–0.75`, and `LocalVolumetricFog` volumes. **URP**: pair `RenderSettings.fogMode = FogMode.ExponentialSquared` (`fogDensity = 0.01–0.03`) with a Volumetric Fog Renderer Feature or depth-faded light-shaft meshes. |
+| **11** | **Emissive bloom** | Set material `_EmissionColor` in HDR (`color * Mathf.Pow(2f, intensity)` with `intensity` 1.5–4.0, enable `_EMISSION` keyword); add a global `Volume` with `Bloom` (`threshold = 1.0`, `intensity = 0.25–0.5`, `scatter = 0.65`) and enable Post Processing on the `Camera`. |
+| **12** | **ACES filmic tone mapping** | Add `Tonemapping` override to the global `Volume` with `mode = TonemappingMode.ACES` (requires HDR enabled on the URP Asset and `UniversalAdditionalCameraData.renderPostProcessing = true`). |
+

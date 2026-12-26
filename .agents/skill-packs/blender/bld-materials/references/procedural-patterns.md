@@ -47,6 +47,29 @@ Object Info (Random per object) → Hue Saturation Value
 Subtle: ±5% hue, ±10% value
 ```
 
+## Water Caustics (Real-Time / EEVEE Procedural)
+
+```
+Texture Coordinate (Object) → Dual 4D Voronoi (DISTANCE_TO_EDGE, scales 4.0 & 6.5, W animated)
+→ Multiply / Minimum → ColorRamp (tight bright cyan/white band 0.0–0.12)
+→ Add into seabed Emission or project via Sun/Spot Light Shader
+```
+
+## Fresnel Rim Light
+
+```
+Layer Weight (Facing, blend 0.3–0.4) or Fresnel (IOR 1.3–1.8)
+→ Math (POWER 2.5–4.0) → Multiply rim color → Principled Emission Strength
+```
+
+## Surface Micro-Imperfection (Procedural Noise + Normal/Roughness)
+
+```
+Object Coords → Noise Texture (Scale 8–20, Detail 6–10, Roughness 0.6)
+→ Map Range (0.35–0.75) → Principled Roughness
+→ Bump (Strength 0.05–0.15, Distance 0.02) → Principled Normal (or combine with Non-Color Normal Map)
+```
+
 ## Master Graph Pattern
 
 Keep wear/dirt as reusable node groups plugged into master `MAT_*_Base` materials.

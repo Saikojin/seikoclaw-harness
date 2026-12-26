@@ -351,3 +351,25 @@ When downloading community assets from BlendSwap, they arrive as native `.blend`
 5. **Inspect & Polish**:
    Run `look(mode="angles")` to verify visual placement, scale, and materials.
 
+---
+
+## 8. 12-Technique Lookdev, Water & Atmosphere Stack (Blender 4.2+ / 5.x)
+
+Use this self-contained checklist when building realistic or stylized scenes without needing to invoke multiple `bld-*` sub-skills. Full copy-pasteable `bpy` scripts live in [bpy_recipes.md](references/bpy_recipes.md) (Section 7).
+
+| # | Technique | Blender Implementation (EEVEE Next & Cycles) |
+|---|---|---|
+| **01** | **Procedural noise** | `ShaderNodeTexCoord` (Object) → `ShaderNodeTexNoise` (Scale 4–20, Detail 6–10, Roughness 0.6) → `ShaderNodeMapRange` → Principled `Roughness` and `ShaderNodeBump` (`Strength` 0.05–0.2) for micro-imperfections. |
+| **02** | **Normal mapping** | `ShaderNodeTexImage` with `image.colorspace_settings.name = 'Non-Color'` → `ShaderNodeNormalMap` (`Tangent Space`, `Strength` 0.5–1.0) → Principled `Normal`. |
+| **03** | **Roughness map** | `ShaderNodeTexImage` (`Non-Color`) or ORM Green channel (`ShaderNodeSeparateColor` → `G`) → optional `ShaderNodeMapRange` clamp → Principled `Roughness`. |
+| **04** | **Ambient occlusion** | `ShaderNodeAmbientOcclusion` (`samples=16`, `Distance` 0.25–1.0) → `ShaderNodeMix` (`RGBA`, `MULTIPLY`, factor 0.35–0.65) into `Base Color` (and inverted AO into roughness for cavity grime). |
+| **05** | **Soft directional shadows** | `SUN` light with `data.angle = math.radians(3.0..8.0)` for natural penumbra softness (sharp sun ~0.5°, overcast/soft ~5–8°); enable EEVEE Next raytracing / shadow jittered softness or Cycles path shadows. |
+| **06** | **Subsurface scattering** | Principled BSDF `Subsurface Weight` (0.1–0.35 skin/foliage, 0.5–0.8 wax/jade), `Subsurface Radius` (`R > G > B`, e.g. `(1.0, 0.2, 0.1)`), `Subsurface Scale` (`0.01–0.05` in meters), `subsurface_method = 'RANDOM_WALK'`. |
+| **07** | **Planar reflection** | Add `bpy.ops.object.lightprobe_add(type='PLANE')` coplanar with water/marble floor (EEVEE Next crisp flat reflections); pair with low-roughness (`0.02–0.06`) specular/glass material (`IOR = 1.333` for water). |
+| **08** | **Water caustics** | **Cycles**: enable `cycles.is_caustics_caster` on water mesh, `cycles.is_caustics_receiver` on seabed/submerged meshes, and `cycles.is_caustics_light` on sun/spot. **EEVEE / real-time**: dual-scrolling `ShaderNodeTexVoronoi` (`DISTANCE_TO_EDGE`, `Smooth` or power curve) added into seabed emission or projected via a light shader node tree. |
+| **09** | **Fresnel rim light** | `ShaderNodeLayerWeight` (`Facing` / `Fresnel`, blend `0.25–0.4`) or `ShaderNodeFresnel` (`IOR` 1.3–1.8) → `ShaderNodeMath` (`POWER`, 2.5–4.0) → multiply with rim tint and add to `Emission` or `ShaderNodeMixShader` for edge separation. |
+| **10** | **Volumetric fog** | Bounded fog cube (preferred for speed) or `World` Volume output → `ShaderNodeVolumeScatter` (or `ShaderNodeVolumePrincipled`) with `Density` `0.005–0.04` and `Anisotropy` `0.4–0.75` for directional light shafts; enable `use_volumetric_shadows` in EEVEE Next. |
+| **11** | **Emissive bloom** | Drive bright emitters with Principled `Emission Strength` `2.0–8.0`, then enable Compositor (`scene.use_nodes = True`) with `CompositorNodeGlare` (`glare_type='FOG_GLOW'`, `threshold=1.0`, `size=7`, `mix=-0.3`). *(Blender 4.2+ EEVEE Next moved bloom into the Compositor.)* |
+| **12** | **ACES / AgX filmic tone mapping** | Set `scene.view_settings.view_transform = 'AgX'` (Blender 4+/5+ native filmic rolloff; or `'Filmic'`, or `'ACES 1.3 - SDR Video'` when an ACES OCIO config is loaded), `look = 'AgX - Medium High Contrast'`, and tune `exposure` (`0.0–0.4`). |
+
+

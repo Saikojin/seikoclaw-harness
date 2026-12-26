@@ -378,3 +378,25 @@ To ship a standalone game build with a zero-friction Windows installer:
 | **`Server binary not found`** | `gamedev-mcp-server.exe` missing | Run `godot-cli install-plugin <path> --with-server` to download and checksum-verify the managed binary. |
 | **`Node not found in scene`** | Path syntax or root mismatch | Use `node-find` with `hierarchyDepth: 1` to inspect exact names and hierarchy. |
 | **`Scene modifications not persisting`** | `scene-save` was not called | Always invoke `scene-save` after node creation, modification, or reordering. |
+
+---
+
+## 7. 12-Technique 3D Lookdev, Water & Atmosphere Stack (Godot 4.3–4.7)
+
+Self-contained reference for lighting, materials, water, and post-processing when invoking `godot-developer` directly (deep shader snippets also live in [gamedev-godot-shaders](../../skill-packs/gamedev/gamedev-godot-shaders/SKILL.md) and [scene-and-environment.md](../../skill-packs/gamedev/gamedev-godot-3d-essentials/references/scene-and-environment.md)):
+
+| # | Technique | Godot 4.x Implementation |
+|---|---|---|
+| **01** | **Procedural noise** | Attach `NoiseTexture2D` (`FastNoiseLite` Perlin/Simplex/Cellular, `seamless = true`) to `StandardMaterial3D` or a spatial `.gdshader` uniform (`: repeat_enable`) to drive roughness variation, bump (`as_normal_map = true`), or moss/wear masks. |
+| **02** | **Normal mapping** | On `StandardMaterial3D`: `normal_enabled = true`, `normal_texture` (OpenGL `+Y` convention), `normal_scale = 0.7..1.0`; in spatial shaders write `NORMAL_MAP = texture(normal_tex, UV).rgb; NORMAL_MAP_DEPTH = 1.0;`. |
+| **03** | **Roughness map** | On `StandardMaterial3D`: `roughness_texture` + `roughness_texture_channel = TEXTURE_CHANNEL_GREEN`, or use `ORMMaterial3D` (`R=AO, G=Roughness, B=Metallic`). |
+| **04** | **Ambient occlusion** | Per-material: `ao_enabled = true`, `ao_texture` (or `ORMMaterial3D`). Screen-space: `WorldEnvironment.environment.ssao_enabled = true` (`ssao_radius = 1.0`, `ssao_intensity = 1.5..2.0`). |
+| **05** | **Soft directional shadows** | On `DirectionalLight3D`: `shadow_enabled = true`, `light_angular_distance = 1.5..4.0` (penumbra softness in degrees), `shadow_blur = 1.5..2.5`, `directional_shadow_mode = SHADOW_PARALLEL_4_SPLITS`, `directional_shadow_blend_splits = true`. |
+| **06** | **Subsurface scattering** | On `StandardMaterial3D`: `subsurf_scatter_enabled = true`, `subsurf_scatter_strength = 0.25..0.6`, `subsurf_scatter_skin_mode = true` (characters) or `subsurf_scatter_transmittance_enabled = true` (foliage/wax); in `.gdshader` set `SSS_STRENGTH` / `SSS_TRANSMITTANCE_COLOR`. |
+| **07** | **Planar reflection** | Mirror a `Camera3D` inside a `SubViewport` across the water plane (`y_mirror = 2.0 * plane_y - cam.y`, inverted pitch, oblique near clip or `cull_mask` hiding water), bind `SubViewport.get_texture()` into the water shader, sample at `vec2(1.0 - SCREEN_UV.x, SCREEN_UV.y) + normal_offset`, and blend with Fresnel. |
+| **08** | **Water caustics** | Dual-panning seamless Voronoi/cellular `NoiseTexture2D` (two opposing UV scrolls at scales `1.0` and `1.4`) multiplied and powered (`pow(c1 * c2, 2.0)`), projected via a `Decal` / `DirectionalLight3D` / `SpotLight3D` `light_projector` or added to underwater seabed `EMISSION`. |
+| **09** | **Fresnel rim light** | On `StandardMaterial3D`: `rim_enabled = true`, `rim = 0.6..1.0`, `rim_tint = 0.5`. In spatial `.gdshader`: `float fres = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), rim_power); EMISSION += rim_color * fres;`. |
+| **10** | **Volumetric fog** | On `WorldEnvironment.environment`: `volumetric_fog_enabled = true`, `volumetric_fog_density = 0.01..0.05`, `volumetric_fog_anisotropy = 0.5..0.75` (god rays from `DirectionalLight3D`), `volumetric_fog_albedo`; add local `FogVolume` nodes for localized mist pockets. |
+| **11** | **Emissive bloom** | Drive emitters with `emission_enabled = true`, `emission_energy_multiplier = 2.0..6.0`; on `WorldEnvironment.environment`: `glow_enabled = true`, `glow_hdr_threshold = 1.0`, `glow_bloom = 0.15..0.35`, `glow_blend_mode = GLOW_BLEND_MODE_ADDITIVE` or `_SOFTLIGHT`. |
+| **12** | **ACES / AgX filmic tone mapping** | On `WorldEnvironment.environment`: `tonemap_mode = Environment.TONE_MAPPER_ACES` (cinematic contrast) or `Environment.TONE_MAPPER_AGX` (Godot 4.3+ smoother bright highlights), `tonemap_exposure = 1.0`, `tonemap_white = 6.0`. |
+
