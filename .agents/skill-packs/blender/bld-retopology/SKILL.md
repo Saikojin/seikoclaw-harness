@@ -22,11 +22,18 @@ Clean, purposeful topology for deformation, UVs, and performance. Quad-dominant.
 - Poly reduction while preserving silhouette
 - Fixing topology from boolean or scan cleanup
 
+## Downstream Rigging Contract & Camera-Distance Rule (Read Before Retopo)
+
+Every retopology pass MUST carry two explicit inputs from the Production Brief:
+1. **`rig_intent` (`static` vs. `deforming` + joint list):** If the mesh *will be skinned and rigged*, retopology is NOT just polygon reduction—every deforming region (elbows, knees, neck, shoulders, hips, fingers, face, tail) **must use evenly sized, contiguous quads with concentric bending loops**. Uneven quads, triangles, or n-gons across joints cause pinching, shading artifacts, and voids/holes once weights deform the mesh.
+2. **`camera_distance` (`first-person` | `third-person` | `top-down/isometric`):** Decide how much geometry to strip vs. offload to normal/displacement/AO maps based on how close the game camera gets (see `../references/polycount-budgets.md`). Preserve silhouette edge rings on close-up heroes; strip micro-geometry aggressively on distant third-person/isometric actors and let baked maps do the work.
+
 ## Workflow
 
 ```
-High-Poly Reference → Guide Setup → Block Retopo → Loop Refinement
-    → Pole Placement → Triangle Cleanup → Validation → UV Handoff
+High-Poly Reference → Confirm rig_intent & camera_distance → Quad Retopo & Shrinkwrap Projection
+    → Joint Edge-Loop Refinement → Pole & Sliver-Quad Cleanup → Rig-Ready Validation (--rigged)
+    → UV & High-to-Low Bake Handoff
 ```
 
 ## Retopology Methods
@@ -81,21 +88,22 @@ See `../references/polycount-budgets.md`. Retopo is where budget is enforced.
 
 ## Validation Checklist
 
-- [ ] Quad-dominant on all deformation areas
+- [ ] `rig_intent` satisfied: quad ratio `>= 85%`, 0 n-gons on all deforming surfaces
+- [ ] Even-sized deforming quads across elbows, knees, neck, shoulders, face, and fingers (minimal sliver quads >6:1)
 - [ ] Edge loops support planned rig joints
 - [ ] No non-manifold geometry
-- [ ] Silhouette matches high-poly reference
-- [ ] Polycount within budget
+- [ ] Silhouette matches high-poly reference (verified via 6-panel Bake Parity sheet after baking)
+- [ ] Polycount matches `camera_distance` budget
 - [ ] Poles placed at acceptable locations
-- [ ] Mesh manifold and watertight (if required)
+- [ ] Passes `validate_blender_asset.py` (`--no-ngons`, and `--rigged` once skinned)
 
 ## MCP Integration
 
-1. Create retopo mesh object via MCP
-2. Apply shrinkwrap modifier via MCP
-3. Query face/edge count during retopo
-4. Compare silhouette via MCP render/query
-5. Transfer to `COL_Geo_LowPoly` collection
+1. Keep high-poly sculpt in `COL_Sculpt_HighPoly` and create retopo target in `COL_Geo_LowPoly` (see `bpy_recipes.md` Section 8B)
+2. Run QuadriFlow / manual loop refinement + `SHRINKWRAP` (`NEAREST_SURFACEPOINT`, `ON_SURFACE`) onto high-poly via MCP
+3. Verify quad ratio, 0 n-gons, and polycount via `validate_blender_asset.validate_active_scene()`
+4. Unwrap UVs and hand off directly to Cycles Selected-to-Active baking (`bpy_recipes.md` Section 8C)
+5. Compare baked low-poly vs. high-poly via `render_6panel_character_sheet()` (`bpy_recipes.md` Section 10)
 
 ## Constraints
 

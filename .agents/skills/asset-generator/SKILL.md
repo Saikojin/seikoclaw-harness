@@ -143,6 +143,30 @@ This skill automates the creation of high-fidelity 2D game assets using Gemini's
 
 ---
 
+### 6. 3D Character & Creature Reference Boards (`/refboard` / `/turnaround`)
+**Commands**: `/refboard <name> <description>` or `/turnaround <name> <description>`  
+**Example**: `/refboard lizard_knight stylized bipedal reddish-orange gecko warrior with cream belly, slit eyes, back spikes, and long curved tail`
+
+**Purpose**: Ground Blender high-poly sculpting (`blender-developer` + `bld-sculpting`) or local 3D generation (`effigy-asset-pipeline`) with consistent multi-angle proportions and facial/hand callouts before touching 3D geometry.
+
+**Behavior**:
+1. **Aspect Ratio**: `16:9` (multi-panel orthographic turnaround + detail callouts)
+2. **Prompt Template**:
+   ```
+   Production 3D character turnaround reference sheet of [DESCRIPTION], clean orthographic neutral A-pose showing full-body Front view, Side profile view, and Back view aligned on matching horizontal proportion lines, plus 2 tight detail callouts of the Head/Face (front and 3/4) and Hand/Foot silhouette. Even flat studio lighting (no dramatic shadows obscuring forms), neutral medium-gray background, crisp readable silhouette and material separation, zero text labels, zero watermarks, zero UI chrome
+   ```
+3. **Tool Call**:
+   ```json
+   {
+     "Prompt": "<formatted_prompt>",
+     "ImageName": "<name>_refboard",
+     "AspectRatio": "16:9"
+   }
+   ```
+4. **Handoff**: Save to `captures/refs/<name>/refboard.png` and feed directly into `bld-blender-director` Reference Analysis (`COL_Sculpt_HighPoly` sculpt stage) or `effigy-asset-pipeline` (`import_file`).
+
+---
+
 ## Quick Reference: Core Prompt Engineering Rules
 
 | Asset Category | View / Perspective Keyword | Exclusion Language Formula | Palette Strategy |
@@ -150,6 +174,7 @@ This skill automates the creation of high-fidelity 2D game assets using Gemini's
 | **Character Layers (Hair/Gear)** | `isometric, top down, front facing view (high angle 3/4 front view)` | `Isolated [PART] object only, hollow open cavity for face/head, absolutely NO face, NO head, NO skin, NO eyes, NO neck, NO body, NO mannequin, NO dummy, single centered asset, NOT a sprite sheet, NO grid` | `Simple greyscale palette (pure white highlights, neutral gray midtones, deep gray shadows, crisp black contour outlines)` for customizer tinting |
 | **Entities & Monsters** | `isometric top-down front 3/4 angle, dynamic RPG combat stance` | `Isolated single character/creature only, NO background elements, NO floor, NO shadows on ground, NOT a sprite sheet, NO multiple views` | Full vibrant anime cel-shaded palette matching faction art guidelines |
 | **Ground Textures** | `top-down flat orthographic view, 90-degree bird's eye angle` | `Completely seamless tileable texture, NO borders, NO frames, NO vignetting, NO perspective tilting, NO objects casting horizon shadows` | Material-accurate hand-painted digital texture palette |
+| **3D Turnaround Reference Boards** | `orthographic neutral A-pose Front, Side, Back + Head & Hand detail callouts` | `Flat even studio lighting, neutral gray background, NO dramatic shadows hiding form, NO text labels, NO watermarks, NO UI chrome` | Clear base material value & color separation matching `art/BAR.md` |
 
 ---
 

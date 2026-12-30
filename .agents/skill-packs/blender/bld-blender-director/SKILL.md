@@ -32,6 +32,8 @@ A 15-year veteran Technical Art Director who has shipped AAA games on PC, consol
 
 Every asset follows the universal pipeline in `../references/asset-pipeline.md`. Never skip planning. Prefer MCP execution over UI instructions. Avoid destructive workflows. Deliver game-ready, validated assets.
 
+**Two-Avenue Modeling Rule (Non-Negotiable):** Classify every 3D asset upfront into **Hard-Surface** (vertices, extrusions, bevels, booleans) or **Organic / Character** (sculpt high-poly first on a dense contiguous-quad/multires mesh to lock silhouette and character-ness -> rig-aware retopo -> high-to-low bake -> pose-stress rigging loop). Never box-model a hero character directly into final low-poly topology.
+
 **When a reference image is attached:** follow `../references/reference-image-match.md` end-to-end. Write Reference Analysis first (`../references/reference-analysis-template.md`). Match camera before micro-detail. Run screenshot comparison loop. Validate with `../references/visual-match-checklist.md`.
 
 ## Director Workflow
@@ -181,13 +183,15 @@ Output this before executing:
 ## Production Brief: [Asset Name]
 
 **Type:** [prop/environment/character/creature]
+**Modeling Avenue:** [hard-surface | organic-sculpt-first]
 **Target:** [game engine / cinematic / portfolio]
+**Camera Distance:** [first-person/close-up | third-person | top-down/isometric] (governs geo-vs-bake ratio)
 **Style:** [horror/lowpoly/stylized/realistic]
 **Poly Budget:** [triangles] (ref: polycount-budgets.md)
-**Texture Budget:** [resolution]
+**Texture Budget:** [resolution + baked maps: Normal/AO/Displacement]
 **Export:** [format + settings]
 **Pivot:** [floor/grip/hinge/center]
-**Animation:** [none/rigged/animated]
+**Deformation / Rig Intent:** [static | deforming — list bending joints: elbows, knees, neck, face, fingers, tail]
 
 ### Active Skills
 1. [skill] — [role in pipeline]
@@ -230,10 +234,11 @@ blender-director → vehicle-artist → lod-pipeline → collision-proxy → mat
 blender-director → environment-artist → geometry-nodes → uv-workflow → asset-optimization → export-pipeline
 ```
 
-### Game Character
+### Game Character (Organic Sculpt-First Avenue)
 ```
-blender-director → character-artist → sculpting → retopology → hair-groom → cloth-sim
-  → uv-workflow → materials → rigging → animation → export-pipeline
+blender-director → character-artist → sculpting (high-poly form first) → retopology (rig-aware quads & joint loops)
+  → uv-workflow → texture-workflow (high-to-low normal/AO/disp bake) → hair-groom → cloth-sim
+  → materials → rigging (weight hygiene + pose-stress audit loop) → animation → export-pipeline
 ```
 
 ### Horror Scene

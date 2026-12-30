@@ -23,13 +23,17 @@ Production character modeling with animation-ready topology. Anatomy-accurate or
 - Hair card systems or stylized hair
 - Character proportion and stylization
 
-## Workflow
+## Workflow (Organic Sculpt-First + Gridded 8-View Likeness Pipeline)
 
 ```
-Reference → Proportion Blockout → Body Forms → Limb Connection
-    → Facial Features → Edge Loop Planning → Detail Pass
-    → Clothing (separate mesh) → UV Handoff → Rig Handoff
+8-View Body + 8-View Face Concept Board → Proportion Blockout → High-Poly Sculpt
+    → Gridded OpenCV Visual Ruler Loop (render_8view_turnaround + visual_diff_ruler.py)
+    → Holdout View Anti-Overfitting Sign-Off → Rig-Aware Retopology (Edge Loops & Even Joint Quads)
+    → UV Unwrap & High-to-Low Bake (Normal/AO/Disp) → Clothing (Separate Mesh)
+    → Anatomical Limits + Rigging & Automated Pose-Stress Verification
 ```
+
+> **Never box-model organic hero characters directly into final low-poly topology.** Solve silhouette, proportions, and surface character in a high-poly sculpt first (`bld-sculpting`), lock likeness using an **8-view body + 8-view face concept grid** (`render_8view_turnaround()` + `scripts/visual_diff_ruler.py` until facial landmarks hit identical grid cells across all 8 angles and unseen holdout views pass), then retopologize for deformation (`bld-retopology`) and bake high-poly detail down (`bld-texture-workflow`).
 
 ## Proportion Standards
 

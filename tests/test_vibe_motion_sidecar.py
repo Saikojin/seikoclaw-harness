@@ -72,6 +72,91 @@ class TestVibeMotionSidecar:
         assert result["failures"] == []
         assert (tmp_path / "male02_landing.bvh").is_file()
 
+    def test_cyclic_qa_detects_non_cyclic_clip_discontinuity(self, tmp_path):
+        # male02_landing is a one-shot landing, not a closed loop -> --cyclic MUST flag loop_discontinuity
+        proc = subprocess.run(
+            [
+                sys.executable,
+                str(VIBE_CLI),
+                "--example",
+                "male02_landing",
+                "--cyclic",
+                "--out-dir",
+                str(tmp_path),
+            ],
+            capture_output=True,
+            text=True,
+        )
+        assert proc.returncode == 1
+        result = json.loads(proc.stdout)
+        assert result["passed"] is False
+        assert "loop_discontinuity" in result["failures"]
+
+    def test_cyclic_qa_passes_and_trims_duplicate_loop_frame(self, tmp_path):
+        # synthetic_chain is a clean periodic 1.0s @ 12fps loop (13 inclusive frames -> 12 discrete frames when trimmed)
+        proc = subprocess.run(
+            [
+                sys.executable,
+                str(VIBE_CLI),
+                "--example",
+                "synthetic_chain",
+                "--cyclic",
+                "--strict-qa",
+                "--trim-loop-frame",
+                "--out-dir",
+                str(tmp_path / "out"),
+            ],
+            capture_output=True,
+            text=True,
+        )
+        assert proc.returncode == 0, proc.stdout + proc.stderr
+        result = json.loads(proc.stdout)
+        assert result["passed"] is True
+        assert result["failures"] == []
+        assert result["frames"] == 12
+        report = json.loads((tmp_path / "out" / "vibe_report.json").read_text(encoding="utf-8"))
+        assert report["metrics"]["loop_duplicate_end_frame"] is True
+        assert report["metrics"]["bvh_trimmed_loop_frame"] is True
+        assert report["metrics"]["loop_end_to_start_max_degrees"] < 0.05
+
+    def test_strict_qa_flags_joint_snapping(self, tmp_path):
+        src = json.loads((REPO_ROOT / "sidecars" / "vibe-motion" / "examples" / "synthetic_chain.json").read_text(encoding="utf-8"))
+        src["program"]["parts"]["support"] = {
+            "category": "trunk",
+            "joints": ["origin", "crown"],
+            "operator": "rotation",
+            "params": {
+                "space": "parent",
+                "weights": [0.0, 1.0],
+                "pitch": {"initial": 0.0},
+                "roll": {"initial": 0.0},
+                "twist": {
+                    "keys": [0.0, 0.48, 0.52, 1.0],
+                    "values": [0.0, 0.0, 140.0, 140.0],
+                    "interp": "step",
+                },
+            },
+        }
+        cfg_path = tmp_path / "snap_chain.json"
+        cfg_path.write_text(json.dumps(src), encoding="utf-8")
+        proc = subprocess.run(
+            [
+                sys.executable,
+                str(VIBE_CLI),
+                "--config",
+                str(cfg_path),
+                "--strict-qa",
+                "--out-dir",
+                str(tmp_path / "out"),
+            ],
+            capture_output=True,
+            text=True,
+        )
+        assert proc.returncode == 1, proc.stdout + proc.stderr
+        result = json.loads(proc.stdout)
+        assert result["passed"] is False
+        assert "joint_snapping" in result["failures"]
+
 
 class TestGameCgDirectorValidator:
     def test_veo_envelope_passes(self, tmp_path):

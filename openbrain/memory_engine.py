@@ -173,10 +173,237 @@ class MemoryEngine:
             tags=f"mistake,failure,gotcha,{task_id}"
         )
 
-    def get_mistakes(self, query: str = "mistake failure gotcha", n_results: int = 5):
-        """Retrieves past mistake records matching a query."""
-        results = self.retrieve_similar(query, n_results=n_results)
-        return [r for r in results if "mistake" in r.get("metadata", {}).get("tags", "")]
+    def _parse_mistake_fields(self, content: str) -> dict:
+        """Extracts structured task_id, context, error_trace, and hypothesis fields from a mistake record."""
+        task_id = ""
+        context = ""
+        error_trace = ""
+        hypothesis = ""
+        lines = (content or "").splitlines()
+        section = None
+        err_lines = []
+        hyp_lines = []
+        for line in lines:
+            if line.startswith("[MISTAKE RECORD] Task:"):
+                task_id = line.split("Task:", 1)[1].strip()
+                section = None
+            elif line.startswith("Context:"):
+                context = line.split("Context:", 1)[1].strip()
+                section = None
+            elif line.startswith("Error Trace:"):
+                section = "error"
+                rest = line.split("Error Trace:", 1)[1].strip()
+                if rest:
+                    err_lines.append(rest)
+            elif line.startswith("Hypothesis / Resolution:"):
+                section = "hypothesis"
+                rest = line.split("Hypothesis / Resolution:", 1)[1].strip()
+                if rest:
+                    hyp_lines.append(rest)
+            elif section == "error":
+                err_lines.append(line)
+            elif section == "hypothesis":
+                hyp_lines.append(line)
+        error_trace = "\n".join(err_lines).strip()
+        hypothesis = "\n".join(hyp_lines).strip()
+        return {
+            "task_id": task_id,
+            "context": context,
+            "error_trace": error_trace,
+            "hypothesis": hypothesis,
+        }
+
+    def get_mistakes(
+        self,
+        query: str = None,
+        n_results: int = 5,
+        limit: int = None,
+        project_prefix: str = None
+    ):
+        """
+        Retrieves past mistake records.
+        - When `query` is provided, uses semantic search (or SQLite LIKE fallback) filtered to mistake tags.
+        - When `query` is omitted, queries SQLite directly by mistake tags (most recent first),
+          optionally filtered by `project_prefix`.
+        Returns dicts containing both memory keys (id, content, metadata, distance) and parsed
+        structured keys (task_id, context, error_trace, hypothesis).
+        """
+        effective_limit = limit if limit is not None else n_results
+
+        def _enrich(item: dict) -> dict:
+            enriched = dict(item)
+            enriched.update(self._parse_mistake_fields(item.get("content", "")))
+            return enriched
+
+        if query:
+            results = self.retrieve_similar(query, n_results=max(effective_limit * 2, effective_limit))
+            matched = [
+                _enrich(r) for r in results
+                if "mistake" in (r.get("metadata", {}).get("tags", "") or "").lower()
+            ]
+            if project_prefix:
+                p_low = project_prefix.lower()
+                matched = [
+                    r for r in matched
+                    if p_low in (r.get("content", "").lower())
+                    or p_low in (r.get("metadata", {}).get("tags", "").lower())
+                ]
+            if matched:
+                return matched[:effective_limit]
+
+        # Deterministic SQLite tag-based lookup (works reliably even when Chroma is unavailable)
+        conn = sqlite3.connect(self.sqlite_path)
+        cur = conn.cursor()
+        if project_prefix:
+            like_prefix = f"%{project_prefix}%"
+            cur.execute(
+                """
+                SELECT id, content, tier, source, tags
+                FROM memories
+                WHERE tier != 'Archived'
+                  AND (LOWER(tags) LIKE '%mistake%' OR source = 'ExecutionMistakeTracker')
+                  AND (LOWER(content) LIKE LOWER(?) OR LOWER(tags) LIKE LOWER(?))
+                ORDER BY created_at DESC, rowid DESC
+                LIMIT ?
+                """,
+                (like_prefix, like_prefix, effective_limit)
+            )
+        else:
+            cur.execute(
+                """
+                SELECT id, content, tier, source, tags
+                FROM memories
+                WHERE tier != 'Archived'
+                  AND (LOWER(tags) LIKE '%mistake%' OR source = 'ExecutionMistakeTracker')
+                ORDER BY created_at DESC, rowid DESC
+                LIMIT ?
+                """,
+                (effective_limit,)
+            )
+        rows = cur.fetchall()
+        conn.close()
+        return [
+            _enrich({
+                "id": r[0],
+                "content": r[1],
+                "metadata": {"id": r[0], "tier": r[2], "source": r[3], "tags": r[4]},
+                "distance": 0.0
+            })
+            for r in rows
+        ]
+
+    def _ensure_preferences_table(self, conn: sqlite3.Connection):
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS line_preferences (
+                id TEXT PRIMARY KEY,
+                scope TEXT NOT NULL,
+                pref_key TEXT NOT NULL,
+                rule_text TEXT NOT NULL,
+                rationale TEXT DEFAULT '',
+                source_task_id TEXT DEFAULT NULL,
+                decided_by TEXT DEFAULT 'owner',
+                active INTEGER DEFAULT 1,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                UNIQUE(scope, pref_key)
+            )
+        """)
+
+    def save_preference(
+        self,
+        scope: str,
+        pref_key: str,
+        rule_text: str,
+        rationale: str = "",
+        source_task_id: str = None,
+        decided_by: str = "owner",
+        scrub_secrets: bool = True
+    ) -> str:
+        """
+        Upserts a standing owner preference scoped to a factory line, repo, or 'global'.
+        Scrubs secrets at the persistence boundary by default.
+        """
+        scope_clean = (scope or "global").strip().lower()
+        key_clean = (pref_key or "").strip().lower()
+        if not key_clean:
+            raise ValueError("pref_key must not be empty.")
+        if scrub_secrets:
+            rule_text = mask_secrets(rule_text)
+            rationale = mask_secrets(rationale)
+
+        pref_id = str(uuid.uuid4())
+        conn = sqlite3.connect(self.sqlite_path)
+        self._ensure_preferences_table(conn)
+        cur = conn.cursor()
+        cur.execute(
+            """
+            INSERT INTO line_preferences (id, scope, pref_key, rule_text, rationale, source_task_id, decided_by, active)
+            VALUES (?, ?, ?, ?, ?, ?, ?, 1)
+            ON CONFLICT(scope, pref_key) DO UPDATE SET
+                rule_text = excluded.rule_text,
+                rationale = excluded.rationale,
+                source_task_id = excluded.source_task_id,
+                decided_by = excluded.decided_by,
+                active = 1,
+                updated_at = CURRENT_TIMESTAMP
+            """,
+            (pref_id, scope_clean, key_clean, rule_text.strip(), rationale.strip(), source_task_id, decided_by)
+        )
+        cur.execute("SELECT id FROM line_preferences WHERE scope = ? AND pref_key = ?", (scope_clean, key_clean))
+        row = cur.fetchone()
+        conn.commit()
+        conn.close()
+
+        # Also index in Longterm memory for semantic recall
+        self.save_memory(
+            text=f"[OWNER PREFERENCE] Scope: {scope_clean} | Key: {key_clean}\nRule: {rule_text.strip()}\nRationale: {rationale.strip()}",
+            tier="Longterm",
+            source=f"preference:{scope_clean}",
+            tags=f"preference,owner_preference,{scope_clean},{key_clean}",
+            scrub_secrets=scrub_secrets,
+        )
+        return row[0] if row else pref_id
+
+    def get_preferences(self, scope: str = None, include_global: bool = True, active_only: bool = True) -> list:
+        """Retrieves standing owner preferences for a given scope (plus 'global' when include_global=True)."""
+        conn = sqlite3.connect(self.sqlite_path)
+        self._ensure_preferences_table(conn)
+        conn.row_factory = sqlite3.Row
+        cur = conn.cursor()
+
+        clauses = []
+        params = []
+        if active_only:
+            clauses.append("active = 1")
+        if scope:
+            scope_clean = scope.strip().lower()
+            if include_global and scope_clean != "global":
+                clauses.append("scope IN (?, 'global')")
+                params.append(scope_clean)
+            else:
+                clauses.append("scope = ?")
+                params.append(scope_clean)
+
+        where_sql = f"WHERE {' AND '.join(clauses)}" if clauses else ""
+        rows = cur.execute(
+            f"SELECT * FROM line_preferences {where_sql} ORDER BY CASE WHEN scope = 'global' THEN 1 ELSE 0 END, updated_at DESC",
+            params
+        ).fetchall()
+        conn.close()
+        return [dict(r) for r in rows]
+
+    def deactivate_preference(self, scope: str, pref_key: str) -> bool:
+        """Deactivates a standing preference without deleting audit history."""
+        conn = sqlite3.connect(self.sqlite_path)
+        self._ensure_preferences_table(conn)
+        cur = conn.execute(
+            "UPDATE line_preferences SET active = 0, updated_at = CURRENT_TIMESTAMP WHERE scope = ? AND pref_key = ?",
+            (scope.strip().lower(), pref_key.strip().lower())
+        )
+        conn.commit()
+        changed = cur.rowcount > 0
+        conn.close()
+        return changed
 
     def save_asset(self, prompt, style_markers, bias_weight, seed, output_path):
         """Records a generated asset and its parameters."""

@@ -1,0 +1,13 @@
+name: harness-hygiene
+owner: saikojin
+description: Audits always-injected context bloat, duplicate rules, CHECKSUMS.txt drift, and high-severity preflight findings.
+schedule: "0 9 * * *"
+intake_command: "python scripts/intake_harness_hygiene.py --root ."
+playbook: bug-fix
+worker_backend: agy
+fallback_backend: null
+tracker: github
+max_open_prs: 3
+cooldown_hours: 24
+preferences_scope: harness-hygiene
+verify_command: "python scripts/audit_context_bloat.py --fail-on-duplicates --fail-on-stale && python scripts/checksums.py --check"

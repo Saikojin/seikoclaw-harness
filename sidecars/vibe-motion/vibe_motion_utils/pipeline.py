@@ -10,8 +10,19 @@ from .bvh import clip_to_bvh_bytes
 
 REQUIRED = ('skeleton', 'rhythm', 'style', 'program')
 OPTIONAL = ('name', 'description', 'video', 'rigging', 'skinning', 'rig_quality', 'skin_quality', 'export',
-            'skin_constraints')
+            'skin_constraints', 'qa')
 MESH_KEYS = {'rigging', 'skinning', 'rig_quality', 'skin_quality', 'export', 'skin_constraints'}
+
+QA_OPTIONAL = (
+    'cyclic',
+    'strict',
+    'trim_loop_frame',
+    'max_foot_slide_ratio',
+    'max_joint_step_degrees',
+    'max_arm_limit_violation_degrees',
+    'max_capsule_penetration_ratio',
+    'max_loop_seam_degrees',
+)
 
 
 def _json(value):
@@ -78,6 +89,89 @@ def _heading_poles_when_inverted(skeleton, program, world):
         elif op in ('foot_swing', 'contact_path'):
             out.append(key)
     return out
+
+def _evaluate_qa_gates(metrics, leg_length, qa_cfg, warnings):
+    """Evaluate biomechanical motion QA checks (foot slide, joint snap, limits, clipping, loop continuity)."""
+    qa = qa_cfg or {}
+    if qa:
+        _keys(qa, (), QA_OPTIONAL, 'qa')
+    strict = bool(qa.get('strict', False))
+    cyclic = bool(qa.get('cyclic', False))
+
+    max_slide_ratio = float(qa.get('max_foot_slide_ratio', 0.15))
+    max_step_deg = float(qa.get('max_joint_step_degrees', 35.0))
+    max_arm_viol_deg = float(qa.get('max_arm_limit_violation_degrees', 0.5))
+    max_capsule_ratio = float(qa.get('max_capsule_penetration_ratio', 0.01))
+    max_loop_seam_deg = float(qa.get('max_loop_seam_degrees', 5.0))
+
+    max_slide = max(metrics.get('contact_foot_max_speed', {}).values(), default=0.0)
+    slide_ratio = float(max_slide / max(leg_length, 1e-6))
+    max_step = float(metrics.get('max_joint_step_degrees', 0.0))
+    arm_viol = float(metrics.get('arm_limit_max_violation_degrees', 0.0))
+    max_clip = max(metrics.get('capsule_penetration_ratio', {}).values(), default=0.0)
+    loop_seam = float(metrics.get('loop_end_to_start_max_degrees', 0.0))
+    loop_wrap = float(metrics.get('loop_wrap_step_max_degrees', 0.0))
+
+    qa_failures = []
+    if slide_ratio > max_slide_ratio:
+        warnings.append(
+            f'Foot sliding detected during contact ({slide_ratio:.3f} leg/s > {max_slide_ratio:.3f}); '
+            'tighten effector plants or lock plant_orient.'
+        )
+        if strict or 'max_foot_slide_ratio' in qa:
+            qa_failures.append('foot_sliding')
+    if max_step > max_step_deg:
+        warnings.append(
+            f'Joint snapping detected ({max_step:.1f} deg/frame > {max_step_deg:.1f}); '
+            'enable refine.smooth despike_degrees or smooth curves.'
+        )
+        if strict or 'max_joint_step_degrees' in qa:
+            qa_failures.append('joint_snapping')
+    if arm_viol > max_arm_viol_deg:
+        warnings.append(
+            f'Arm anatomical joint limit exceeded ({arm_viol:.2f} deg > {max_arm_viol_deg:.2f}).'
+        )
+        if strict or 'max_arm_limit_violation_degrees' in qa:
+            qa_failures.append('arm_limit_violation')
+    if max_clip > max_capsule_ratio:
+        warnings.append(
+            f'Limb-torso capsule penetration detected ({max_clip:.3f} leg units > {max_capsule_ratio:.3f}); '
+            'enable refine.collision and inspect front view at 0.25x speed.'
+        )
+        if strict or 'max_capsule_penetration_ratio' in qa:
+            qa_failures.append('limb_torso_clipping')
+
+    if cyclic:
+        if loop_seam > max_loop_seam_deg:
+            warnings.append(
+                f'Cyclic loop seam discontinuity ({loop_seam:.2f} deg > {max_loop_seam_deg:.2f}) between first and last frames.'
+            )
+            qa_failures.append('loop_discontinuity')
+        if loop_wrap > max_step_deg:
+            warnings.append(
+                f'Cyclic loop wrap velocity spike ({loop_wrap:.2f} deg > {max_step_deg:.1f}) across frame N-1 -> 0.'
+            )
+            if 'loop_discontinuity' not in qa_failures:
+                qa_failures.append('loop_discontinuity')
+        if metrics.get('loop_duplicate_end_frame') and not qa.get('trim_loop_frame', False):
+            warnings.append(
+                'Cyclic clip includes an identical closing frame (frame N == frame 0). '
+                'For discrete frame playback (BVH / Blender / sprite sheets), enable qa.trim_loop_frame '
+                'or set playback end to N-1 to avoid a 2-frame duplicate hitch.'
+            )
+
+    metrics['qa_summary'] = {
+        'strict': strict,
+        'cyclic': cyclic,
+        'foot_slide_leg_per_s': round(slide_ratio, 4),
+        'max_joint_step_degrees': round(max_step, 3),
+        'arm_limit_max_violation_degrees': round(arm_viol, 3),
+        'max_capsule_penetration_ratio': round(float(max_clip), 4),
+        'loop_end_to_start_max_degrees': round(loop_seam, 3),
+        'loop_wrap_step_max_degrees': round(loop_wrap, 3),
+    }
+    return qa_failures
+
 
 def generate_vibe_motion(*, config, mesh=None):
     """Generate a clip (BVH, joint positions, report) and, with a mesh, rig / skin / GLB / OBJ artifacts.
@@ -146,10 +240,22 @@ def generate_vibe_motion(*, config, mesh=None):
         report['warnings'].append(
             f'Body turns upside down but the bend direction of {inverted} follows only the root heading; '
             'set effector pole_frame to body so knees / elbows keep bending the same way relative to the body.')
+    qa_cfg = config.get('qa') or {}
+    qa_failures = _evaluate_qa_gates(metrics, float(result.blocks.leg_length), qa_cfg, report['warnings'])
+    for code in qa_failures:
+        if code not in metrics['failures']:
+            metrics['failures'].append(code)
+    bvh_clip = clip
+    if qa_cfg.get('trim_loop_frame', False) and clip.num_frames >= 3:
+        from .motion_utils import MotionClip
+        bvh_clip = MotionClip(clip.template, clip.quats[:-1].copy(), clip.trans[:-1].copy(), clip.fps)
+        metrics['bvh_trimmed_loop_frame'] = True
+    else:
+        metrics['bvh_trimmed_loop_frame'] = False
     positions = result.result['positions']
-    artifacts.update(bvh_bytes=clip_to_bvh_bytes(clip), fps=float(clip.fps), joints=positions, clip=clip,
+    artifacts.update(bvh_bytes=clip_to_bvh_bytes(bvh_clip), fps=float(clip.fps), joints=positions, clip=clip,
                      metrics=report['metrics'], warnings=list(report['warnings']), action=report['action'],
-                     frames=clip.num_frames, notes=list(report['warnings']), motion=result)
+                     frames=bvh_clip.num_frames, notes=list(report['warnings']), motion=result)
     if mesh is not None:
         text = config['export']['text']
         if weights is not None:

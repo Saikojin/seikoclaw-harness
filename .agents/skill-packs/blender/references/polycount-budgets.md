@@ -20,6 +20,15 @@ Reference targets for game-ready assets. Adjust per project spec; these are AAA-
 | Crowd | 5,000–10,000 | Distant crowds, impostors |
 | Mobile hero | 15,000–30,000 | Mobile/ Switch targets |
 
+### Camera-Distance Geometry vs. Shader-Map Balance
+How aggressively you strip geometry during retopology depends on typical gameplay camera distance—keep geometry only where silhouette or joint bending breaks, and offload surface detail to baked normal, displacement, and AO maps:
+
+| Camera Distance | Silhouette Geo Retention | Shader-Map Reliance (Normal / AO / Disp) | Target Character Budget |
+|-----------------|--------------------------|------------------------------------------|-------------------------|
+| **First-Person / Close-Up Dialogue** | High (keep dense face, hands, collar, and shoulder edge rings) | Medium-High (2K–4K normal + micro-detail maps) | 35,000–80,000 tris |
+| **Third-Person Action / RPG** | Balanced (clean joint loops at elbows/knees/neck; bake armor/scales/folds) | High (2K normal + AO + roughness carry surface relief) | 15,000–35,000 tris |
+| **Top-Down / Isometric / Mobile** | Aggressive reduction (bold silhouette + minimal clean limb loops) | Very High (1K–2K normal + baked curvature/AO drive readability) | 4,000–15,000 tris |
+
 ## Environment
 
 | Asset | Triangles | Notes |

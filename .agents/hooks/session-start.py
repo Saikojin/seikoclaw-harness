@@ -72,13 +72,43 @@ def query_recent_mistakes(root: str, project_name: str, limit: int = 3) -> list[
             if isinstance(m, dict):
                 ctx = (m.get("context") or "").strip()
                 hyp = (m.get("hypothesis") or "").strip()
-                err = (m.get("error_trace") or "").strip().splitlines()[0] if m.get("error_trace") else ""
-                summary = ctx or err or "Recorded mistake"
+                err_lines = (m.get("error_trace") or "").strip().splitlines()
+                err = err_lines[0] if err_lines else ""
+                content_lines = (m.get("content") or "").strip().splitlines()
+                fallback_line = content_lines[0] if content_lines else ""
+                summary = ctx or err or fallback_line or "Recorded mistake"
                 if hyp:
                     summary = f"{summary} -> {hyp}"
                 lines.append(f"- {summary[:200]}")
         return lines
-    except Exception:
+    except Exception as exc:
+        if os.getenv("SEIKOCLAW_HOOK_DEBUG"):
+            print(f"[session-start] query_recent_mistakes failed: {exc}", file=sys.stderr)
+        return []
+
+
+def query_active_preferences(root: str, project_name: str, limit: int = 5) -> list[str]:
+    try:
+        if root not in sys.path:
+            sys.path.insert(0, root)
+        from openbrain.memory_engine import MemoryEngine
+
+        db_path = os.getenv("OPENBRAIN_DB_PATH")
+        with contextlib.redirect_stdout(io.StringIO()):
+            engine = MemoryEngine(db_path=db_path) if db_path else MemoryEngine()
+            prefs = engine.get_preferences(scope=project_name, include_global=True, active_only=True)
+
+        lines: list[str] = []
+        for p in prefs[:limit]:
+            scope = p.get("scope", "global")
+            key = p.get("pref_key", "")
+            rule = (p.get("rule_text") or "").strip()
+            if rule:
+                lines.append(f"- [{scope}/{key}] {rule[:200]}")
+        return lines
+    except Exception as exc:
+        if os.getenv("SEIKOCLAW_HOOK_DEBUG"):
+            print(f"[session-start] query_active_preferences failed: {exc}", file=sys.stderr)
         return []
 
 
@@ -103,6 +133,10 @@ def main() -> int:
         mistakes = query_recent_mistakes(root, project_name, limit=3)
         if mistakes:
             parts.append("## Recent OpenBrain Mistakes / Gotchas\n" + "\n".join(mistakes))
+
+        prefs = query_active_preferences(root, project_name, limit=5)
+        if prefs:
+            parts.append("## Standing Owner Preferences\n" + "\n".join(prefs))
 
         message = "\n\n".join(parts).strip() or "Session initialized."
         output = {

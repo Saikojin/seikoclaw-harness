@@ -99,6 +99,7 @@ def mock_harness(tmp_path: Path) -> Path:
         "inspect_web_canvas.mjs",
         "promote_correction_check.py",
         "validate_blender_asset.py",
+        "visual_diff_ruler.py",
     ):
         (scripts / name).write_text(f"// {name}\n", encoding="utf-8")
 

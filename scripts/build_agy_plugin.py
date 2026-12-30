@@ -121,6 +121,7 @@ GAMEDEV_PORTABLE_SCRIPTS: Tuple[str, ...] = (
 
 BLENDER_PORTABLE_SCRIPTS: Tuple[str, ...] = (
     "scripts/validate_blender_asset.py",
+    "scripts/visual_diff_ruler.py",
 )
 
 GAMEDEV_REFERENCE_FILES: Tuple[str, ...] = (

@@ -587,5 +587,833 @@ def setup_atmosphere_and_post(sun_softness_deg=5.0, fog_density=0.015, bloom_thr
     scene.view_settings.exposure = 0.1
 ```
 
+---
+
+## 8. Organic Character Pipeline: High-Poly Sculpt -> Rig-Aware Retopo -> Cycles Cage Bake
+
+Use this pipeline for characters, creatures, and complex organic forms—never box/boolean-model a hero character directly into final low-poly topology.
+
+### A. High-Poly Sculpt Preparation (`COL_Sculpt_HighPoly`)
+Fuse organic blockout primitives into a watertight, contiguous-quad high-poly canvas so silhouette, proportions, and surface character can be iterated freely before worrying about game topology:
+
+```python
+import bpy
+
+def prepare_highpoly_sculpt(blockout_objs, name="Sculpt_Hero_HighPoly", voxel_size=0.015, multires_levels=2):
+    """Join organic blockout parts into a high-poly sculpt mesh inside COL_Sculpt_HighPoly."""
+    col = bpy.data.collections.get("COL_Sculpt_HighPoly") or bpy.data.collections.new("COL_Sculpt_HighPoly")
+    if col.name not in bpy.context.scene.collection.children:
+        bpy.context.scene.collection.children.link(col)
+
+    bpy.ops.object.select_all(action="DESELECT")
+    for obj in blockout_objs:
+        obj.select_set(True)
+    bpy.context.view_layer.objects.active = blockout_objs[0]
+    if len(blockout_objs) > 1:
+        bpy.ops.object.join()
+
+    high = bpy.context.active_object
+    high.name = name
+    for c in list(high.users_collection):
+        c.objects.unlink(high)
+    col.objects.link(high)
+
+    bpy.ops.object.transform_apply(location=False, rotation=True, scale=True)
+
+    # Voxel remesh into uniform watertight quads for freeform sculpting
+    high.data.remesh_voxel_size = voxel_size
+    high.data.use_remesh_preserve_volume = True
+    bpy.ops.object.voxel_remesh()
+
+    # Optional Multiresolution stack for secondary/tertiary detail passes
+    if multires_levels > 0:
+        mr = high.modifiers.new(name="Multires", type="MULTIRES")
+        for _ in range(multires_levels):
+            bpy.ops.object.multires_subdivide(modifier=mr.name, mode="CATMULL_CLARK")
+
+    bpy.ops.object.shade_smooth()
+    print(f"[SCULPT_READY] '{high.name}' faces={len(high.data.polygons)} voxel_size={voxel_size}")
+    return high
+```
+
+### B. Rig-Aware Retopology & Shrinkwrap Projection (`COL_Geo_LowPoly`)
+Create the game-ready low-poly mesh knowing upfront it **will be skinned and rigged**, projecting cleanly onto the high-poly sculpt and preserving even-sized quads across deforming joints:
+
+```python
+import bpy
+
+def retopo_and_project(high_obj, name="SM_Hero_LowPoly", target_faces=12000, use_symmetry=True):
+    """Duplicate high-poly sculpt, quad-remesh to target budget, shrinkwrap back, and UV unwrap."""
+    col = bpy.data.collections.get("COL_Geo_LowPoly") or bpy.data.collections.new("COL_Geo_LowPoly")
+    if col.name not in bpy.context.scene.collection.children:
+        bpy.context.scene.collection.children.link(col)
+
+    low = high_obj.copy()
+    low.data = high_obj.data.copy()
+    low.name = name
+    low.modifiers.clear()
+    col.objects.link(low)
+
+    bpy.ops.object.select_all(action="DESELECT")
+    low.select_set(True)
+    bpy.context.view_layer.objects.active = low
+
+    # QuadriFlow produces clean quad-dominant flow; refine elbow/knee/neck/face loops manually or via BMesh
+    bpy.ops.object.quadriflow_remesh(
+        use_mesh_symmetry=use_symmetry,
+        use_preserve_sharp=False,
+        use_preserve_boundary=True,
+        preserve_attributes=False,
+        smooth_normals=True,
+        mode="FACES",
+        target_faces=target_faces,
+    )
+
+    # Project retopo surface tightly back onto high-poly silhouette
+    sw = low.modifiers.new(name="Retopo_Shrinkwrap", type="SHRINKWRAP")
+    sw.target = high_obj
+    sw.wrap_method = "NEAREST_SURFACEPOINT"
+    sw.wrap_mode = "ON_SURFACE"
+    bpy.ops.object.modifier_apply(modifier=sw.name)
+
+    # Unwrap clean UVs for baking (replace with seam-guided unwrap for hero faces)
+    bpy.ops.object.mode_set(mode="EDIT")
+    bpy.ops.mesh.select_all(action="SELECT")
+    bpy.ops.uv.smart_project(angle_limit=1.15192, island_margin=0.02)
+    bpy.ops.object.mode_set(mode="OBJECT")
+    bpy.ops.object.shade_smooth()
+
+    quads = sum(1 for p in low.data.polygons if len(p.vertices) == 4)
+    ratio = quads / max(1, len(low.data.polygons))
+    print(f"[RETOPO_DONE] '{low.name}' polys={len(low.data.polygons)} quad_ratio={ratio:.2%}")
+    return low
+```
+
+### C. Cycles High-to-Low Bake (Normal, AO, Optional Displacement) & PBR Wiring
+Bakes multi-million-poly sculpt detail onto the low-poly mesh so silhouette and surface detail remain near-indistinguishable at a fraction of the polycount:
+
+```python
+import os
+import bpy
+
+def bake_high_to_low(
+    high_obj,
+    low_obj,
+    out_dir,
+    asset_slug="Hero",
+    tex_size=2048,
+    cage_extrusion=0.03,
+    max_ray_distance=0.08,
+    bake_displacement=False,
+):
+    """Bake Tangent Normal, Ambient Occlusion (and optional Displacement) from high_obj -> low_obj."""
+    os.makedirs(out_dir, exist_ok=True)
+    scene = bpy.context.scene
+    prev_engine = scene.render.engine
+    valid_engines = [i.identifier for i in bpy.types.RenderSettings.bl_rna.properties["engine"].enum_items]
+    if "CYCLES" not in valid_engines:
+        raise RuntimeError("Cycles render engine is required for Selected-to-Active baking.")
+
+    scene.render.engine = "CYCLES"
+    scene.cycles.samples = 32
+    scene.render.bake.use_selected_to_active = True
+    scene.render.bake.cage_extrusion = cage_extrusion
+    scene.render.bake.max_ray_distance = max_ray_distance
+    scene.render.bake.margin = 16
+    scene.render.bake.use_clear = True
+
+    # Ensure low_obj has a node-based Principled BSDF material
+    mat = low_obj.active_material or bpy.data.materials.new(name=f"MAT_{asset_slug}_Baked")
+    mat.use_nodes = True
+    if not low_obj.data.materials:
+        low_obj.data.materials.append(mat)
+    nt = mat.node_tree
+    nodes, links = nt.nodes, nt.links
+    bsdf = next(n for n in nodes if n.type == "BSDF_PRINCIPLED")
+
+    def _bake_map(bake_type, suffix, colorspace="Non-Color"):
+        img_name = f"T_{asset_slug}_{suffix}"
+        img = bpy.data.images.new(name=img_name, width=tex_size, height=tex_size, alpha=False)
+        img.colorspace_settings.name = colorspace
+        tex_node = nodes.new("ShaderNodeTexImage")
+        tex_node.image = img
+        nodes.active = tex_node
+
+        bpy.ops.object.select_all(action="DESELECT")
+        high_obj.hide_render = False
+        high_obj.select_set(True)
+        low_obj.select_set(True)
+        bpy.context.view_layer.objects.active = low_obj
+
+        bpy.ops.object.bake(type=bake_type)
+        filepath = os.path.join(out_dir, f"{img_name}.png")
+        img.filepath_raw = filepath
+        img.file_format = "PNG"
+        img.save()
+        return tex_node, filepath
+
+    norm_node, norm_path = _bake_map("NORMAL", "Normal", "Non-Color")
+    ao_node, ao_path = _bake_map("AO", "AO", "Non-Color")
+    disp_path = None
+    if bake_displacement:
+        _, disp_path = _bake_map("EMIT", "Displacement", "Non-Color")  # or Multires bake_type='DISPLACEMENT'
+
+    # Wire Normal map into Principled BSDF
+    norm_map = nodes.new("ShaderNodeNormalMap")
+    norm_map.inputs["Strength"].default_value = 1.0
+    links.new(norm_node.outputs["Color"], norm_map.inputs["Color"])
+    links.new(norm_map.outputs["Normal"], bsdf.inputs["Normal"])
+
+    # Multiply AO subtly into Base Color (keep AO separate for engine ORM packing too)
+    mix_ao = nodes.new("ShaderNodeMix")
+    mix_ao.data_type = "RGBA"
+    mix_ao.blend_type = "MULTIPLY"
+    mix_ao.inputs["Factor"].default_value = 0.45
+    mix_ao.inputs["A"].default_value = tuple(bsdf.inputs["Base Color"].default_value)
+    links.new(ao_node.outputs["Color"], mix_ao.inputs["B"])
+    links.new(mix_ao.outputs["Result"], bsdf.inputs["Base Color"])
+
+    scene.render.engine = prev_engine
+    return {"normal": norm_path, "ao": ao_path, "displacement": disp_path}
+```
+
+---
+
+## 9. Automated Pose-Stress Rigging & Weight-Seam Verification Loop
+
+Never stop at `parent_set(type='ARMATURE_AUTO')`. Clean vertex weights to real-time engine limits (`<=4` influences, normalized), then step the rig through extreme joint bends to detect stretching, pinching, and seam tearing automatically before handing off to animation.
+
+### A. Real-Time Skin Weight Hygiene (`<=4` Influences + Normalize All)
+```python
+import bpy
+
+def clean_skin_weights(mesh_obj, max_influences=4):
+    """Enforce game-engine GPU skinning limits: max 4 bone influences per vertex, normalized to 1.0."""
+    bpy.ops.object.select_all(action="DESELECT")
+    mesh_obj.select_set(True)
+    bpy.context.view_layer.objects.active = mesh_obj
+    bpy.ops.object.mode_set(mode="WEIGHT_PAINT")
+    bpy.ops.object.vertex_group_limit_total(group_select_mode="BONE_DEFORM", limit=max_influences)
+    bpy.ops.object.vertex_group_normalize_all(group_select_mode="BONE_DEFORM", lock_active=False)
+    bpy.ops.object.vertex_group_clean(group_select_mode="BONE_DEFORM", limit=0.001)
+    bpy.ops.object.vertex_group_normalize_all(group_select_mode="BONE_DEFORM", lock_active=False)
+    bpy.ops.object.mode_set(mode="OBJECT")
+```
+
+### B. Multi-Pose Deformation & Seam Stress Auditor (`run_pose_stress_audit`)
+```python
+import bpy
+import math
+import json
+
+# Heuristic bone-name matcher -> test rotations (Euler XYZ degrees) for common joints
+POSE_BATTERY = {
+    "arms_overhead": [
+        (("upperarm", "arm_upper", "shoulder", "upper_arm"), (0, 0, 120)),
+    ],
+    "elbows_knees_bend": [
+        (("forearm", "arm_lower", "lower_arm", "elbow"), (0, 0, 110)),
+        (("shin", "leg_lower", "lower_leg", "calf", "knee"), (110, 0, 0)),
+    ],
+    "deep_crouch": [
+        (("thigh", "leg_upper", "upper_leg"), (-95, 0, 0)),
+        (("shin", "leg_lower", "lower_leg", "calf"), (115, 0, 0)),
+        (("spine",), (25, 0, 0)),
+    ],
+    "torso_neck_twist": [
+        (("spine",), (0, 25, 0)),
+        (("neck", "head"), (15, 35, 0)),
+    ],
+    "jaw_fingers_tail": [
+        (("jaw",), (35, 0, 0)),
+        (("finger", "thumb", "index", "middle", "ring", "pinky", "claw"), (65, 0, 0)),
+        (("tail",), (0, 30, 25)),
+    ],
+}
+
+def _match_bones(arm_obj, keywords):
+    out = []
+    for pb in arm_obj.pose.bones:
+        lname = pb.name.lower()
+        if any(k in lname for k in keywords):
+            out.append(pb)
+    return out
+
+def _dominant_group(mesh_obj, vert_idx):
+    v = mesh_obj.data.vertices[vert_idx]
+    if not v.groups:
+        return "UNSKINNED"
+    best = max(v.groups, key=lambda g: g.weight)
+    return mesh_obj.vertex_groups[best.group].name
+
+def run_pose_stress_audit(mesh_obj, arm_obj, max_stretch_ratio=2.2, min_compress_ratio=0.2):
+    """
+    Steps arm_obj through POSE_BATTERY and measures deformed edge stretch/compression vs rest pose.
+    Returns structured defect report attributing seam/bend issues to specific bones, then restores bind pose.
+    """
+    depsgraph = bpy.context.evaluated_depsgraph_get()
+    # Save original pose transforms & rest edge lengths
+    saved_rots = {pb.name: (pb.rotation_mode, pb.rotation_euler.copy(), pb.rotation_quaternion.copy()) for pb in arm_obj.pose.bones}
+
+    for pb in arm_obj.pose.bones:
+        pb.rotation_mode = "XYZ"
+        pb.rotation_euler = (0.0, 0.0, 0.0)
+    bpy.context.view_layer.update()
+
+    rest_eval = mesh_obj.evaluated_get(depsgraph)
+    rest_mesh = rest_eval.to_mesh()
+    rest_lengths = [
+        (rest_mesh.vertices[e.vertices[0]].co - rest_mesh.vertices[e.vertices[1]].co).length
+        for e in rest_mesh.edges
+    ]
+    edge_verts = [(e.vertices[0], e.vertices[1]) for e in rest_mesh.edges]
+    rest_eval.to_mesh_clear()
+
+    pose_reports = {}
+    all_passed = True
+
+    try:
+        for pose_name, rules in POSE_BATTERY.items():
+            for pb in arm_obj.pose.bones:
+                pb.rotation_euler = (0.0, 0.0, 0.0)
+            posed_bones = []
+            for keywords, deg_xyz in rules:
+                for pb in _match_bones(arm_obj, keywords):
+                    sign = -1.0 if (".r" in pb.name.lower() or pb.name.lower().startswith("r_")) else 1.0
+                    pb.rotation_euler = (
+                        math.radians(deg_xyz[0]),
+                        math.radians(deg_xyz[1] * sign),
+                        math.radians(deg_xyz[2] * sign),
+                    )
+                    posed_bones.append(pb.name)
+
+            bpy.context.view_layer.update()
+            eval_obj = mesh_obj.evaluated_get(depsgraph)
+            dm = eval_obj.to_mesh()
+
+            worst_stretch = 1.0
+            worst_compress = 1.0
+            stretch_hotspots = {}
+            pinch_hotspots = {}
+            collapsed_faces = sum(1 for p in dm.polygons if p.area < 1e-7)
+
+            for idx, (v0, v1) in enumerate(edge_verts):
+                rlen = rest_lengths[idx]
+                if rlen < 1e-5:
+                    continue
+                dlen = (dm.vertices[v0].co - dm.vertices[v1].co).length
+                ratio = dlen / rlen
+                if ratio > worst_stretch:
+                    worst_stretch = ratio
+                if ratio < worst_compress:
+                    worst_compress = ratio
+                if ratio > max_stretch_ratio:
+                    grp = _dominant_group(mesh_obj, v0)
+                    stretch_hotspots[grp] = stretch_hotspots.get(grp, 0) + 1
+                elif ratio < min_compress_ratio:
+                    grp = _dominant_group(mesh_obj, v0)
+                    pinch_hotspots[grp] = pinch_hotspots.get(grp, 0) + 1
+
+            eval_obj.to_mesh_clear()
+            passed = (not stretch_hotspots) and (not pinch_hotspots) and (collapsed_faces == 0)
+            if not passed:
+                all_passed = False
+            pose_reports[pose_name] = {
+                "passed": passed,
+                "posed_bones": len(posed_bones),
+                "worst_stretch_ratio": round(worst_stretch, 3),
+                "worst_compress_ratio": round(worst_compress, 3),
+                "collapsed_faces": collapsed_faces,
+                "stretch_hotspots_by_bone": stretch_hotspots,
+                "pinch_hotspots_by_bone": pinch_hotspots,
+            }
+    finally:
+        # Always restore exact original bind pose
+        for pb in arm_obj.pose.bones:
+            mode, eul, quat = saved_rots[pb.name]
+            pb.rotation_mode = mode
+            pb.rotation_euler = eul
+            pb.rotation_quaternion = quat
+        bpy.context.view_layer.update()
+
+    report = {"status": "PASS" if all_passed else "FAIL", "passed": all_passed, "poses": pose_reports}
+    print(json.dumps(report, indent=2))
+    return report
+```
+
+---
+
+## 10. 6-Panel Hero & Close-Up Inspection Sheet Renderer
+
+A `512px` 4-view full-body thumbnail hides normal-bake seams, facial edge flow, finger weight tearing, and skin texture artifacts. Render a **2×3 (6-panel) stage contact sheet** mixing full-body orthographics with tight close-ups (head/face, hands/joints, back/detail) at every character stage gate (Sculpt, Bake Parity, and Rig/Pose):
+
+```python
+import os
+import math
+import bpy
+import mathutils
+
+def render_6panel_character_sheet(target_obj, out_dir, stage_tag="sculpt", panel_res=512):
+    """
+    Renders 6 diagnostic views into out_dir (Front, Side, Back, Face Close-up, Hand/Joint Close-up, 3/4 Detail).
+    Optionally stitch into a 2x3 PNG sheet using Pillow if available.
+    """
+    os.makedirs(out_dir, exist_ok=True)
+    scene = bpy.context.scene
+    prev_res = (scene.render.resolution_x, scene.render.resolution_y)
+    scene.render.resolution_x = panel_res
+    scene.render.resolution_y = panel_res
+
+    bbox = [target_obj.matrix_world @ mathutils.Vector(c) for c in target_obj.bound_box]
+    min_c = mathutils.Vector((min(c.x for c in bbox), min(c.y for c in bbox), min(c.z for c in bbox)))
+    max_c = mathutils.Vector((max(c.x for c in bbox), max(c.y for c in bbox), max(c.z for c in bbox)))
+    center = (min_c + max_c) * 0.5
+    size = max_c - min_c
+    h = max(size.z, 0.1)
+    w = max(size.x, 0.1)
+
+    # Create temporary inspection camera
+    cam_data = bpy.data.cameras.new(name="CAM_Inspect6P")
+    cam_data.lens = 65.0
+    cam_obj = bpy.data.objects.new(name="CAM_Inspect6P", object_data=cam_data)
+    bpy.context.scene.collection.objects.link(cam_obj)
+    prev_cam = scene.camera
+    scene.camera = cam_obj
+
+    def _aim(cam_pos, aim_target):
+        cam_obj.location = cam_pos
+        direction = mathutils.Vector(aim_target) - mathutils.Vector(cam_pos)
+        cam_obj.rotation_euler = direction.to_track_quat("-Z", "Y").to_euler()
+
+    head_target = mathutils.Vector((center.x, center.y, min_c.z + h * 0.84))
+    hand_target = mathutils.Vector((center.x + w * 0.38, center.y, min_c.z + h * 0.48))
+    dist_full = h * 1.9
+    dist_close = h * 0.55
+
+    shots = [
+        ("01_front_full", center + mathutils.Vector((0, -dist_full, 0)), center),
+        ("02_side_full",  center + mathutils.Vector((dist_full, 0, 0)), center),
+        ("03_back_full",  center + mathutils.Vector((0, dist_full, 0)), center),
+        ("04_head_34",    head_target + mathutils.Vector((dist_close * 0.55, -dist_close * 0.85, dist_close * 0.15)), head_target),
+        ("05_head_front", head_target + mathutils.Vector((0, -dist_close, 0)), head_target),
+        ("06_joint_hand", hand_target + mathutils.Vector((dist_close * 0.4, -dist_close * 0.8, dist_close * 0.1)), hand_target),
+    ]
+
+    rendered_paths = []
+    try:
+        for label, pos, aim in shots:
+            _aim(pos, aim)
+            path = os.path.join(out_dir, f"{stage_tag}_{label}.png")
+            scene.render.filepath = path
+            bpy.ops.render.render(write_still=True)
+            rendered_paths.append(path)
+    finally:
+        scene.camera = prev_cam
+        scene.render.resolution_x, scene.render.resolution_y = prev_res
+        bpy.data.objects.remove(cam_obj, do_unlink=True)
+        bpy.data.cameras.remove(cam_data, do_unlink=True)
+
+    # Assemble 2x3 contact sheet if Pillow is available in Blender Python
+    sheet_path = os.path.join(out_dir, f"{stage_tag}_6panel_sheet.png")
+    try:
+        from PIL import Image
+        sheet = Image.new("RGB", (panel_res * 3, panel_res * 2), (24, 28, 36))
+        for i, p in enumerate(rendered_paths):
+            with Image.open(p) as im:
+                sheet.paste(im.convert("RGB"), ((i % 3) * panel_res, (i // 3) * panel_res))
+        sheet.save(sheet_path)
+        return {"sheet": sheet_path, "panels": rendered_paths}
+    except ImportError:
+        return {"sheet": None, "panels": rendered_paths}
+```
+
+---
+
+## 11. 8-View Body/Face Turnaround & Holdout Camera Rig (ZONA + OpenCV Ruler)
+
+Locks camera position, focal length, resolution, and transparent silhouette matte across rounds so `scripts/visual_diff_ruler.py` can measure exact Silhouette IoU, pixel heatmaps, and multi-angle regressions—plus reserves 3 unseen holdout angles with alternate lighting for final anti-overfitting sign-off.
+
+```python
+import os
+import json
+import math
+import bpy
+import mathutils
+
+def render_8view_turnaround(
+    target_obj,
+    out_dir,
+    focus="body",       # "body" or "face"
+    panel_res=512,
+    lens=65.0,
+    transparent=True,
+    angles=(0, 45, 90, 135, 180, 225, 270, 315),
+):
+    """
+    Renders 8 locked turnaround views (every 45 deg) for full body or close-up face likeness,
+    writes `camera_lock.json` for `scripts/visual_diff_ruler.py --camera-meta`, and stitches a 2x4 sheet.
+    """
+    os.makedirs(out_dir, exist_ok=True)
+    scene = bpy.context.scene
+    prev_res = (scene.render.resolution_x, scene.render.resolution_y)
+    prev_trans = scene.render.film_transparent
+    prev_fmt = scene.render.image_settings.color_mode
+
+    scene.render.resolution_x = panel_res
+    scene.render.resolution_y = panel_res
+    scene.render.film_transparent = transparent
+    scene.render.image_settings.color_mode = "RGBA" if transparent else "RGB"
+
+    bbox = [target_obj.matrix_world @ mathutils.Vector(c) for c in target_obj.bound_box]
+    min_c = mathutils.Vector((min(c.x for c in bbox), min(c.y for c in bbox), min(c.z for c in bbox)))
+    max_c = mathutils.Vector((max(c.x for c in bbox), max(c.y for c in bbox), max(c.z for c in bbox)))
+    center = (min_c + max_c) * 0.5
+    h = max((max_c - min_c).z, 0.1)
+
+    if focus == "face":
+        aim_target = mathutils.Vector((center.x, center.y, min_c.z + h * 0.85))
+        dist = h * 0.48
+    else:
+        aim_target = center
+        dist = h * 1.95
+
+    cam_data = bpy.data.cameras.new(name=f"CAM_Turn8_{focus}")
+    cam_data.lens = lens
+    cam_obj = bpy.data.objects.new(name=f"CAM_Turn8_{focus}", object_data=cam_data)
+    scene.collection.objects.link(cam_obj)
+    prev_cam = scene.camera
+    scene.camera = cam_obj
+
+    rendered = []
+    cam_views = {}
+    try:
+        for deg in angles:
+            rad = math.radians(deg)
+            # 0 deg = front (-Y), rotating counter-clockwise around +Z
+            pos = aim_target + mathutils.Vector((math.sin(rad) * dist, -math.cos(rad) * dist, 0.0))
+            cam_obj.location = pos
+            cam_obj.rotation_euler = (aim_target - pos).to_track_quat("-Z", "Y").to_euler()
+            tag = f"{focus}_{deg:03d}"
+            path = os.path.join(out_dir, f"{tag}.png")
+            scene.render.filepath = path
+            bpy.ops.render.render(write_still=True)
+            rendered.append((tag, path))
+            cam_views[tag] = {"deg": deg, "location": [round(v, 5) for v in pos], "target": [round(v, 5) for v in aim_target]}
+    finally:
+        scene.camera = prev_cam
+        scene.render.resolution_x, scene.render.resolution_y = prev_res
+        scene.render.film_transparent = prev_trans
+        scene.render.image_settings.color_mode = prev_fmt
+        bpy.data.objects.remove(cam_obj, do_unlink=True)
+        bpy.data.cameras.remove(cam_data, do_unlink=True)
+
+    lock_meta = {
+        "focus": focus,
+        "resolution": [panel_res, panel_res],
+        "lens_mm": lens,
+        "transparent": transparent,
+        "views": cam_views,
+    }
+    lock_path = os.path.join(out_dir, f"camera_lock_{focus}.json")
+    with open(lock_path, "w", encoding="utf-8") as f:
+        json.dump(lock_meta, f, indent=2)
+
+    sheet_path = os.path.join(out_dir, f"{focus}_8view_sheet.png")
+    try:
+        from PIL import Image
+        sheet = Image.new("RGB", (panel_res * 4, panel_res * 2), (20, 24, 30))
+        for i, (_, p) in enumerate(rendered):
+            with Image.open(p) as im:
+                sheet.paste(im.convert("RGB"), ((i % 4) * panel_res, (i // 4) * panel_res))
+        sheet.save(sheet_path)
+    except ImportError:
+        sheet_path = None
+
+    return {"sheet": sheet_path, "camera_lock": lock_path, "panels": dict(rendered)}
+
+
+def render_holdout_views(target_obj, out_dir, panel_res=512, lens=50.0):
+    """
+    Renders 3 unseen holdout views (high-3/4, low-3/4, rear-oblique) with temporary raking rim light.
+    NEVER use these views during iterative mesh edits; run only at final sign-off to catch overfitting.
+    """
+    os.makedirs(out_dir, exist_ok=True)
+    scene = bpy.context.scene
+    prev_res = (scene.render.resolution_x, scene.render.resolution_y)
+    scene.render.resolution_x = panel_res
+    scene.render.resolution_y = panel_res
+
+    bbox = [target_obj.matrix_world @ mathutils.Vector(c) for c in target_obj.bound_box]
+    min_c = mathutils.Vector((min(c.x for c in bbox), min(c.y for c in bbox), min(c.z for c in bbox)))
+    max_c = mathutils.Vector((max(c.x for c in bbox), max(c.y for c in bbox), max(c.z for c in bbox)))
+    center = (min_c + max_c) * 0.5
+    h = max((max_c - min_c).z, 0.1)
+    dist = h * 1.9
+
+    cam_data = bpy.data.cameras.new(name="CAM_Holdout")
+    cam_data.lens = lens
+    cam_obj = bpy.data.objects.new(name="CAM_Holdout", object_data=cam_data)
+    scene.collection.objects.link(cam_obj)
+    prev_cam = scene.camera
+    scene.camera = cam_obj
+
+    # Temporary raking rim light to expose surface dents/seams hidden under flat key lighting
+    lgt_data = bpy.data.lights.new(name="LGT_Holdout_Rim", type="AREA")
+    lgt_data.energy = 180.0
+    lgt_obj = bpy.data.objects.new(name="LGT_Holdout_Rim", object_data=lgt_data)
+    scene.collection.objects.link(lgt_obj)
+    lgt_obj.location = center + mathutils.Vector((-dist * 0.8, dist * 0.7, h * 0.8))
+    lgt_obj.rotation_euler = (center - lgt_obj.location).to_track_quat("-Z", "Y").to_euler()
+
+    shots = [
+        ("holdout_high_34", center + mathutils.Vector((dist * 0.65, -dist * 0.65, dist * 0.48))),
+        ("holdout_low_34",  center + mathutils.Vector((-dist * 0.68, -dist * 0.62, -dist * 0.22))),
+        ("holdout_rear_oblique", center + mathutils.Vector((-dist * 0.55, dist * 0.78, dist * 0.25))),
+    ]
+    paths = []
+    try:
+        for name, pos in shots:
+            cam_obj.location = pos
+            cam_obj.rotation_euler = (center - pos).to_track_quat("-Z", "Y").to_euler()
+            path = os.path.join(out_dir, f"{name}.png")
+            scene.render.filepath = path
+            bpy.ops.render.render(write_still=True)
+            paths.append(path)
+    finally:
+        scene.camera = prev_cam
+        scene.render.resolution_x, scene.render.resolution_y = prev_res
+        bpy.data.objects.remove(cam_obj, do_unlink=True)
+        bpy.data.cameras.remove(cam_data, do_unlink=True)
+        bpy.data.objects.remove(lgt_obj, do_unlink=True)
+        bpy.data.lights.remove(lgt_data, do_unlink=True)
+
+    return {"holdout_panels": paths}
+```
+
+---
+
+## 12. Anatomical Joint Rotation Limits (`apply_anatomical_joint_limits`)
+
+Attach local `LIMIT_ROTATION` constraints before generating any AI keyframes so wrists cannot twist grotesquely and elbows/knees cannot hyper-extend backwards.
+
+```python
+import math
+import bpy
+
+# Human anatomical local-space rotation bounds (min_deg, max_deg) per axis (X=pitch/flex, Y=twist, Z=roll/abduct)
+HUMANOID_JOINT_LIMITS_DEG = {
+    ("hand", "wrist"): ((-70, 70), (-20, 20), (-20, 35)),
+    ("forearm", "lower_arm", "arm_lower", "elbow"): ((0, 145), (-80, 80), (-5, 5)),
+    ("upperarm", "upper_arm", "arm_upper"): ((-60, 165), (-70, 90), (-40, 130)),
+    ("neck",): ((-40, 50), (-65, 65), (-35, 35)),
+    ("head",): ((-35, 45), (-70, 70), (-30, 30)),
+    ("spine", "chest"): ((-30, 45), (-35, 35), (-25, 25)),
+    ("thigh", "upper_leg", "leg_upper"): ((-120, 30), (-45, 45), (-45, 20)),
+    ("shin", "lower_leg", "leg_lower", "calf", "knee"): ((0, 140), (-10, 10), (-5, 5)),
+    ("foot", "ankle"): ((-45, 25), (-20, 20), (-25, 25)),
+}
+
+def apply_anatomical_joint_limits(arm_obj, overwrite=True):
+    """Attach LOCAL LIMIT_ROTATION constraints with real human bounds to matched humanoid pose bones."""
+    applied = []
+    for pb in arm_obj.pose.bones:
+        lname = pb.name.lower()
+        matched_bounds = None
+        for keywords, bounds in HUMANOID_JOINT_LIMITS_DEG.items():
+            if any(k in lname for k in keywords):
+                matched_bounds = bounds
+                break
+        if matched_bounds is None:
+            continue
+
+        con = next((c for c in pb.constraints if c.type == "LIMIT_ROTATION" and c.name == "AnatomicalLimit"), None)
+        if con is None:
+            con = pb.constraints.new(type="LIMIT_ROTATION")
+            con.name = "AnatomicalLimit"
+        elif not overwrite:
+            continue
+
+        con.owner_space = "LOCAL"
+        con.use_transform_limit = True
+        (x0, x1), (y0, y1), (z0, z1) = matched_bounds
+        con.use_limit_x, con.min_x, con.max_x = True, math.radians(x0), math.radians(x1)
+        con.use_limit_y, con.min_y, con.max_y = True, math.radians(y0), math.radians(y1)
+        con.use_limit_z, con.min_z, con.max_z = True, math.radians(z0), math.radians(z1)
+        applied.append(pb.name)
+    return {"constrained_bones": applied, "count": len(applied)}
+```
+
+---
+
+## 13. Automated Animation QA (`audit_animation_clip`) & Front-View 0.25x Clipping Strip
+
+Deterministically audits an animated armature for **foot sliding**, **joint snapping**, **loop continuity**, and the **duplicate first/last loop-frame hitch**, then renders a dense front + 3/4-front motion contact sheet (0.25x-equivalent inspection) to expose arm-through-torso clipping invisible from side views.
+
+```python
+import os
+import json
+import math
+import bpy
+import mathutils
+
+def audit_animation_clip(
+    arm_obj,
+    cyclic=True,
+    ground_z_threshold=0.04,
+    max_foot_slide_m=0.015,
+    max_joint_step_deg=35.0,
+    max_loop_seam_deg=5.0,
+):
+    """
+    Steps through scene.frame_start..scene.frame_end and checks:
+      1. Foot sliding (horizontal XY travel while foot/toe bone Z <= ground_z_threshold)
+      2. Joint snapping (per-frame quaternion delta > max_joint_step_deg)
+      3. Cyclic loop continuity + duplicate first/last frame detection (2-frame stutter pitfall)
+    """
+    scene = bpy.context.scene
+    f_start, f_end = scene.frame_start, scene.frame_end
+    orig_frame = scene.frame_current
+
+    foot_bones = [pb.name for pb in arm_obj.pose.bones if any(k in pb.name.lower() for k in ("foot", "toe", "ankle"))]
+    bone_names = [pb.name for pb in arm_obj.pose.bones]
+
+    quats_by_frame = []
+    feet_by_frame = []
+    try:
+        for f in range(f_start, f_end + 1):
+            scene.frame_set(f)
+            bpy.context.view_layer.update()
+            quats_by_frame.append({b: arm_obj.pose.bones[b].matrix_basis.to_quaternion().normalized() for b in bone_names})
+            feet_by_frame.append({b: (arm_obj.matrix_world @ arm_obj.pose.bones[b].head).copy() for b in foot_bones})
+    finally:
+        scene.frame_set(orig_frame)
+
+    max_slide = 0.0
+    slide_frames = []
+    max_snap = 0.0
+    snap_events = []
+
+    for i in range(1, len(quats_by_frame)):
+        frame_num = f_start + i
+        for b in foot_bones:
+            p0, p1 = feet_by_frame[i - 1][b], feet_by_frame[i][b]
+            if p0.z <= ground_z_threshold and p1.z <= ground_z_threshold:
+                xy = math.hypot(p1.x - p0.x, p1.y - p0.y)
+                if xy > max_slide:
+                    max_slide = xy
+                if xy > max_foot_slide_m:
+                    slide_frames.append({"frame": frame_num, "bone": b, "slide_m": round(xy, 4)})
+        for b in bone_names:
+            q0, q1 = quats_by_frame[i - 1][b], quats_by_frame[i][b]
+            dot = min(1.0, abs(q0.dot(q1)))
+            deg = math.degrees(2.0 * math.acos(dot))
+            if deg > max_snap:
+                max_snap = deg
+            if deg > max_joint_step_deg:
+                snap_events.append({"frame": frame_num, "bone": b, "step_deg": round(deg, 2)})
+
+    loop_seam_deg = 0.0
+    duplicate_end_frame = False
+    failures = []
+    if slide_frames:
+        failures.append("foot_sliding")
+    if snap_events:
+        failures.append("joint_snapping")
+
+    if cyclic and len(quats_by_frame) >= 3:
+        # Compare last playback frame -> first playback frame
+        seam_deltas = [
+            math.degrees(2.0 * math.acos(min(1.0, abs(quats_by_frame[-1][b].dot(quats_by_frame[0][b])))))
+            for b in bone_names
+        ]
+        loop_seam_deg = max(seam_deltas) if seam_deltas else 0.0
+        # If frame_end pose is identical to frame_start, playback plays the same pose twice in a row!
+        if loop_seam_deg < 0.05:
+            duplicate_end_frame = True
+            failures.append("duplicate_loop_end_frame")
+        elif loop_seam_deg > max(max_loop_seam_deg, max_joint_step_deg):
+            failures.append("loop_discontinuity")
+
+    report = {
+        "status": "PASS" if not failures else "FAIL",
+        "passed": len(failures) == 0,
+        "frame_range": [f_start, f_end],
+        "cyclic": cyclic,
+        "failures": failures,
+        "max_foot_slide_m": round(max_slide, 4),
+        "max_joint_step_deg": round(max_snap, 2),
+        "loop_wrap_deg": round(loop_seam_deg, 2),
+        "duplicate_end_frame": duplicate_end_frame,
+        "slide_events": slide_frames[:10],
+        "snap_events": snap_events[:10],
+    }
+    print(json.dumps(report, indent=2))
+    return report
+
+
+def render_front_motion_strip(target_obj, out_dir, steps=16, view="front", panel_res=320):
+    """
+    Renders a dense 4x4 (0.25x-equivalent) front or 3/4-front motion contact sheet across
+    scene.frame_start..scene.frame_end to catch arm-through-torso clipping invisible in side views.
+    """
+    os.makedirs(out_dir, exist_ok=True)
+    scene = bpy.context.scene
+    f_start, f_end = scene.frame_start, scene.frame_end
+    orig_frame = scene.frame_current
+    prev_res = (scene.render.resolution_x, scene.render.resolution_y)
+    scene.render.resolution_x = panel_res
+    scene.render.resolution_y = panel_res
+
+    bbox = [target_obj.matrix_world @ mathutils.Vector(c) for c in target_obj.bound_box]
+    min_c = mathutils.Vector((min(c.x for c in bbox), min(c.y for c in bbox), min(c.z for c in bbox)))
+    max_c = mathutils.Vector((max(c.x for c in bbox), max(c.y for c in bbox), max(c.z for c in bbox)))
+    center = (min_c + max_c) * 0.5
+    h = max((max_c - min_c).z, 0.1)
+    dist = h * 1.95
+    rad = math.radians(0.0 if view == "front" else 35.0)
+    cam_pos = center + mathutils.Vector((math.sin(rad) * dist, -math.cos(rad) * dist, 0.0))
+
+    cam_data = bpy.data.cameras.new(name=f"CAM_Motion_{view}")
+    cam_data.lens = 65.0
+    cam_obj = bpy.data.objects.new(name=f"CAM_Motion_{view}", object_data=cam_data)
+    scene.collection.objects.link(cam_obj)
+    cam_obj.location = cam_pos
+    cam_obj.rotation_euler = (center - cam_pos).to_track_quat("-Z", "Y").to_euler()
+    prev_cam = scene.camera
+    scene.camera = cam_obj
+
+    frames = [f_start + (f_end - f_start) * (i / max(steps - 1, 1)) for i in range(steps)]
+    rendered = []
+    try:
+        for idx, f_val in enumerate(frames):
+            f_int = int(math.floor(f_val))
+            scene.frame_set(f_int, subframe=f_val - f_int)
+            path = os.path.join(out_dir, f"motion_{view}_{idx:02d}.png")
+            scene.render.filepath = path
+            bpy.ops.render.render(write_still=True)
+            rendered.append(path)
+    finally:
+        scene.frame_set(orig_frame)
+        scene.camera = prev_cam
+        scene.render.resolution_x, scene.render.resolution_y = prev_res
+        bpy.data.objects.remove(cam_obj, do_unlink=True)
+        bpy.data.cameras.remove(cam_data, do_unlink=True)
+
+    sheet_path = os.path.join(out_dir, f"motion_{view}_strip.png")
+    try:
+        from PIL import Image
+        cols = 4
+        rows = int(math.ceil(len(rendered) / cols))
+        sheet = Image.new("RGB", (panel_res * cols, panel_res * rows), (20, 24, 30))
+        for i, p in enumerate(rendered):
+            with Image.open(p) as im:
+                sheet.paste(im.convert("RGB"), ((i % cols) * panel_res, (i // cols) * panel_res))
+        sheet.save(sheet_path)
+    except ImportError:
+        sheet_path = None
+    return {"sheet": sheet_path, "panels": rendered}
+```
+
+
 
 

@@ -17,20 +17,22 @@ High-frequency surface detail pass. Know when to sculpt vs model vs bake.
 
 ## When to Sculpt
 
-| Sculpt | Don't Sculpt |
-|--------|--------------|
-| Organic wrinkles, pores | Hard surface panel lines |
-| Creature skin detail | Modular kit pieces |
-| Damage, wear, dents | Anything needing clean UVs directly |
-| Character likeness refinement | Lowpoly style assets |
-| Hero asset micro-detail | Background props |
+| Sculpt First (High-Poly -> Retopo + Bake) | Hard-Surface Model Instead |
+|-------------------------------------------|----------------------------|
+| Characters, creatures, faces, organic silhouettes (even if final target is stylized or low-poly) | Hard surface panel lines, crisp mechanical edges |
+| Organic wrinkles, scales, pores, cloth folds | Modular architectural kit pieces |
+| Damage, wear, dents on hero organic/stone props | Rigid primitives with exact dimensional tolerances |
+| Character likeness & silhouette iteration against reference boards | Background filler props |
 
 ## Workflow
 
 ```
-Base Mesh → Multires or Dyntopo → Primary Forms → Secondary Detail
-    → Tertiary/Micro → Bake Maps → Retopology (if game asset)
+Reference Board → Organic Blockout (Primitives/Metaballs) → Voxel Remesh / Multires (High-Poly)
+    → Primary Silhouette → Secondary Muscle/Form → Tertiary/Micro Detail
+    → 6-Panel Sculpt Gate → Rig-Aware Retopology → High-to-Low Bake (Normal/AO/Disp)
 ```
+
+> **Key Principle:** Sculpting is where silhouette, proportions, and "character-ness" are solved freely on a high-poly contiguous-quad mesh (hundreds of thousands to millions of polygons) without fighting final topology. Do **not** skip sculpting and try to extrude/boolean a character directly into low-poly game topology; it is far easier to tune forms in geometry and bake down than to paint normal/displacement maps from scratch.
 
 ## Dyntopo vs Multiresolution
 
@@ -113,18 +115,17 @@ Before retopo handoff provide:
 ## Constraints
 
 ### MUST DO
-- Start from clean base mesh with good topology
-- Work largest to smallest detail
-- Duplicate before sculpt destructive changes
-- Bake detail for game assets
-- Match detail level to camera distance
+- Sculpt high-poly form & silhouette freely before worrying about final game topology
+- Work largest to smallest detail (primary silhouette -> secondary forms -> tertiary texture)
+- Keep high-poly sculpt non-destructively in `COL_Sculpt_HighPoly` (see `bpy_recipes.md` Section 8A)
+- Pass 6-panel sculpt visual check against reference boards before retopo
+- Match bake vs. geometry retention to gameplay camera distance
 
 ### MUST NOT DO
-- Sculpt lowpoly-style assets
-- Skip retopology for animated game characters
-- Subdivide entire mesh to level 6+ uniformly
-- Leave dyntopo mesh as final game asset
-- Sculpt without reference
+- Try to hard-surface box-model organic hero characters directly into final low-poly topology
+- Skip retopology + baking for animated game characters
+- Leave raw voxel/dyntopo high-poly mesh as final game asset
+- Sculpt without multi-view reference boards
 
 ## Reference Guide
 

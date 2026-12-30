@@ -165,6 +165,16 @@ def motion_metrics(rig, blocks, result) -> dict[str, Any]:
         sliding[key] = float(speed[both].max()) if both.any() else 0.
     dots = np.abs(np.sum(result['quats'][1:]*result['quats'][:-1], axis=-1))
     angles = 2*np.arccos(np.clip(dots, 0., 1.))
+    if len(result['quats']) >= 2:
+        seam_dots = np.abs(np.sum(result['quats'][-1]*result['quats'][0], axis=-1))
+        loop_seam_deg = float(np.rad2deg(2*np.arccos(np.clip(seam_dots, 0., 1.))).max())
+    else:
+        loop_seam_deg = 0.
+    if len(result['quats']) >= 3:
+        wrap_dots = np.abs(np.sum(result['quats'][-2]*result['quats'][0], axis=-1))
+        loop_wrap_deg = float(np.rad2deg(2*np.arccos(np.clip(wrap_dots, 0., 1.))).max())
+    else:
+        loop_wrap_deg = loop_seam_deg
     return {'bone_length_max_error': bone_error, 'foot_target_max_error': foot_error,
             'contact_foot_max_speed': sliding, 'controlled_contact_parts': list(tracks.feet),
             'ik_max_residual': {k: float(v.max()) for k, v in result['residuals'].items()},
@@ -175,6 +185,9 @@ def motion_metrics(rig, blocks, result) -> dict[str, Any]:
             'arm_solver_failed_samples': sum(int((~c['solver_success']).sum()) for c in result['arm_constraints'].values()),
             'max_joint_step_degrees': float(np.rad2deg(angles.max())) if len(angles) else 0.,
             'max_joint_speed_degrees_per_second': float(np.max(np.rad2deg(angles)/np.diff(times)[:, None])) if len(angles) else 0.,
+            'loop_end_to_start_max_degrees': loop_seam_deg,
+            'loop_wrap_step_max_degrees': loop_wrap_deg,
+            'loop_duplicate_end_frame': bool(len(result['quats']) >= 3 and loop_seam_deg < 0.05),
             'root_endpoint_error': float(np.linalg.norm(pos[-1, blocks.root]-result['root']['position'][-1])),
             'joint_min_y': float(pos[:, rig.joints, 1].min()),
             'finite': bool(all(np.isfinite(result[k]).all() for k in ('quats', 'translations', 'positions')))}

@@ -31,6 +31,10 @@ from openbrain.history_sync import (
     DecisionTrailAdapter,
     extract_reflection_markers,
 )
+from openbrain.outcomes import OutcomeTracker, format_metrics_report, VALID_OUTCOMES
+from openbrain.factory_lines import discover_factory_lines, load_factory_line, LineRunner
+from openbrain.worker_adapter import ResilientWorkerRouter, AgyWorkerAdapter
+from openbrain.github_tracker import GitHubTracker, PRAutoFixer, resolve_gh_binary
 
 def validate_command_safety(command: str) -> tuple:
     """Validates a command against dangerous regex patterns in .agents/hooks/dangerous-patterns.txt."""
@@ -169,6 +173,7 @@ class SeikoClaw:
         self.chroma_path = chroma_path
         self.vault = Vault(resolved_db)
         self.usage = UsageMonitor(resolved_db)
+        self.outcomes = OutcomeTracker(resolved_db)
         self.memory = MemoryEngine(resolved_db, chroma_path)
         self.gater = SkillGater()
         self.graph = TaskGraph(resolved_db)
@@ -728,14 +733,24 @@ class SeikoClaw:
             self.memory.update_kanban(project, task_id, status)
             print(f"[SUCCESS] Updated {task_id} to {status}")
 
-    def loop_until_goal(self, goal, max_turns=5, mode="simulate", worker_id="loop-worker"):
+    def loop_until_goal(
+        self,
+        goal,
+        max_turns=5,
+        mode="simulate",
+        worker_id="loop-worker",
+        worker_backend=None,
+        fallback_backend=None,
+        dry_run=False,
+    ):
         """
         Autonomous loop for SeikoClaw.
         - 'simulate': Context estimation & handoff benchmark loop.
-        - 'dag': Live DAG task pump that claims and executes ready frontier tasks.
+        - 'dag': Live DAG task pump that claims and executes ready frontier tasks
+          using task-configured or CLI-selected coding-agent backends (`agy`, `claude`, `codex`, `shell`).
         """
         budget = IterationBudget(max_turns=max_turns)
-        print(f"[SeikoClaw] Starting autonomous loop (mode={mode}) for goal: {goal}")
+        print(f"[SeikoClaw] Starting autonomous loop (mode={mode}, backend={worker_backend or 'auto'}) for goal: {goal}")
         
         while not budget.is_exhausted():
             print(f"\n--- Turn {budget.current_turns + 1} ---")
@@ -789,17 +804,71 @@ class SeikoClaw:
                 task_id = claimed["id"]
                 task_title = claimed["title"]
                 meta = claimed.get("gate_metadata", {})
-                cmd = meta.get("command") or f"echo 'Executing DAG task {task_id}: {task_title}'"
-                
-                print(f"[DAG ACTION] Claimed: {task_id} - {task_title}")
-                res = self.run_task(task_title, cmd)
-                if "SUCCESS" in res:
-                    # Update status to closed
+                effective_backend = worker_backend or meta.get("worker_backend") or "shell"
+                effective_fallback = fallback_backend or meta.get("fallback_backend")
+
+                print(f"[DAG ACTION] Claimed: {task_id} - {task_title} (backend={effective_backend})")
+                if effective_backend == "shell":
+                    cmd = meta.get("command")
+                    if not cmd:
+                        print(f"[DAG SKIP] Task {task_id} uses 'shell' backend without gate_metadata['command']; refusing no-op execution.")
+                        self.watchdog.record_action("worker:shell", task_id, "Missing explicit shell command", success=False)
+                        succeeded = False
+                    else:
+                        res = self.run_task(task_title, cmd)
+                        succeeded = "SUCCESS" in res
+                else:
+                    prefs = self.memory.get_preferences(
+                        scope=claimed.get("line_name") or "global",
+                        include_global=True,
+                        active_only=True,
+                    )
+                    router = ResilientWorkerRouter(
+                        primary=effective_backend,
+                        fallback=effective_fallback,
+                        safety_validator=validate_command_safety,
+                    )
+                    wres = router.run_task(
+                        task_id=task_id,
+                        title=task_title,
+                        description=claimed.get("description", ""),
+                        verify_command=meta.get("verify_command"),
+                        preferences=prefs,
+                        dry_run=dry_run,
+                        shell_command=meta.get("command"),
+                    )
+                    self.watchdog.record_action(
+                        action_type=f"worker:{wres.backend}",
+                        target=task_id,
+                        result_snippet=(wres.stderr or wres.stdout)[:200],
+                        success=wres.ok,
+                    )
+                    succeeded = wres.ok
+                    if wres.used_fallback:
+                        print(f"[DAG FALLBACK] Switched to '{wres.backend}': {wres.fallback_reason}")
+
+                    # Verify before closing when task specifies verify_command
+                    verify_cmd = meta.get("verify_command")
+                    if succeeded and not dry_run and verify_cmd:
+                        is_safe_v, v_why = validate_command_safety(verify_cmd)
+                        if not is_safe_v:
+                            print(f"[DAG BLOCKED] Verification command blocked: {v_why}")
+                            succeeded = False
+                        else:
+                            vproc = subprocess.run(verify_cmd, shell=True, capture_output=True, text=True)
+                            succeeded = (vproc.returncode == 0)
+                            if not succeeded:
+                                print(f"[DAG VERIFY FAIL] Task {task_id} failed verification (exit {vproc.returncode}).")
+
+                if succeeded and not dry_run:
                     self.graph.close_task(task_id)
                     print(f"[DAG SUCCESS] Task {task_id} marked as closed.")
+                elif dry_run:
+                    self.graph.update_status(task_id, "open")
+                    print(f"[DAG DRY-RUN] Task {task_id} returned to open pool after preview.")
                 else:
                     self.graph.update_status(task_id, "open")
-                    print(f"[DAG RETRY] Task {task_id} command failed; returned to open pool.")
+                    print(f"[DAG RETRY] Task {task_id} failed; returned to open pool.")
             else:
                 # Simulation Mode
                 if "complete" in goal.lower():
@@ -1082,7 +1151,7 @@ def main():
         "reflect", "wiki-sync", "kanban", "loop", "recap", "gate-skill", "skill",
         "ready", "claim", "task", "dep", "wisp", "gate", "health", "sync-tasks", "vault",
         "sync-history", "history-sync", "capture", "export-skills", "eval-skills", "import-skills",
-        "preflight", "build-agy-plugin"
+        "preflight", "build-agy-plugin", "audit-context", "metrics", "line", "pr-fix"
     ])
     parser.add_argument("--task", type=str, help="Task ID or target")
     parser.add_argument("--skill", type=str, help="Skill name or file to test/gate")
@@ -1177,6 +1246,48 @@ def main():
     parser.add_argument("--reflect", action="store_true", help="Trigger skill reflection during capture")
     parser.add_argument("--trajectory", type=str, help="Path to trajectory text file for reflect")
     parser.add_argument("--cleanup", action="store_true", help="Delete --trajectory file after reflection")
+
+    # Software Factory (Context Bloat, Outcome Metrics, Lines, Preferences, Worker Routing, GitHub PR-Fix) flags
+    parser.add_argument("--check-plugins", action="store_true", help="Scan installed Antigravity plugin rules during audit-context")
+    parser.add_argument("--plugins-dir", type=str, default=None, help="Override plugins directory during audit-context")
+    parser.add_argument("--max-tokens", type=int, default=6000, help="Token budget threshold for audit-context")
+    parser.add_argument("--fail-on-duplicates", action="store_true", help="Exit 1 on duplicate rule files during audit-context")
+    parser.add_argument("--fail-on-stale", action="store_true", help="Exit 1 on stale referenced paths during audit-context")
+    parser.add_argument("--fail-on-budget", action="store_true", help="Exit 1 if context tokens exceed --max-tokens during audit-context")
+
+    parser.add_argument("--record", action="store_true", help="Record a job/PR outcome via metrics")
+    parser.add_argument("--outcome", type=str, choices=list(VALID_OUTCOMES), help="Outcome classification for metrics --record")
+    parser.add_argument("--line", type=str, help="Factory line name for line / metrics / task")
+    parser.add_argument("--lines-dir", type=str, default=".seikoclaw/lines", help="Directory containing declarative factory line YAML/JSON files")
+    parser.add_argument("--list", dest="list_items", action="store_true", help="List available factory lines")
+    parser.add_argument("--run", dest="run_line", action="store_true", help="Execute intake cycle for a factory line")
+    parser.add_argument("--execute", action="store_true", help="Also dispatch worker backend on newly created line tasks")
+    parser.add_argument("--prefs", action="store_true", help="List active standing owner preferences for a line/scope")
+    parser.add_argument("--set-pref", type=str, help="Persist standing owner preference as KEY=RULE_TEXT")
+    parser.add_argument("--pr-url", type=str, default=None, help="Pull request URL for metrics or task closure")
+    parser.add_argument("--tokens", type=int, default=0, help="Token count for metrics --record")
+    parser.add_argument("--escalations", type=int, default=0, help="Human escalation count for metrics --record")
+    parser.add_argument("--auto-fix-passes", type=int, default=0, help="Automated review-bot fix passes for metrics --record")
+    parser.add_argument("--days", type=int, default=None, help="Lookback window in days for metrics")
+
+    parser.add_argument("--fingerprint", type=str, default=None, help="Explicit problem fingerprint for deduplicated task creation")
+    parser.add_argument("--close-reason", type=str, default=None, help="Explicit closure reason (completed, no_change, duplicate, not_reproducible, already_fixed, wontfix)")
+    parser.add_argument("--request-decision", action="store_true", help="Attach a structured Question/Pick/Why escalation to a task human gate")
+    parser.add_argument("--resolve-decision", action="store_true", help="Resolve a pending task human decision and persist preference")
+    parser.add_argument("--question", type=str, default="", help="Decision question for --request-decision")
+    parser.add_argument("--pick", type=str, default="", help="Recommended pick for --request-decision")
+    parser.add_argument("--rationale", type=str, default="", help="Rationale for --request-decision or --set-pref")
+    parser.add_argument("--scope", type=str, default=None, help="Preference scope (line name, repo name, or global)")
+    parser.add_argument("--pref-key", type=str, default=None, help="Short stable preference key (e.g. no-backfills)")
+    parser.add_argument("--decision", type=str, default="", help="Owner decision text for --resolve-decision")
+    parser.add_argument("--no-persist-pref", action="store_true", help="Do not persist decision as a standing preference")
+
+    parser.add_argument("--worker-backend", type=str, default=None, help="Coding worker backend (agy, claude, codex, shell)")
+    parser.add_argument("--fallback-backend", type=str, default=None, help="Fallback coding worker backend on outage/failure")
+    parser.add_argument("--pr", type=int, default=None, help="GitHub pull request number for pr-fix")
+    parser.add_argument("--repo", type=str, default=None, help="GitHub owner/repo slug for pr-fix")
+    parser.add_argument("--max-passes", type=int, default=2, help="Maximum automated fix passes for pr-fix (hard-capped)")
+    parser.add_argument("--post-comment", action="store_true", help="Post automated fix status comment on GitHub PR")
     
     args = parser.parse_args()
     claw = SeikoClaw(config_path=args.config, brain_dir=args.brain_dir)
@@ -1194,17 +1305,45 @@ def main():
             print(f"[FAILED] Could not claim task {args.task}. Ensure task exists and is open.")
     elif args.action == "task":
         if args.title:
-            tid = claw.graph.create_task(
-                title=args.title,
-                description=args.desc,
-                priority=args.priority,
-                parent_id=args.parent,
-                gate_type=args.gate_type,
-                task_id=args.task,
-                playbook=args.playbook
-            )
-            print(f"[SUCCESS] Created task: {tid} - {args.title}" + (f" [Playbook: {args.playbook}]" if args.playbook else ""))
-            claw.graph.sync_to_file("task.md")
+            if args.fingerprint:
+                tid, created, reason = claw.graph.create_task_deduped(
+                    title=args.title,
+                    description=args.desc,
+                    priority=args.priority,
+                    parent_id=args.parent,
+                    gate_type=args.gate_type,
+                    task_id=args.task,
+                    playbook=args.playbook,
+                    line_name=args.line,
+                    fingerprint=args.fingerprint,
+                )
+                if not created:
+                    print(f"[DEDUPED] Skipped duplicate task (reason={reason}, existing={tid}).")
+                else:
+                    print(f"[SUCCESS] Created task: {tid} - {args.title}" + (f" [Playbook: {args.playbook}]" if args.playbook else ""))
+                    claw.graph.sync_to_file("task.md")
+            else:
+                tid = claw.graph.create_task(
+                    title=args.title,
+                    description=args.desc,
+                    priority=args.priority,
+                    parent_id=args.parent,
+                    gate_type=args.gate_type,
+                    task_id=args.task,
+                    playbook=args.playbook,
+                    line_name=args.line,
+                )
+                print(f"[SUCCESS] Created task: {tid} - {args.title}" + (f" [Playbook: {args.playbook}]" if args.playbook else ""))
+                claw.graph.sync_to_file("task.md")
+        elif args.task and (args.status == "closed" or args.close_reason):
+            reason = args.close_reason or "completed"
+            ok = claw.graph.close_task(args.task, reason=reason, pr_url=args.pr_url)
+            if ok:
+                print(f"[SUCCESS] Closed {args.task} (reason={reason})")
+                claw.graph.sync_to_file("task.md")
+            else:
+                print(f"[ERROR] Task {args.task} not found.")
+                sys.exit(1)
         elif args.task and args.status:
             claw.graph.update_status(args.task, args.status)
             print(f"[SUCCESS] Updated {args.task} status to '{args.status}'")
@@ -1296,6 +1435,47 @@ def main():
             print(f"[{'PASS' if ok else 'REJECT'}] {msg}")
             if ok:
                 claw.graph.sync_to_file("task.md")
+        elif args.request_decision:
+            if not args.question or not args.pick:
+                print("Error: --question and --pick are required for --request-decision.")
+                sys.exit(1)
+            ok, payload = claw.gates.request_human_decision(
+                args.task,
+                question=args.question,
+                recommended_pick=args.pick,
+                rationale=args.rationale or args.notes,
+                scope=args.scope or args.line,
+                pref_key=args.pref_key,
+            )
+            if args.json:
+                print(json.dumps({"ok": ok, "decision_request": payload}, indent=2))
+            else:
+                print(f"[{'DECISION REQUESTED' if ok else 'ERROR'}] {args.task}: {payload}")
+            if ok:
+                claw.graph.sync_to_file("task.md")
+            else:
+                sys.exit(1)
+        elif args.resolve_decision:
+            if not args.decision:
+                print("Error: --decision is required for --resolve-decision.")
+                sys.exit(1)
+            ok, payload = claw.gates.resolve_human_decision(
+                args.task,
+                decision_text=args.decision,
+                approver=args.worker,
+                persist_preference=not args.no_persist_pref,
+                pref_key=args.pref_key,
+                scope=args.scope or args.line,
+                memory_engine=claw.memory,
+            )
+            if args.json:
+                print(json.dumps({"ok": ok, **payload}, indent=2))
+            else:
+                print(f"[{'DECISION RESOLVED' if ok else 'ERROR'}] {args.task}: {payload}")
+            if ok:
+                claw.graph.sync_to_file("task.md")
+            else:
+                sys.exit(1)
         elif args.approve:
             ok = claw.gates.approve_human_gate(args.task, approver=args.worker, notes=args.notes)
             if ok:
@@ -1362,7 +1542,15 @@ def main():
     elif args.action == "loop":
         goal = args.goal or "Run pending ready DAG tasks"
         mode = "dag" if args.dag else ("simulate" if args.simulate else "simulate")
-        claw.loop_until_goal(goal, max_turns=args.turns, mode=mode, worker_id=args.worker)
+        claw.loop_until_goal(
+            goal,
+            max_turns=args.turns,
+            mode=mode,
+            worker_id=args.worker,
+            worker_backend=args.worker_backend,
+            fallback_backend=args.fallback_backend,
+            dry_run=args.dry_run,
+        )
     elif args.action in ("sync-history", "history-sync"):
         if args.stats:
             states = claw.memory.list_history_sync_states()
@@ -1517,6 +1705,178 @@ def main():
             allow_unsafe=args.allow_unsafe,
         )
         print(f"[IMPORT SUCCESS] Imported {count} external skills into {target_dir} (namespace={args.namespace or 'none'})")
+    elif args.action == "audit-context":
+        from scripts.audit_context_bloat import audit_context_bloat, format_audit_report
+        target_root = args.target or os.getcwd()
+        report = audit_context_bloat(
+            root=target_root,
+            check_plugins=args.check_plugins,
+            plugins_dir=args.plugins_dir,
+            max_tokens=args.max_tokens,
+        )
+        if args.json:
+            print(json.dumps(report, indent=2))
+        else:
+            print(format_audit_report(report))
+        if (
+            (args.fail_on_duplicates and report["duplicates"])
+            or (args.fail_on_stale and report["stale_references"])
+            or (args.fail_on_budget and report["over_budget"])
+        ):
+            sys.exit(1)
+    elif args.action == "metrics":
+        if args.record:
+            if not args.outcome:
+                print("Error: --outcome is required with --record.")
+                sys.exit(1)
+            rec_id = claw.outcomes.record_outcome(
+                outcome=args.outcome,
+                task_id=args.task,
+                line_name=args.line or "ad-hoc",
+                playbook=args.playbook,
+                worker_backend=args.worker_backend or "agy",
+                pr_url=args.pr_url,
+                human_escalations=args.escalations,
+                auto_fix_passes=args.auto_fix_passes,
+                tokens_used=args.tokens,
+                notes=args.notes,
+            )
+            if args.json:
+                print(json.dumps({"ok": True, "id": rec_id, "outcome": args.outcome}, indent=2))
+            else:
+                print(f"[SUCCESS] Recorded outcome '{args.outcome}' (id={rec_id}).")
+        else:
+            summary = claw.outcomes.summarize(
+                line_name=args.line,
+                playbook=args.playbook,
+                worker_backend=args.worker_backend,
+                days=args.days,
+            )
+            if args.json:
+                print(json.dumps(summary, indent=2))
+            else:
+                print(format_metrics_report(summary))
+    elif args.action == "line":
+        if args.set_pref:
+            if "=" not in args.set_pref:
+                print("Error: --set-pref must be formatted as KEY=RULE_TEXT.")
+                sys.exit(1)
+            k, rule_val = args.set_pref.split("=", 1)
+            scope = args.scope or args.line or "global"
+            pid = claw.memory.save_preference(
+                scope=scope,
+                pref_key=k.strip(),
+                rule_text=rule_val.strip(),
+                rationale=args.rationale or args.notes,
+                decided_by=args.worker,
+            )
+            if args.json:
+                print(json.dumps({"ok": True, "id": pid, "scope": scope, "pref_key": k.strip()}, indent=2))
+            else:
+                print(f"[SUCCESS] Saved preference [{scope}/{k.strip()}]: {rule_val.strip()}")
+        elif args.prefs:
+            scope = args.scope or args.line
+            prefs = claw.memory.get_preferences(scope=scope, include_global=True, active_only=True)
+            if args.json:
+                print(json.dumps({"scope": scope or "all", "preferences": prefs}, indent=2))
+            else:
+                print(f"=== Standing Owner Preferences (scope={scope or 'all'}) ===")
+                if not prefs:
+                    print("No active preferences recorded.")
+                for p in prefs:
+                    print(f"  - [{p['scope']}/{p['pref_key']}] {p['rule_text']}")
+        elif args.run_line or args.line:
+            lines = discover_factory_lines(args.lines_dir)
+            target_line = next((ln for ln in lines if ln.name == args.line), None) if args.line else (lines[0] if len(lines) == 1 else None)
+            if target_line is None and args.line and os.path.isfile(args.line):
+                target_line = load_factory_line(args.line)
+            if target_line is None:
+                print(f"[ERROR] Factory line '{args.line}' not found in {args.lines_dir}.")
+                sys.exit(1)
+            runner = LineRunner(
+                task_graph=claw.graph,
+                memory_engine=claw.memory,
+                safety_validator=validate_command_safety,
+            )
+            worker_router = None
+            if args.execute:
+                worker_router = ResilientWorkerRouter(
+                    primary=args.worker_backend or target_line.worker_backend,
+                    fallback=args.fallback_backend or target_line.fallback_backend,
+                    safety_validator=validate_command_safety,
+                )
+            res = runner.run_line(
+                target_line,
+                dry_run=args.dry_run,
+                execute=args.execute,
+                worker_adapter=worker_router,
+            )
+            if args.json:
+                print(json.dumps(res, indent=2))
+            else:
+                if not res.get("ok"):
+                    print(f"[FAIL] Line '{target_line.name}': {res.get('error')}")
+                    sys.exit(1)
+                print(
+                    f"[LINE {target_line.name}] found={res['candidates_found']} "
+                    f"created={len(res['tasks_created'])} "
+                    f"deduped={len(res['skipped_duplicates'])} "
+                    f"capped={len(res['capped_by_queue_limit'])} "
+                    f"prefs={res['active_preferences_count']}"
+                )
+                for item in res["tasks_created"]:
+                    print(f"  + {item.get('task_id') or '(dry-run)'} [{item['fingerprint']}]: {item['title']}")
+            if not res.get("ok"):
+                sys.exit(1)
+            if not args.dry_run and res.get("tasks_created"):
+                claw.graph.sync_to_file("task.md")
+        else:
+            lines = discover_factory_lines(args.lines_dir)
+            if args.json:
+                print(json.dumps([ln.to_dict() for ln in lines], indent=2))
+            else:
+                print(f"=== SeikoClaw Factory Lines ({args.lines_dir}) ===")
+                if not lines:
+                    print("No factory lines defined.")
+                for ln in lines:
+                    print(
+                        f"  - {ln.name} (owner={ln.owner}, schedule={ln.schedule}, "
+                        f"playbook={ln.playbook}, worker={ln.worker_backend}, tracker={ln.tracker})"
+                    )
+    elif args.action == "pr-fix":
+        if args.pr is None:
+            print("Error: --pr <number> is required for pr-fix.")
+            sys.exit(1)
+        tracker = GitHubTracker(repo=args.repo)
+        router = ResilientWorkerRouter(
+            primary=args.worker_backend or "agy",
+            fallback=args.fallback_backend,
+            safety_validator=validate_command_safety,
+        )
+        prefs = claw.memory.get_preferences(scope=args.scope or args.line or "global", include_global=True, active_only=True)
+        fixer = PRAutoFixer(
+            tracker=tracker,
+            worker_router=router,
+            watchdog=claw.watchdog,
+            safety_validator=validate_command_safety,
+        )
+        res = fixer.run_fix_loop(
+            pr_number=args.pr,
+            verify_command=args.verify,
+            max_passes=args.max_passes,
+            preferences=prefs,
+            dry_run=args.dry_run,
+            post_comment=args.post_comment,
+        )
+        if args.json:
+            print(json.dumps(res, indent=2))
+        else:
+            print(
+                f"[PR-FIX #{args.pr}] status={res['status']} passes={res['passes_run']} "
+                f"merged={res['merged']}" + (f" error={res['error']}" if res.get("error") else "")
+            )
+        if not res.get("ok"):
+            sys.exit(1)
     elif args.action == "preflight":
         from scripts.preflight_health import run_preflight, format_report
         target_root = args.target or os.getcwd()
@@ -1634,6 +1994,36 @@ def main():
 
         health = claw.watchdog.get_health_status()
         print(f"Health Patrol: {health['status']} ({health['total_actions']} tracked actions)")
+
+        # Always-injected context bloat & duplicate rule check
+        try:
+            from scripts.audit_context_bloat import audit_context_bloat
+            ctx_rep = audit_context_bloat(
+                root=os.path.dirname(os.path.abspath(__file__)),
+                check_plugins=True,
+            )
+            ctx_tag = "OK" if ctx_rep["ok"] else "WARN"
+            print(
+                f"Always-Injected Context: ~{ctx_rep['total_est_tokens']}/{ctx_rep['max_tokens']} est. tokens, "
+                f"{len(ctx_rep['duplicates'])} duplicate pair(s) (~{ctx_rep['wasted_est_tokens']} wasted), "
+                f"{len(ctx_rep['stale_references'])} stale ref(s) [{ctx_tag}]"
+            )
+        except Exception as e:
+            print(f"Always-Injected Context: Check failed ({e}) [WARN]")
+
+        # First-class Factory tooling (`agy` & `gh`) and outcome analytics
+        try:
+            agy_bin = AgyWorkerAdapter().resolve_binary()
+            gh_bin = resolve_gh_binary()
+            lines_found = discover_factory_lines(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".seikoclaw", "lines"))
+            out_summary = claw.outcomes.summarize()
+            print(
+                f"Factory Tooling: agy=[{'OK' if agy_bin else 'OPTIONAL'}] | "
+                f"gh=[{'OK' if gh_bin else 'OPTIONAL'}] | "
+                f"lines={len(lines_found)} | recorded_outcomes={out_summary['total_jobs']}"
+            )
+        except Exception as e:
+            print(f"Factory Tooling: Check failed ({e}) [WARN]")
 
         # Skill routing & collision check
         try:
