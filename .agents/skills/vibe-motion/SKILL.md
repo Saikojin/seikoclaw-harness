@@ -45,19 +45,22 @@ Use this skill alongside [`effigy-asset-pipeline`](../effigy-asset-pipeline/SKIL
    - **`style`**: `turn_degrees`, `travel_ratio`, `jump_ratio`, `crouch_ratio`, `arm_reach`, `arm_clearance`. Curves may reference style parameters as `"$turn_degrees"`.
    - **`program`**: `action`, `forward`, `root` (`curves` in mean leg lengths or `ballistic`), `parts` (one operator per limb/chain), and `refine` (`iterations`, `foot_margin_ratio`, `residual_weight`, `ground_weight`, optional `body_ground`, `collision`, `smooth`).
 
-4. **Execute via CLI**:
+4. **Execute via CLI (with automated biomechanical QA)**:
    ```bash
    python scripts/vibe_motion.py \
      --config path/to/motion.json \
-     --out-dir artifacts/motion/hero_chop \
-     --task-id hero_chop
+     --out-dir artifacts/motion/hero_walk \
+     --task-id hero_walk \
+     --cyclic --strict-qa --trim-loop-frame
    # Add --mesh path/to/hero.glb when rigging/skinning a mesh into an animated GLB
+   # Omit --cyclic / --trim-loop-frame for one-shot actions (jumps, attacks, landings)
    ```
 
 5. **Inspect QA reports before visual preview**:
-   - Open `vibe_report.json`: **`metrics.failures` MUST be empty**. Check `metrics.ik_unreachable_parts` and `warnings`.
+   - Open `vibe_report.json`: **`metrics.failures` MUST be empty** (with `--strict-qa`, this automatically gates `foot_sliding`, `joint_snapping`, `arm_limit_violation`, `limb_torso_clipping`, and—when `--cyclic`—`loop_discontinuity`). Check `metrics.qa_summary`, `metrics.ik_unreachable_parts`, and `warnings`.
+   - **Discrete vs. Continuous Loop Frames**: `Rhythm.sample()` outputs `N + 1` frames covering `[0, duration]` inclusive. Keep the closing wrap frame for continuous glTF curves (`[0, T)`), but pass `--trim-loop-frame` (or `qa.trim_loop_frame: true`) for discrete BVH / Blender timeline / sprite-sheet playback so frame `N` does not duplicate frame `0` (eliminating the 2-frame loop hitch).
    - With a mesh, inspect `skin_report.json` and `rig_report.json`.
-   - Render/preview the resulting `.glb` (via Blender MCP `look()` or Three.js) at fastest motion frames and around armpits/hips; iterate on the JSON config if needed.
+   - Render/preview the resulting `.glb` **from the Front and 3/4-Front at 0.25x speed** (`render_front_motion_strip()` in Blender `bpy_recipes.md` Sec 13, not just side profile) so arm-through-torso clipping and armpit/hip tearing surface immediately; iterate on the JSON config if needed.
 
 ---
 
@@ -75,8 +78,12 @@ Pick one operator per body part (`category`: `head`, `trunk`, `upper_limb`, `low
 | Cloaks, hair, tails with inertia | `spring` | Damping / stiffness follow-through |
 | Carry a prop or direct placement | `translate` | Position trajectory |
 
-**Critical Kinematic Rules:**
-- **Airborne legs**: Between two `plants`, an `effector` target slides along the ground. During jumps/flips, add airborne `keys` with `"frame": "body"` (e.g., tuck `"offset": [0, 0.5, 0.05]` in leg lengths) so legs do not stretch toward the floor and trigger `ik_residual`.
+**Critical Kinematic & Biomechanical Rules (Apply Before Authoring Curves):**
+- **Lock numeric gait metrics first**: Before writing locomotion curves, pin cadence (`rhythm.beats`), stride length in leg lengths (`travel_ratio`), stance duty factor, and forward torso lean (`Walk`: 105–132 SPM, 1.35–1.70 L stride, 55–62% stance, 3–9° lean; `Jog`: 155–170 SPM, 1.9–2.3 L, 38–44% stance, 10–14° lean; `Sprint`: 190–220 SPM, 2.6–3.2 L, 25–32% stance, 18–26° lean).
+- **Anatomical limits on wrists & limbs**: Keep `arm_arc.limits` within human ranges (`elbow_flexion` `[0, 145]`) and add `"clamp": [-70, 70]` (pitch) / `[-20, 35]` (roll) / `[-20, 20]` (twist) on `wrist` curves so hands never twist past anatomical bounds.
+- **Floor-locked stance vs. pelvis-driven swing**: Lock stance contacts with `plants` + `"plant_orient": "lock"` so `contact_foot_max_speed == 0`. During leg recovery/swing (and airborne jumps/flips), author mid-swing `keys` in `"frame": "body"` so the leg moves relative to the pelvis rather than dragging along the floor or triggering `ik_residual`.
+- **Pelvis/torso counter-rotation & horizontal head stabilization**: Drive opposite `twist` curves on `pelvis`/`root` (±6–10°) vs. `trunk`/`chest` (∓8–12°), and set the `head` rotation part to `"space": "heading"` so the head automatically stays level regardless of torso pitch/roll/twist.
+- **Shoulder → elbow → wrist follow-through lag**: Stagger `phase_degrees` across the arm chain (`swivel` / elbow lagging shoulder by +25–35°, `wrist` lagging by +50–70°) and maintain lateral `arm_clearance` so arms never swing like rigid logs or clip the ribcage.
 - **Inverted bodies (flips/rolls)**: Set `"pole_frame": "body"` on `effector` parts so knee/elbow bend directions rotate with the body instead of locking to the root heading.
 
 ---

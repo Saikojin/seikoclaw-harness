@@ -157,6 +157,48 @@ def test_session_start_returns_valid_inject_steps():
         assert isinstance(msg, str) and len(msg) > 0
 
 
+def test_session_start_recalls_saved_mistakes_and_preferences(tmp_path):
+    """Regression test: session-start.py must surface saved mistakes and standing owner preferences."""
+    sys.path.insert(0, str(REPO_ROOT))
+    from openbrain.memory_engine import MemoryEngine
+
+    script = HOOKS_DIR / "session-start.py"
+    db_path = str(tmp_path / "openbrain.db")
+    chroma_path = str(tmp_path / "chroma_db")
+    engine = MemoryEngine(db_path=db_path, chroma_path=chroma_path)
+    engine.save_mistake(
+        task_id="sc-recall-1",
+        error_trace="TypeError: unexpected keyword argument limit",
+        context="SeikoClaw-Harness session start recall",
+        hypothesis="Match get_mistakes signature and query SQLite tags directly",
+    )
+    engine.save_preference(
+        scope="SeikoClaw-Harness",
+        pref_key="no-backfills",
+        rule_text="Avoid table backfills in database latency fixes",
+        rationale="Owner prefers non-blocking schema changes",
+    )
+
+    env = os.environ.copy()
+    env["OPENBRAIN_DB_PATH"] = db_path
+    payload = {"cwd": str(REPO_ROOT), "workspacePaths": [str(REPO_ROOT)]}
+    proc = subprocess.run(
+        [sys.executable, str(script)],
+        input=json.dumps(payload),
+        text=True,
+        capture_output=True,
+        cwd=str(AGENTS_DIR),
+        env=env,
+    )
+    assert proc.returncode == 0
+    out = json.loads(proc.stdout.strip())
+    msg = out["injectSteps"][0]["systemMessage"]["systemMessage"]
+    assert "## Recent OpenBrain Mistakes / Gotchas" in msg
+    assert "SeikoClaw-Harness session start recall" in msg
+    assert "## Standing Owner Preferences" in msg
+    assert "Avoid table backfills in database latency fixes" in msg
+
+
 def test_sync_history_agy_stop_writes_memory():
     script = HOOKS_DIR / "sync-history.py"
     with tempfile.TemporaryDirectory() as tmpdir:

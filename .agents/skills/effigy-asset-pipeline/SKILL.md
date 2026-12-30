@@ -118,10 +118,11 @@ run_step(asset_id="cyber_samurai", parent="006_trellis2", step="clean", params={
     "straighten": True
 })
 
-# 7. Remesh to game-ready polygon budget
+# 7. Remesh to game-ready polygon budget (tune `faces` to camera distance: 35k-80k FPS, 15k-35k TPS, 4k-15k top-down/iso)
+# Always use quad topology with symmetry when the mesh will be skinned/rigged (`rig_intent=deforming`)
 run_step(asset_id="cyber_samurai", parent="007_clean", step="remesh", params={
     "faces": 15000,
-    "topology": "quad",  # "quad" or "tri"
+    "topology": "quad",  # "quad" required for deforming characters; "tri" only for static props
     "symmetry": "x"
 })
 
@@ -152,6 +153,17 @@ run_step(asset_id="cyber_samurai", parent="011_rig_fit", step="rig_skin", params
     "engine": "auto"
 })
 
+# 12.5 Hero Quality Gate — Optional Blender DCC Live-Link Round-Trip, Gridded Likeness & Pose-Stress Audit
+# `fit_check` only verifies joints lie inside the rest-pose mesh. For hero characters, open in Blender via
+# `open_in_blender(asset_id, version)` to:
+#   - Refine sculpt silhouette against an 8-view body + 8-view face concept grid (`render_8view_turnaround`
+#     + `scripts/visual_diff_ruler.py` Silhouette IoU / heatmap / holdout views) before baking
+#   - Attach anatomical joint limits (`apply_anatomical_joint_limits`), run `clean_skin_weights()` +
+#     `run_pose_stress_audit()` (blender-developer/references/bpy_recipes.md Sec 9–12)
+#   - Audit cyclic clips (`audit_animation_clip` + `render_front_motion_strip` at 0.25x-equivalent front view)
+#   - Pass `validate_blender_asset.py <export>.glb --rigged` (0 unskinned verts, <=4 influences, normalized weights)
+#   - Pull refined edits back with `pull_from_blender(asset_id)` before final animation retargeting.
+
 # 13. Retarget Animation Clips (CC0 Mesh2Motion library or Kimodo text-to-motion)
 run_step(asset_id="cyber_samurai", parent="012_rig_skin", step="anim", params={
     "clips": ["Idle_Sword", "Walk", "Jog", "Sword_Attack", "Jump_Start", "Death_A"]
@@ -165,10 +177,11 @@ run_step(asset_id="cyber_samurai", parent="012_rig_skin", step="anim", params={
 For 2D platformers, beat-'em-ups, and top-down RPGs, Effigy can project the 3D animated character directly into a 2D pixel-art sprite sheet:
 
 ```python
-# 1. Render animated clips to orthographic side/isometric frames
+# 1. Render animated clips to orthographic frames (include front 0 + side 90 to catch arm-torso clipping;
+#    for cyclic sprite loops, verify the last frame ends 1 frame before frame 0 so there is no 2-frame hitch)
 run_step(asset_id="cyber_samurai", parent="013_anim", step="sprites", params={
     "height_px": 96,
-    "yaws": [90],        # 90 = side profile, 0 = front, 180 = back
+    "yaws": [0, 90],     # 0 = front (exposes arm-torso clipping), 90 = side profile, 180 = back
     "fps": 12,
     "shading": "flat"
 })
@@ -199,9 +212,9 @@ export(
 
 Assets produced through Effigy must pass through SeikoClaw's gatekeeping protocol before integration:
 
-1. **Deterministic Geometry Gate (`[GATE: ASSET_QA]`)**:
-   Call `validate(asset_id, version)`. Fails if non-manifold geometry, inverted normals, or missing UV coordinates are detected.
+1. **Deterministic Geometry & Skinning Gate (`[GATE: ASSET_QA]`)**:
+   Call `validate(asset_id, version)`. Fails if non-manifold geometry, inverted normals, or missing UV coordinates are detected. For rigged `.glb` exports, also run `python scripts/validate_blender_asset.py <export>.glb --rigged` to verify skin bindings, `<=4` influences/vertex, normalized weights, and 0 unskinned vertices.
 2. **Visual Parity Gate (`[GATE: VISUAL_CRITIC]`)**:
-   Call `look(asset_id, version)` to retrieve rendered contact sheets. Composite side-by-side with locked references in `refs-locked/` via `python scripts/fetch_asset_references.py composite` and evaluate against `art/BAR.md` (Silhouette, Value Hierarchy, Palette Harmony, Resolution Density).
+   Call `look(asset_id, version)` (and for hero characters, inspect close-up head/hand/joint panels via `render_6panel_character_sheet()` in Blender) to verify silhouette, bake parity, and posed joint deformations against locked references in `refs-locked/` and `art/BAR.md`.
 3. **Engine Import Verification**:
    Export to the project's asset directory (`res://assets/` for Godot, `Content/Assets/` for Unreal, `Assets/` for Unity) and execute the engine developer skill (`godot-developer`, `unreal-developer`, `unity-developer`) to build and instantiate the runtime scene.

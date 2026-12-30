@@ -5,9 +5,37 @@ import os
 import json
 import re
 import contextlib
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from typing import List, Dict, Optional, Any, Tuple
 from openbrain.playbooks import get_playbook, list_playbooks
+
+VALID_CLOSURE_REASONS = (
+    "completed",
+    "no_change",
+    "duplicate",
+    "not_reproducible",
+    "already_fixed",
+    "wontfix",
+)
+
+_CLOSURE_TO_FINGERPRINT_STATUS = {
+    "completed": "resolved",
+    "no_change": "resolved",
+    "duplicate": "duplicate",
+    "not_reproducible": "not_reproducible",
+    "already_fixed": "already_fixed",
+    "wontfix": "wontfix",
+}
+
+
+def compute_problem_fingerprint(line_name: str, subject_key: str, symptom_signature: str) -> str:
+    """Computes a deterministic problem fingerprint across recurring factory runs."""
+    def _norm(s: str) -> str:
+        return re.sub(r"\s+", " ", (s or "").strip().lower())
+
+    payload = f"{_norm(line_name)}|{_norm(subject_key)}|{_norm(symptom_signature)}"
+    digest = hashlib.sha256(payload.encode("utf-8")).hexdigest()[:16]
+    return f"fp-{digest}"
 
 class TaskGraph:
     """
@@ -66,15 +94,40 @@ class TaskGraph:
             CREATE INDEX IF NOT EXISTS idx_task_nodes_status ON task_nodes(status);
             CREATE INDEX IF NOT EXISTS idx_task_edges_to ON task_edges(to_id);
             CREATE INDEX IF NOT EXISTS idx_task_edges_from ON task_edges(from_id);
+
+            CREATE TABLE IF NOT EXISTS problem_fingerprints (
+                fingerprint TEXT PRIMARY KEY,
+                line_name TEXT NOT NULL,
+                subject_key TEXT NOT NULL,
+                symptom_signature TEXT NOT NULL,
+                status TEXT CHECK(status IN (
+                    'open',
+                    'in_progress',
+                    'resolved',
+                    'wontfix',
+                    'duplicate',
+                    'not_reproducible',
+                    'already_fixed'
+                )) DEFAULT 'open',
+                task_id TEXT DEFAULT NULL,
+                pr_url TEXT DEFAULT NULL,
+                cooldown_until TIMESTAMP DEFAULT NULL,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            );
+            CREATE INDEX IF NOT EXISTS idx_fingerprints_line_status ON problem_fingerprints(line_name, status);
             """)
-            try:
-                conn.execute("ALTER TABLE task_nodes ADD COLUMN playbook TEXT DEFAULT NULL;")
-            except sqlite3.OperationalError:
-                pass
-            try:
-                conn.execute("ALTER TABLE task_nodes ADD COLUMN author_id TEXT DEFAULT NULL;")
-            except sqlite3.OperationalError:
-                pass
+            for col_sql in (
+                "ALTER TABLE task_nodes ADD COLUMN playbook TEXT DEFAULT NULL;",
+                "ALTER TABLE task_nodes ADD COLUMN author_id TEXT DEFAULT NULL;",
+                "ALTER TABLE task_nodes ADD COLUMN fingerprint TEXT DEFAULT NULL;",
+                "ALTER TABLE task_nodes ADD COLUMN line_name TEXT DEFAULT NULL;",
+                "ALTER TABLE task_nodes ADD COLUMN closure_reason TEXT DEFAULT NULL;",
+            ):
+                try:
+                    conn.execute(col_sql)
+                except sqlite3.OperationalError:
+                    pass
             conn.commit()
 
     def generate_id(self, title: str, parent_id: Optional[str] = None) -> str:
@@ -118,6 +171,133 @@ class TaskGraph:
                         return candidate_id
                 nonce += 1
 
+    def check_fingerprint(self, fingerprint: str) -> Dict[str, Any]:
+        """
+        Inspects problem_fingerprints to determine whether a problem is already active,
+        permanently dismissed, or within its cooldown window.
+        """
+        with self._get_conn() as conn:
+            row = conn.execute(
+                "SELECT * FROM problem_fingerprints WHERE fingerprint = ?",
+                (fingerprint,)
+            ).fetchone()
+            if not row:
+                return {"is_duplicate": False, "reason": None, "record": None}
+            rec = dict(row)
+            status = rec.get("status")
+            if status in ("open", "in_progress"):
+                return {"is_duplicate": True, "reason": f"active_{status}", "record": rec}
+            if status in ("wontfix", "already_fixed"):
+                return {"is_duplicate": True, "reason": f"prior_{status}", "record": rec}
+            cooldown = rec.get("cooldown_until")
+            if cooldown:
+                try:
+                    until_dt = datetime.fromisoformat(str(cooldown).replace("Z", "+00:00"))
+                    if until_dt.tzinfo is None:
+                        until_dt = until_dt.replace(tzinfo=timezone.utc)
+                    if datetime.now(timezone.utc) < until_dt:
+                        return {"is_duplicate": True, "reason": "in_cooldown", "record": rec}
+                except ValueError:
+                    pass
+            return {"is_duplicate": False, "reason": None, "record": rec}
+
+    def register_fingerprint(
+        self,
+        fingerprint: str,
+        line_name: str,
+        subject_key: str,
+        symptom_signature: str,
+        task_id: Optional[str] = None,
+        status: str = "open",
+        pr_url: Optional[str] = None,
+        cooldown_hours: int = 0,
+    ) -> str:
+        """Upserts a problem fingerprint entry into problem_fingerprints."""
+        cooldown_str = None
+        if cooldown_hours and cooldown_hours > 0:
+            cooldown_str = (datetime.now(timezone.utc) + timedelta(hours=cooldown_hours)).isoformat()
+
+        with self._get_conn() as conn:
+            conn.execute(
+                """
+                INSERT INTO problem_fingerprints (
+                    fingerprint, line_name, subject_key, symptom_signature,
+                    status, task_id, pr_url, cooldown_until
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                ON CONFLICT(fingerprint) DO UPDATE SET
+                    status = excluded.status,
+                    task_id = COALESCE(excluded.task_id, problem_fingerprints.task_id),
+                    pr_url = COALESCE(excluded.pr_url, problem_fingerprints.pr_url),
+                    cooldown_until = COALESCE(excluded.cooldown_until, problem_fingerprints.cooldown_until),
+                    updated_at = CURRENT_TIMESTAMP
+                """,
+                (fingerprint, line_name, subject_key, symptom_signature, status, task_id, pr_url, cooldown_str)
+            )
+            conn.commit()
+        return fingerprint
+
+    def create_task_deduped(
+        self,
+        title: str,
+        description: str = "",
+        priority: int = 2,
+        task_type: str = "task",
+        parent_id: Optional[str] = None,
+        gate_type: Optional[str] = None,
+        is_ephemeral: bool = False,
+        task_id: Optional[str] = None,
+        gate_metadata: Optional[Dict[str, Any]] = None,
+        playbook: Optional[str] = None,
+        author_id: Optional[str] = None,
+        line_name: Optional[str] = None,
+        fingerprint: Optional[str] = None,
+        subject_key: Optional[str] = None,
+        symptom_signature: Optional[str] = None,
+        cooldown_hours: int = 0,
+        expand_playbook: bool = True,
+    ) -> Tuple[str, bool, Optional[str]]:
+        """
+        Creates a task if its problem fingerprint is not active/suppressed.
+        Returns (task_id_or_existing_id, was_created, dedupe_reason).
+        """
+        fp = fingerprint
+        if not fp and line_name and subject_key and symptom_signature:
+            fp = compute_problem_fingerprint(line_name, subject_key, symptom_signature)
+
+        if fp:
+            check = self.check_fingerprint(fp)
+            if check["is_duplicate"]:
+                existing_id = (check["record"] or {}).get("task_id") or fp
+                return existing_id, False, check["reason"]
+
+        created_id = self.create_task(
+            title=title,
+            description=description,
+            priority=priority,
+            task_type=task_type,
+            parent_id=parent_id,
+            gate_type=gate_type,
+            is_ephemeral=is_ephemeral,
+            task_id=task_id,
+            gate_metadata=gate_metadata,
+            playbook=playbook,
+            author_id=author_id,
+            line_name=line_name,
+            fingerprint=fp,
+            expand_playbook=expand_playbook,
+        )
+        if fp:
+            self.register_fingerprint(
+                fingerprint=fp,
+                line_name=line_name or "ad-hoc",
+                subject_key=subject_key or title,
+                symptom_signature=symptom_signature or description[:200],
+                task_id=created_id,
+                status="open",
+                cooldown_hours=cooldown_hours,
+            )
+        return created_id, True, None
+
     def create_task(
         self,
         title: str,
@@ -130,7 +310,10 @@ class TaskGraph:
         task_id: Optional[str] = None,
         gate_metadata: Optional[Dict[str, Any]] = None,
         playbook: Optional[str] = None,
-        author_id: Optional[str] = None
+        author_id: Optional[str] = None,
+        line_name: Optional[str] = None,
+        fingerprint: Optional[str] = None,
+        expand_playbook: bool = True,
     ) -> str:
         """
         Creates a new task node in the DAG.
@@ -144,10 +327,15 @@ class TaskGraph:
                 """
                 INSERT INTO task_nodes (
                     id, title, description, priority, task_type,
-                    gate_type, is_ephemeral, gate_metadata, playbook, author_id
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    gate_type, is_ephemeral, gate_metadata, playbook,
+                    author_id, line_name, fingerprint
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
-                (task_id, title, description, priority, task_type, gate_type, int(is_ephemeral), meta_str, playbook, author_id)
+                (
+                    task_id, title, description, priority, task_type,
+                    gate_type, int(is_ephemeral), meta_str, playbook,
+                    author_id, line_name, fingerprint
+                )
             )
 
             if parent_id:
@@ -158,7 +346,7 @@ class TaskGraph:
                 )
             conn.commit()
 
-        if playbook:
+        if playbook and expand_playbook:
             self.expand_playbook(task_id, playbook)
 
         return task_id
@@ -440,8 +628,72 @@ class TaskGraph:
             conn.commit()
             return cursor.rowcount > 0
 
-    def close_task(self, task_id: str) -> bool:
-        return self.update_status(task_id, "closed")
+    def close_task(
+        self,
+        task_id: str,
+        reason: str = "completed",
+        pr_url: Optional[str] = None,
+        cooldown_hours: int = 0,
+    ) -> bool:
+        """
+        Closes a task with an explicit closure reason (completed, no_change, duplicate,
+        not_reproducible, already_fixed, wontfix) and updates its problem fingerprint if present.
+        """
+        norm_reason = (reason or "completed").strip().lower()
+        if norm_reason not in VALID_CLOSURE_REASONS:
+            raise ValueError(
+                f"Invalid closure reason '{reason}'. Must be one of: {', '.join(VALID_CLOSURE_REASONS)}"
+            )
+
+        task = self.get_task(task_id)
+        if not task:
+            return False
+
+        with self._get_conn() as conn:
+            cursor = conn.execute(
+                """
+                UPDATE task_nodes
+                SET status = 'closed',
+                    closure_reason = ?,
+                    closed_at = CURRENT_TIMESTAMP,
+                    updated_at = CURRENT_TIMESTAMP
+                WHERE id = ?
+                """,
+                (norm_reason, task_id)
+            )
+            fp = task.get("fingerprint")
+            if fp:
+                fp_status = _CLOSURE_TO_FINGERPRINT_STATUS.get(norm_reason, "resolved")
+                cooldown_str = None
+                if cooldown_hours and cooldown_hours > 0:
+                    cooldown_str = (datetime.now(timezone.utc) + timedelta(hours=cooldown_hours)).isoformat()
+                conn.execute(
+                    """
+                    UPDATE problem_fingerprints
+                    SET status = ?,
+                        pr_url = COALESCE(?, pr_url),
+                        cooldown_until = COALESCE(?, cooldown_until),
+                        updated_at = CURRENT_TIMESTAMP
+                    WHERE fingerprint = ?
+                    """,
+                    (fp_status, pr_url, cooldown_str, fp)
+                )
+            conn.commit()
+            return cursor.rowcount > 0
+
+    def count_active_line_tasks(self, line_name: str) -> int:
+        """Counts open/in_progress top-level tasks currently queued for a factory line."""
+        with self._get_conn() as conn:
+            row = conn.execute(
+                """
+                SELECT COUNT(*) FROM task_nodes
+                WHERE line_name = ?
+                  AND is_ephemeral = 0
+                  AND status IN ('open', 'in_progress', 'in_qa')
+                """,
+                (line_name,)
+            ).fetchone()
+            return int(row[0]) if row else 0
 
     def purge_wisps(self) -> int:
         """

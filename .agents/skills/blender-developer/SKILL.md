@@ -61,7 +61,16 @@ flowchart TD
 
 `blender-developer` operates as the Senior Technical Director for all 3D operations in SeikoClaw. Rather than improvising general-purpose BPY scripts from scratch, **always analyze the task signals first and dispatch to the matching specialized skill from the 94-skill `bld-*` library** under `../../skill-packs/blender/bld-<name>/SKILL.md` (with shared references in `../../skill-packs/blender/references/<file>.md`). For reference-image matching and full 94-skill routing, consult [bld-blender-director](../../skill-packs/blender/bld-blender-director/SKILL.md) or run `python seikoclaw.py skill --find "<topic>"`.
 
-### A. The 5-Axis Triage Framework
+### A. The Two-Avenue Modeling Gate (Decide Before Writing BPY)
+Before choosing tools, separate the asset into one of two modeling avenues:
+1. **Hard-Surface / Composed Avenue** (weapons, props, vehicles, architecture, rigid gear): Use vertices, edges, extrusion, bevels, booleans, and procedural modifiers (`bld-hard-surface`, `bld-prop-artist`, `bld-environment-artist`).
+2. **Organic / Character / Creature Avenue** (characters, creatures, faces, complex organic forms): **NEVER box-model or boolean-model directly into final low-poly topology.** Follow the 4-stage pipeline in [bpy_recipes.md](references/bpy_recipes.md) (Sections 8–10):
+   - **Stage 1 — High-Poly Sculpt First:** Sculpt silhouette, proportions, and character-ness freely on a dense contiguous-quad / voxel-remeshed / multires mesh against a multi-view reference board (ignoring final topology until form is locked).
+   - **Stage 2 — Rig-Aware Retopology:** Retopologize onto a low-poly mesh **explicitly carrying forward `rig_intent`** (even-sized deforming quads + concentric edge loops at elbows, knees, neck, shoulders, face, fingers; `>=85%` quads, 0 n-gons), balancing retained silhouette geometry vs. shader maps by **gameplay camera distance** (first-person vs. third-person vs. top-down/isometric).
+   - **Stage 3 — High-to-Low Bake:** Project/bake high-poly detail onto the low-poly UVs (Normal, AO, optional Displacement) so the low-poly matches the sculpt silhouette and surface detail at a fraction of the polycount.
+   - **Stage 4 — Pose-Stress Rigging & Skinning Loop:** Clean weights (`<=4` influences/vert, normalized), then run the automated pose-stress audit (`run_pose_stress_audit`) across bends/crouches/twists/fingers/jaw/tail and fix hotspots before animation handoff.
+
+### B. The 5-Axis Triage Framework
 Before writing or executing any BPY code, evaluate the user request against these 5 axes:
 
 | Axis | Guiding Question | Primary `bld-*` Routing Targets |
@@ -72,7 +81,7 @@ Before writing or executing any BPY code, evaluate the user request against thes
 | **4. Art Style & Mood** | What visual aesthetic, console era, or mood must be maintained? | **Core/Extended**: `bld-lowpoly-style`, `bld-stylized-style`, `bld-realistic-style`, `bld-anime-style`, `bld-retro-16bit-style`, `bld-pixel-art-style`, `bld-hd-2d-style`, `bld-voxel-style`, `bld-frutiger-aero-style`<br>**Horror Packs**: `bld-horror-style`, `bld-psx-horror-style`, `bld-cosmic-eldritch-horror`, `bld-analog-found-footage-horror`, `bld-liminal-space-style`, `bld-body-horror-style`<br>**Worlds & Moods**: `bld-sci-fi-punk-worlds`, `bld-fantasy-worlds`, `bld-apocalypse-worlds`, `bld-dark-gritty-mood`, `bld-cozy-wholesome-mood`, `bld-brutalist-mood` |
 | **5. Engine Pipeline** | What destination runtime is the asset optimized for? | `bld-asset-optimization`, `bld-lod-pipeline`, `bld-collision-proxy`, `bld-export-pipeline`, `bld-godot-export`, `bld-unity-export`, `bld-unreal-export` |
 
-### B. Core Skill Dispatch Matrix
+### C. Core Skill Dispatch Matrix
 
 | Task Signal / Goal | Recommended `bld-*` Skill | Supporting References & Standards |
 | :--- | :--- | :--- |
@@ -95,7 +104,7 @@ Before writing or executing any BPY code, evaluate the user request against thes
 | **Unreal Engine 5.8 Nanite & UCX collision** | `bld-unreal-export` | `bld-collision-proxy`, `bld-lod-pipeline` |
 | **Reference Image / Concept Art Matching** | [bld-blender-director](../../skill-packs/blender/bld-blender-director/SKILL.md) | `../../skill-packs/blender/references/reference-image-match.md`, `../../skill-packs/blender/references/reference-analysis-template.md` |
 
-### C. Multi-Skill Execution Pipeline
+### D. Multi-Skill Execution Pipeline
 When orchestrating a full asset lifecycle:
 1. **Route & Plan**: Consult [bld-blender-director](../../skill-packs/blender/bld-blender-director/SKILL.md) or the matrix above to establish polycount limits from `../../skill-packs/blender/references/polycount-budgets.md`.
 2. **Execute via MCP**: Run procedural BPY scripts in Blender using the idiomatic patterns in Section 4 (`execute_blender_code`).
@@ -253,13 +262,14 @@ import sys
 sys.path.append("d:/DevWorkspace/SeikoClaw-Harness/scripts")
 import validate_blender_asset
 
-# Run in-scene assertion on active scene meshes
+# Run in-scene assertion on active scene meshes (pass rigged=True for characters/creatures)
 report = validate_blender_asset.validate_active_scene(
     max_tris=15000,
     allow_unapplied_scale=False,
     ground_tolerance=0.005,
     check_manifold=True,
-    no_ngons=False
+    no_ngons=False,
+    rigged=False,  # Set True for deforming characters: enforces >=85% quads, 0 n-gons, <=4 weights/vert, 0 unskinned verts
 )
 print(validate_blender_asset.json.dumps(report, indent=2))
 assert report["passed"], f"DCC Validation Failed: {report}"
@@ -271,6 +281,7 @@ assert report["passed"], f"DCC Validation Failed: {report}"
 - **Face Winding (`windings`)**: Closed meshes must have positive signed volume (zero inside-out inverted normals under backface culling).
 - **Mirror Chirality (`chirality`)**: Left/right sibling pairs (`-l`/`-r`, `.L`/`.R`) must mirror across only the lateral axis (negating two axes is a 180° rotation, producing two same-handed parts).
 - **Shaders & Textures**: Every slot has an active `BSDF_PRINCIPLED` node; zero missing/pink textures (`image.filepath` verified on disk).
+- **Rigged / Deforming Hygiene (`rigged=True`)**: Quad ratio `>= 85%`, 0 n-gons, sliver-quad warning (`>6:1` aspect ratio), active `ARMATURE` modifier, 0 unskinned (zero-weight) vertices, `<= 4` bone influences per vertex, and normalized weights (`sum == 1.0`). For rigged characters, also execute `run_pose_stress_audit()` ([bpy_recipes.md](references/bpy_recipes.md) Section 9B) to catch edge-stretch spikes, collapsed faces, and joint-seam pinching across extreme poses.
 
 ### Step 1.5: 5-View Axis-Labelled Orientation & Scale Review (Mandatory for Imported/Generated Meshes)
 Because glTF/FBX fixes the up-axis and unit but says nothing binding about **forward facing** (`+Z` vs `-Z` vs `+X`), geometric checks alone cannot stop a character from running backwards or a chest from opening away from the player. Run this visual check immediately after importing or generating any 3D mesh (adapted from OpenDCAI `GameFactory-3A`):
@@ -296,14 +307,27 @@ python scripts/fetch_asset_references.py search \
 ```
 References are downloaded to `captures/refs/<asset_name>/ref_01.jpg` along with metadata in `prompt.json`.
 
-### Step 3: Multi-Angle Capture, SxS Compositing & Actionable Critique
-1. Call `look(mode="angles", shading="rendered")` via Blender MCP to produce an auto-framed 4-view contact sheet (`Front`, `Side`, `Top`, `Iso`).
-2. Generate a Side-by-Side (SxS) comparison composite:
+### Step 3: Multi-Angle Capture, 6-Panel Hero Inspection & Actionable Critique
+1. **Standard Props / Scenes:** Call `look(mode="angles", shading="rendered")` via Blender MCP to produce an auto-framed 4-view contact sheet (`Front`, `Side`, `Top`, `Iso`).
+2. **Hero Characters / Creatures (3-Gate 6-Panel + 8-View Gridded Turnaround & Holdout Sign-Off):** A `512px` 4-view thumbnail hides facial topology, profile silhouettes, normal-bake seams, and finger/elbow weight tearing. Run `render_6panel_character_sheet()` ([bpy_recipes.md](references/bpy_recipes.md) Section 10) at `512px` *per panel*, and for likeness-critical characters also run `render_8view_turnaround(focus="body"|"face")` (Section 11) paired against an 8-view body + 8-view face concept board across all three gates:
+   - *Gate 1 (Sculpt & Likeness)*: High-poly silhouette & landmark grid alignment across all 8 views via `scripts/visual_diff_ruler.py` (`--grid 10` Silhouette IoU, difference heatmap, top-K defect crops, locked `camera_lock_*.json`, multi-angle regression guard). Inspect only 1–2 combined diagnostic sheets per round.
+   - *Gate 2 (Bake Parity)*: Baked low-poly vs. high-poly sculpt close-up (verify normal/AO detail survived reduction).
+   - *Gate 3 (Rig, Animation & Holdout)*: Run `apply_anatomical_joint_limits()` + `run_pose_stress_audit()` (and for animated clips, `audit_animation_clip(cyclic=True)` + `render_front_motion_strip()` at 0.25×-equivalent front/3/4 density to catch arm-through-torso clipping and duplicate loop frames). Finally, certify against 3 unseen holdout angles with alternate lighting (`render_holdout_views()`, Section 11) to prove zero overfitting.
+3. Generate a Side-by-Side (SxS) gridded comparison or quantitative OpenCV diagnostic:
    ```bash
+   # Quick gridded SxS with ZONA vertical ruler
    python scripts/fetch_asset_references.py composite \
        --ref "captures/refs/iron_chest/ref_01.jpg" \
        --capture "captures/renders/iron_chest_angles.png" \
+       --grid 10 --ruler \
        --output "captures/sxs/iron_chest_sxs.png"
+
+   # Full OpenCV visual ruler (Silhouette IoU + Heatmap + Auto-Crops + Grid)
+   python scripts/visual_diff_ruler.py analyze \
+       --ref "captures/refs/hero/face_090.png" \
+       --render "captures/renders/face_090.png" \
+       --view-name "face_090" --grid 10 --min-iou 0.90 \
+       --out-dir "captures/ruler/hero"
    ```
 3. Evaluate against [art/BAR.md](../../art/BAR.md) and reference images across the 5 Visual Pillars:
    - *Silhouette & Proportions*: Head-to-handle ratios, lid curves, bevel widths.
@@ -322,9 +346,9 @@ References are downloaded to `captures/refs/<asset_name>/ref_01.jpg` along with 
    ```
 
 ### Step 4: Standalone Export Validation (When Emitting .glb)
-When exporting assets to game engine directories, verify the binary container using the CLI validator:
+When exporting assets to game engine directories, verify the binary container using the CLI validator (add `--rigged` for skinned characters/creatures):
 ```bash
-python scripts/validate_blender_asset.py "assets/models/character.glb" --max-tris 15000
+python scripts/validate_blender_asset.py "assets/models/character.glb" --max-tris 15000 --rigged
 ```
 Must return `{"status": "PASS"}` before task completion.
 

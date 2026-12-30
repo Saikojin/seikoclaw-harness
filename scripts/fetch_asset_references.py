@@ -145,14 +145,71 @@ def download_reference_images(
     return downloaded_paths
 
 
+def _draw_grid_overlay(
+    img: Image.Image,
+    grid_n: int,
+    highlight_cell: Optional[Tuple[int, int]] = None,
+) -> Image.Image:
+    """Overlay an NxN calibrated coordinate grid (A..N x 1..N) + optional orange highlight cell."""
+    if grid_n <= 0:
+        return img
+    base = img.convert("RGBA")
+    overlay = Image.new("RGBA", base.size, (0, 0, 0, 0))
+    draw = ImageDraw.Draw(overlay)
+    w, h = base.size
+    font = ImageFont.load_default()
+    mid_i = grid_n // 2
+    for i in range(1, grid_n):
+        x = int(round(i * w / grid_n))
+        y = int(round(i * h / grid_n))
+        is_center = i == mid_i
+        color = (255, 200, 140, 155) if is_center else (220, 225, 235, 82)
+        width = 2 if is_center else 1
+        draw.line([(x, 0), (x, h)], fill=color, width=width)
+        draw.line([(0, y), (w, y)], fill=color, width=width)
+    for i in range(grid_n):
+        col_lbl = chr(ord("A") + (i % 26))
+        draw.text((int(round((i + 0.5) * w / grid_n)) - 3, 3), col_lbl, fill=(255, 230, 190, 210), font=font)
+        draw.text((3, int(round((i + 0.5) * h / grid_n)) - 5), str(i + 1), fill=(255, 230, 190, 210), font=font)
+    if highlight_cell is not None:
+        hc, hr = highlight_cell
+        x0 = int(round(hc * w / grid_n))
+        y0 = int(round(hr * h / grid_n))
+        x1 = int(round((hc + 1) * w / grid_n))
+        y1 = int(round((hr + 1) * h / grid_n))
+        draw.rectangle([(x0, y0), (x1, y1)], outline=(255, 110, 42, 255), width=3)
+    return Image.alpha_composite(base, overlay).convert("RGB")
+
+
+def _parse_cell(spec: Optional[str], grid_n: int) -> Optional[Tuple[int, int]]:
+    if not spec or grid_n <= 0:
+        return None
+    s = spec.strip().upper()
+    m = re.match(r"^([A-Z])(\d+)$", s)
+    if m:
+        col = ord(m.group(1)) - ord("A")
+        row = int(m.group(2)) - 1
+        if 0 <= col < grid_n and 0 <= row < grid_n:
+            return (col, row)
+    m2 = re.match(r"^(\d+)\s*,\s*(\d+)$", s)
+    if m2:
+        col, row = int(m2.group(1)), int(m2.group(2))
+        if 0 <= col < grid_n and 0 <= row < grid_n:
+            return (col, row)
+    raise ValueError(f"Invalid highlight cell {spec!r} for {grid_n}x{grid_n} grid")
+
+
 def build_sxs_composite(
     ref_image_path: str,
     capture_image_path: str,
     output_path: str,
     ref_label: str = "Ground Truth Reference",
-    capture_label: str = "Current Blender Render"
+    capture_label: str = "Current Blender Render",
+    grid_n: int = 0,
+    ruler: bool = False,
+    highlight_cell: Optional[str] = None,
 ) -> str:
-    """Generates a side-by-side (SxS) comparison image with standardized typography."""
+    """Generates a side-by-side (SxS) comparison image with optional calibrated grid and vertical ruler."""
     if not os.path.exists(ref_image_path):
         raise FileNotFoundError(f"Reference image not found: {ref_image_path}")
     if not os.path.exists(capture_image_path):
@@ -172,8 +229,13 @@ def build_sxs_composite(
     cap_w = int(cap_img.width * cap_scale)
     cap_resized = cap_img.resize((cap_w, target_height), Image.Resampling.LANCZOS)
 
+    cell = _parse_cell(highlight_cell, grid_n) if grid_n > 0 else None
+    if grid_n > 0:
+        ref_resized = _draw_grid_overlay(ref_resized, grid_n, cell)
+        cap_resized = _draw_grid_overlay(cap_resized, grid_n, cell)
+
     header_height = 60
-    border_width = 4
+    border_width = 28 if ruler else 4
     total_width = ref_w + cap_w + border_width
     total_height = target_height + header_height
 
@@ -184,11 +246,24 @@ def build_sxs_composite(
     composite.paste(ref_resized, (0, header_height))
     composite.paste(cap_resized, (ref_w + border_width, header_height))
 
-    # Divider bar
-    draw.rectangle(
-        [(ref_w, 0), (ref_w + border_width, total_height)],
-        fill=(70, 80, 95)
-    )
+    # Divider bar or graduated ZONA vertical ruler
+    if ruler:
+        draw.rectangle([(ref_w, header_height), (ref_w + border_width, total_height)], fill=(18, 22, 28))
+        cx = ref_w + border_width // 2
+        draw.line([(cx, header_height), (cx, total_height)], fill=(120, 130, 145), width=1)
+        ticks = max((grid_n * 2) if grid_n > 0 else 20, 20)
+        for i in range(ticks + 1):
+            y = header_height + int(round(i * (target_height - 1) / ticks))
+            half = 7 if (i % 2 == 0) else 4
+            draw.line([(cx - half, y), (cx + half, y)], fill=(160, 170, 185) if (i % 2 == 0) else (95, 105, 120), width=1)
+        cy = header_height + target_height // 2
+        draw.line([(cx - 9, cy), (cx + 9, cy)], fill=(255, 105, 50), width=2)
+        draw.line([(cx, cy - 9), (cx, cy + 9)], fill=(255, 105, 50), width=2)
+    else:
+        draw.rectangle(
+            [(ref_w, 0), (ref_w + border_width, total_height)],
+            fill=(70, 80, 95)
+        )
 
     # Text headers
     try:
@@ -229,6 +304,9 @@ def main() -> int:
     p_comp.add_argument("--output", required=True, help="Path to save composite PNG")
     p_comp.add_argument("--ref-label", default="Ground Truth Reference", help="Label for reference")
     p_comp.add_argument("--cap-label", default="Current Blender Render", help="Label for capture")
+    p_comp.add_argument("--grid", type=int, default=0, help="Overlay NxN calibrated concept grid (e.g. 10)")
+    p_comp.add_argument("--ruler", action="store_true", help="Draw graduated vertical midline ruler between panels")
+    p_comp.add_argument("--highlight-cell", default=None, help="Optional orange target cell (e.g. 'C6' or '2,5')")
 
     # 3. pipeline subcommand
     p_pipe = subparsers.add_parser("pipeline", help="Fetch reference and immediately compose with capture")
@@ -260,7 +338,10 @@ def main() -> int:
             capture_image_path=args.capture,
             output_path=args.output,
             ref_label=args.ref_label,
-            capture_label=args.cap_label
+            capture_label=args.cap_label,
+            grid_n=args.grid,
+            ruler=args.ruler,
+            highlight_cell=args.highlight_cell,
         )
         print(json.dumps({"status": "PASS", "composite_path": out}, indent=2))
         return 0

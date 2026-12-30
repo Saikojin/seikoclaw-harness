@@ -1,0 +1,17 @@
+# SeikoClaw Declarative Software Factory Line Template
+# Copy to .seikoclaw/lines/<line-name>.yaml and run:
+#   python seikoclaw.py line --line <line-name> --run --dry-run
+
+name: example-ci-health
+owner: your-github-handle
+description: Watches failing tests or telemetry anomalies and opens verified fix PRs.
+schedule: "0 9 * * *"
+intake_command: "python scripts/your_intake_probe.py --root ."
+playbook: bug-fix
+worker_backend: agy
+fallback_backend: claude
+tracker: github
+max_open_prs: 3
+cooldown_hours: 24
+preferences_scope: example-ci-health
+verify_command: "pytest -q"

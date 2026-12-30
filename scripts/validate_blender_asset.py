@@ -62,6 +62,44 @@ class ValidationResult:
         return json.dumps(self.to_dict(), indent=indent)
 
 
+def _validate_vertex_weights(
+    weights_per_vert: List[List[float]],
+    max_influences: int = 4,
+    norm_tolerance: float = 0.05,
+    zero_eps: float = 1e-4,
+) -> Dict[str, Any]:
+    """
+    Validate per-vertex skinning weights (shared between live BPY and standalone GLB).
+    Catches unskinned vertices (mesh spikes/voids), >4 GPU bone influences, and unnormalized sums.
+    """
+    unskinned = 0
+    over_limit = 0
+    unnormalized = 0
+    max_seen_influences = 0
+
+    for weights in weights_per_vert:
+        active = [w for w in weights if w > zero_eps]
+        count = len(active)
+        if count > max_seen_influences:
+            max_seen_influences = count
+        if count == 0:
+            unskinned += 1
+            continue
+        if count > max_influences:
+            over_limit += 1
+        total = sum(active)
+        if abs(total - 1.0) > norm_tolerance:
+            unnormalized += 1
+
+    return {
+        "vertex_count": len(weights_per_vert),
+        "unskinned_vertices": unskinned,
+        "over_influence_limit_vertices": over_limit,
+        "unnormalized_vertices": unnormalized,
+        "max_influences_per_vertex": max_seen_influences,
+    }
+
+
 def _check_chirality_pairs(entries: List[Tuple[str, Tuple[float, float, float], Tuple[float, float, float]]]) -> List[str]:
     """
     Detect chirality bugs on left/right sibling pairs (`-l`/`-r`, `_l`/`_r`, `.l`/`.r`).
@@ -116,7 +154,10 @@ def validate_bpy_mesh_object(
     ground_tolerance: float = 0.005,
     check_manifold: bool = True,
     no_ngons: bool = False,
-    check_winding: bool = True
+    check_winding: bool = True,
+    rigged: bool = False,
+    min_quad_ratio: float = 0.85,
+    max_influences: int = 4,
 ) -> ValidationResult:
     """Validates a single Blender MESH object inside bpy runtime."""
     res = ValidationResult(target_name=obj.name)
@@ -209,11 +250,40 @@ def validate_bpy_mesh_object(
     if zero_length_edges:
         res.add_error(f"Found {len(zero_length_edges)} zero-length degenerate edges.")
 
-    # N-gon check
-    if no_ngons:
-        ngons = [f for f in bm.faces if len(f.verts) > 4]
-        if ngons:
-            res.add_error(f"Found {len(ngons)} n-gons (faces with > 4 vertices). Triangulate or quad-remesh.")
+    # N-gon & Quad-Dominance Check (enforced strictly for rigged/deforming meshes)
+    ngons = [f for f in bm.faces if len(f.verts) > 4]
+    quads = [f for f in bm.faces if len(f.verts) == 4]
+    tris_faces = [f for f in bm.faces if len(f.verts) == 3]
+    total_faces = len(bm.faces)
+    quad_ratio = (len(quads) / total_faces) if total_faces > 0 else 0.0
+    res.set_metric("quad_count", len(quads))
+    res.set_metric("tri_face_count", len(tris_faces))
+    res.set_metric("ngon_count", len(ngons))
+    res.set_metric("quad_ratio", round(quad_ratio, 4))
+
+    if (no_ngons or rigged) and ngons:
+        res.add_error(f"Found {len(ngons)} n-gons (faces with > 4 vertices). Triangulate or quad-remesh.")
+
+    if rigged and total_faces > 0:
+        if quad_ratio < min_quad_ratio:
+            res.add_error(
+                f"Rigged mesh quad ratio {quad_ratio:.2%} is below minimum {min_quad_ratio:.0%}. "
+                f"Retopologize deforming zones with even-sized quads and clean joint edge loops."
+            )
+        # Flag extreme sliver quads (> 6:1 edge length ratio) that crease/pinch during joint bends
+        sliver_quads = 0
+        for f in quads:
+            lengths = [e.calc_length() for e in f.edges]
+            min_len = min(lengths) if lengths else 0.0
+            max_len = max(lengths) if lengths else 0.0
+            if min_len > 1e-6 and (max_len / min_len) > 6.0:
+                sliver_quads += 1
+        res.set_metric("sliver_quad_count", sliver_quads)
+        if sliver_quads > max(4, int(len(quads) * 0.05)):
+            res.add_warning(
+                f"Found {sliver_quads} stretched sliver quads (>6:1 aspect ratio). "
+                f"Even out quad sizes across elbows, knees, neck, and facial loops to avoid deformation artifacts."
+            )
 
     # Winding / signed volume check for closed meshes (catches inside-out inverted normals)
     if check_winding and len(bm.faces) >= 4 and len(non_manifold_edges) == 0:
@@ -268,6 +338,49 @@ def validate_bpy_mesh_object(
                                 f"(resolved: {img_path}). Fix texture path to avoid pink renders."
                             )
 
+    # 7. Rigging & Skinning Hygiene (when rigged=True)
+    if rigged:
+        arm_mods = [m for m in obj.modifiers if m.type == 'ARMATURE' and getattr(m, 'object', None) is not None]
+        res.set_metric("armature_modifier_count", len(arm_mods))
+        res.set_metric("vertex_group_count", len(obj.vertex_groups))
+        if not arm_mods:
+            res.add_error(
+                f"Rigged mesh '{obj.name}' has no active ARMATURE modifier bound to an armature object."
+            )
+        if len(obj.vertex_groups) == 0:
+            res.add_error(f"Rigged mesh '{obj.name}' has 0 vertex groups (mesh is not skinned).")
+        else:
+            deform_group_indices = set()
+            if arm_mods and arm_mods[0].object and arm_mods[0].object.type == 'ARMATURE':
+                deform_bones = {b.name for b in arm_mods[0].object.data.bones if b.use_deform}
+                deform_group_indices = {vg.index for vg in obj.vertex_groups if vg.name in deform_bones}
+            if not deform_group_indices:
+                deform_group_indices = {vg.index for vg in obj.vertex_groups}
+
+            weights_per_vert = [
+                [g.weight for g in v.groups if g.group in deform_group_indices]
+                for v in mesh.vertices
+            ]
+            wstats = _validate_vertex_weights(weights_per_vert, max_influences=max_influences)
+            for k, val in wstats.items():
+                if k != "vertex_count":
+                    res.set_metric(k, val)
+            if wstats["unskinned_vertices"] > 0:
+                res.add_error(
+                    f"Found {wstats['unskinned_vertices']} unskinned (zero-weight) vertices on '{obj.name}'. "
+                    f"Unweighted vertices stay frozen at bind origin during animation."
+                )
+            if wstats["over_influence_limit_vertices"] > 0:
+                res.add_error(
+                    f"Found {wstats['over_influence_limit_vertices']} vertices with >{max_influences} bone influences "
+                    f"(max seen: {wstats['max_influences_per_vertex']}). Run Limit Total ({max_influences}) & Normalize All."
+                )
+            if wstats["unnormalized_vertices"] > 0:
+                res.add_error(
+                    f"Found {wstats['unnormalized_vertices']} vertices with unnormalized weights (sum != 1.0). "
+                    f"Run bpy.ops.object.vertex_group_normalize_all()."
+                )
+
     return res
 
 
@@ -279,7 +392,10 @@ def validate_active_scene(
     check_manifold: bool = True,
     no_ngons: bool = False,
     check_winding: bool = True,
-    check_chirality: bool = True
+    check_chirality: bool = True,
+    rigged: bool = False,
+    min_quad_ratio: float = 0.85,
+    max_influences: int = 4,
 ) -> Dict[str, Any]:
     """Validates all MESH objects in the active Blender scene."""
     if not HAS_BPY:
@@ -303,7 +419,10 @@ def validate_active_scene(
             ground_tolerance=ground_tolerance,
             check_manifold=check_manifold,
             no_ngons=no_ngons,
-            check_winding=check_winding
+            check_winding=check_winding,
+            rigged=rigged,
+            min_quad_ratio=min_quad_ratio,
+            max_influences=max_influences,
         )
         if not obj_report.passed:
             all_passed = False
@@ -427,7 +546,9 @@ def validate_glb_file(
     max_tris: Optional[int] = None,
     check_winding: bool = True,
     check_chirality: bool = True,
-    orientation_meta: Optional[str] = None
+    orientation_meta: Optional[str] = None,
+    rigged: bool = False,
+    max_influences: int = 4,
 ) -> ValidationResult:
     """Validates a binary glTF (.glb) file against the glTF 2.0 specification."""
     res = ValidationResult(target_name=os.path.basename(filepath))
@@ -588,6 +709,105 @@ def validate_glb_file(
     if len(meshes) == 0:
         res.add_error("glTF contains 0 meshes.")
 
+    # Rigged / Skinned GLB verification (skins, JOINTS_0/WEIGHTS_0, normalized <=4 weights, valid joint bounds)
+    if rigged:
+        skins = json_data.get("skins", [])
+        nodes = json_data.get("nodes", [])
+        res.set_metric("skin_count", len(skins))
+        if not skins:
+            res.add_error("Rigged glTF contains 0 skins (missing armature/skeleton export).")
+        else:
+            total_joints = sum(len(s.get("joints", [])) for s in skins)
+            res.set_metric("joint_count", total_joints)
+            for s_idx, skin in enumerate(skins):
+                joints = skin.get("joints", [])
+                if not joints:
+                    res.add_error(f"Skin {s_idx} has 0 joints.")
+                ibm_idx = skin.get("inverseBindMatrices")
+                if ibm_idx is not None and ibm_idx < len(accessors):
+                    ibm_count = accessors[ibm_idx].get("count", 0)
+                    if ibm_count != len(joints):
+                        res.add_error(
+                            f"Skin {s_idx} inverseBindMatrices count ({ibm_count}) != joint count ({len(joints)})."
+                        )
+
+            skinned_mesh_to_joint_count: Dict[int, int] = {}
+            for node in nodes:
+                if "skin" in node and "mesh" in node:
+                    s_idx = node["skin"]
+                    m_idx = node["mesh"]
+                    if 0 <= s_idx < len(skins):
+                        skinned_mesh_to_joint_count[m_idx] = len(skins[s_idx].get("joints", []))
+            if not skinned_mesh_to_joint_count and meshes:
+                # Fallback if node binding omitted in minimal test fixtures: check all meshes against skin 0
+                skinned_mesh_to_joint_count = {i: len(skins[0].get("joints", [])) for i in range(len(meshes))}
+
+            for m_idx, joint_count in skinned_mesh_to_joint_count.items():
+                if m_idx >= len(meshes):
+                    continue
+                mesh = meshes[m_idx]
+                mesh_name = mesh.get("name", f"mesh_{m_idx}")
+                for p_idx, prim in enumerate(mesh.get("primitives", [])):
+                    attrs = prim.get("attributes", {})
+                    j0_idx = attrs.get("JOINTS_0")
+                    w0_idx = attrs.get("WEIGHTS_0")
+                    w1_idx = attrs.get("WEIGHTS_1")
+                    if j0_idx is None or w0_idx is None:
+                        res.add_error(
+                            f"Skinned mesh '{mesh_name}' primitive {p_idx} is missing JOINTS_0 or WEIGHTS_0 attributes."
+                        )
+                        continue
+                    if not bin_data:
+                        continue
+                    weights0 = _read_glb_accessor(json_data, bin_data, w0_idx)
+                    joints0 = _read_glb_accessor(json_data, bin_data, j0_idx)
+                    weights1 = _read_glb_accessor(json_data, bin_data, w1_idx) if w1_idx is not None else None
+                    if weights0:
+                        # Normalize integer-encoded glTF weights (UNSIGNED_BYTE / UNSIGNED_SHORT)
+                        w0_comp = accessors[w0_idx].get("componentType")
+                        w0_scale = 255.0 if w0_comp == 5121 else (65535.0 if w0_comp == 5123 else 1.0)
+                        w1_scale = 1.0
+                        if weights1 is not None and w1_idx is not None:
+                            w1_comp = accessors[w1_idx].get("componentType")
+                            w1_scale = 255.0 if w1_comp == 5121 else (65535.0 if w1_comp == 5123 else 1.0)
+                        combined_weights: List[List[float]] = []
+                        for vi, row in enumerate(weights0):
+                            w_list = [float(x) / w0_scale for x in row]
+                            if weights1 is not None and vi < len(weights1):
+                                w_list.extend(float(x) / w1_scale for x in weights1[vi])
+                            combined_weights.append(w_list)
+                        wstats = _validate_vertex_weights(combined_weights, max_influences=max_influences)
+                        res.set_metric("unskinned_vertices", wstats["unskinned_vertices"])
+                        res.set_metric("over_influence_limit_vertices", wstats["over_influence_limit_vertices"])
+                        res.set_metric("unnormalized_vertices", wstats["unnormalized_vertices"])
+                        res.set_metric("max_influences_per_vertex", wstats["max_influences_per_vertex"])
+                        if wstats["unskinned_vertices"] > 0:
+                            res.add_error(
+                                f"Skinned mesh '{mesh_name}' primitive {p_idx} has {wstats['unskinned_vertices']} "
+                                f"unskinned (zero-weight) vertices."
+                            )
+                        if wstats["over_influence_limit_vertices"] > 0:
+                            res.add_error(
+                                f"Skinned mesh '{mesh_name}' primitive {p_idx} has {wstats['over_influence_limit_vertices']} "
+                                f"vertices exceeding {max_influences} bone influences."
+                            )
+                        if wstats["unnormalized_vertices"] > 0:
+                            res.add_error(
+                                f"Skinned mesh '{mesh_name}' primitive {p_idx} has {wstats['unnormalized_vertices']} "
+                                f"vertices with unnormalized weights (sum != 1.0)."
+                            )
+                    if joints0 and weights0 and joint_count > 0:
+                        oob_joints = 0
+                        for j_row, w_row in zip(joints0, weights0):
+                            for j_val, w_val in zip(j_row, w_row):
+                                if w_val > 1e-4 and (int(j_val) < 0 or int(j_val) >= joint_count):
+                                    oob_joints += 1
+                        if oob_joints > 0:
+                            res.add_error(
+                                f"Skinned mesh '{mesh_name}' primitive {p_idx} has {oob_joints} "
+                                f"out-of-bounds joint indices (>= {joint_count})."
+                            )
+
     return res
 
 
@@ -642,6 +862,23 @@ def main() -> int:
         help="Optional path to assets/metadata/<asset>.json to validate forward_axis and verified_by"
     )
     parser.add_argument(
+        "--rigged",
+        action="store_true",
+        help="Enforce rigging & deformation checks (quad ratio, 0 n-gons, skins/weights <=4 influences, 0 unskinned verts)"
+    )
+    parser.add_argument(
+        "--min-quad-ratio",
+        type=float,
+        default=0.85,
+        help="Minimum quad face ratio for rigged meshes in live Blender validation (default: 0.85)"
+    )
+    parser.add_argument(
+        "--max-influences",
+        type=int,
+        default=4,
+        help="Maximum bone influences per vertex for rigged meshes (default: 4)"
+    )
+    parser.add_argument(
         "--json",
         action="store_true",
         help="Force JSON output to stdout"
@@ -657,7 +894,9 @@ def main() -> int:
                 max_tris=args.max_tris,
                 check_winding=not args.skip_winding,
                 check_chirality=not args.skip_chirality,
-                orientation_meta=args.orientation_meta
+                orientation_meta=args.orientation_meta,
+                rigged=args.rigged,
+                max_influences=args.max_influences,
             )
             print(report.to_json())
             return 0 if report.passed else 1
@@ -673,7 +912,10 @@ def main() -> int:
             allow_unapplied_rotation=args.allow_rotation,
             no_ngons=args.no_ngons,
             check_winding=not args.skip_winding,
-            check_chirality=not args.skip_chirality
+            check_chirality=not args.skip_chirality,
+            rigged=args.rigged,
+            min_quad_ratio=args.min_quad_ratio,
+            max_influences=args.max_influences,
         )
         print(json.dumps(scene_report, indent=2))
         return 0 if scene_report["passed"] else 1

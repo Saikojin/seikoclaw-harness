@@ -93,6 +93,9 @@ def main(argv: Optional[list[str]] = None) -> int:
     parser.add_argument("--mesh", type=Path, default=None, help="Optional target .glb/.obj mesh for rigging, skinning, and animated GLB export")
     parser.add_argument("--out-dir", type=Path, default=Path("artifacts/vibe-motion"), help="Output directory for BVH/GLB/reports")
     parser.add_argument("--task-id", type=str, default=None, help="Output file stem (defaults to config filename stem)")
+    parser.add_argument("--cyclic", action="store_true", help="Enable cyclic loop-continuity and duplicate-frame QA checks")
+    parser.add_argument("--strict-qa", action="store_true", help="Fail on foot sliding, joint snapping, arm-limit violations, or limb-torso clipping")
+    parser.add_argument("--trim-loop-frame", action="store_true", help="Trim closing duplicate frame in discrete BVH export to prevent 2-frame loop hitch")
     args = parser.parse_args(argv)
 
     if args.list_examples:
@@ -112,6 +115,15 @@ def main(argv: Optional[list[str]] = None) -> int:
         return 1
 
     config = json.loads(config_path.read_text(encoding="utf-8"))
+    if args.cyclic or args.strict_qa or args.trim_loop_frame:
+        qa = dict(config.get("qa") or {})
+        if args.cyclic:
+            qa["cyclic"] = True
+        if args.strict_qa:
+            qa["strict"] = True
+        if args.trim_loop_frame:
+            qa["trim_loop_frame"] = True
+        config["qa"] = qa
     task_id = args.task_id or config_path.stem
     result = run_vibe_motion(config=config, out_dir=args.out_dir, task_id=task_id, mesh_path=args.mesh)
     print(json.dumps(result, indent=2))

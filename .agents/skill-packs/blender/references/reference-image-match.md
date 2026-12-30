@@ -17,11 +17,11 @@ Goal: produce a Blender result that is **visually similar** to the reference —
 ## Workflow Overview
 
 ```
-REFERENCE ANALYSIS (written brief)
+REFERENCE ANALYSIS (written brief + 8-view body/face concept board for hero characters)
         ↓
-CAMERA + FRAMING MATCH
+LOCKED CAMERA + FRAMING MATCH (freeze location, lens, resolution, lighting)
         ↓
-SILHOUETTE + PROPORTION BLOCKOUT
+SILHOUETTE + PROPORTION BLOCKOUT (verify Silhouette IoU via scripts/visual_diff_ruler.py)
         ↓
 PRIMARY SHAPES + SECONDARY PANEL BREAKS
         ↓
@@ -33,9 +33,9 @@ LIGHTING + ENVIRONMENT
         ↓
 RENDER SETTINGS + COLOR GRADING
         ↓
-SCREENSHOT COMPARE → FIX GAP LIST → REPEAT (max 3 passes)
+GRIDDED OPENCV RULER LOOP (IoU + Heatmap + Auto-Crops + Multi-Angle Guard) → REPEAT UNTIL LANDMARKS ALIGN
         ↓
-VALIDATION (visual-match-checklist.md)
+HOLDOUT VIEW SIGN-OFF (2-3 unseen angles + alternate lighting) → VALIDATION (visual-match-checklist.md)
 ```
 
 ## Phase 0 — Reference Analysis (Required)
@@ -138,27 +138,50 @@ Activate **lighting** skill. Match key direction first; tune energy second.
 
 Activate **rendering** skill for pass output and final stills.
 
-## Phase 6 — Screenshot Comparison Loop
+## Phase 6 — Gridded OpenCV Visual Ruler & Anti-Overfitting Loop
 
-After each phase, capture and compare:
+Do **not** burn 10+ rounds squinting at raw full-res renders without a ruler. Give the agent a deterministic pixel/silhouette ruler via `scripts/visual_diff_ruler.py` and keep token usage disciplined (**1–2 combined diagnostic images per round**):
 
+```bash
+# Single-view gridded diagnostic (Concept Grid + Vertical Ruler + Silhouette IoU + Heatmap + Top-K Defect Crops)
+python scripts/visual_diff_ruler.py analyze \
+    --ref captures/refs/hero/face_090.png \
+    --render captures/round_02/face_090.png \
+    --prev captures/round_01/face_090.png \
+    --view-name face_090 --grid 10 --highlight-cell C6 --min-iou 0.90 \
+    --out-dir captures/round_02/ruler
+
+# Multi-angle regression guard + locked-camera anti-cheat check (1 combined sheet per round)
+python scripts/visual_diff_ruler.py round \
+    --view "front=refs/front.png|round_02/front.png|round_01/front.png" \
+    --view "34=refs/34.png|round_02/34.png|round_01/34.png" \
+    --view "side=refs/side.png|round_02/side.png|round_01/side.png" \
+    --view "back=refs/back.png|round_02/back.png|round_01/back.png" \
+    --camera-meta captures/round_02/camera_lock_face.json \
+    --prev-ledger captures/round_01/round_01_ledger.json \
+    --round-id round_02 --out-dir captures/round_02
 ```
-1. get_viewport_screenshot (or render still at hero camera)
-2. List GAPS vs reference (max 5 prioritized items)
-3. Fix gaps via MCP
-4. Re-screenshot
-5. Repeat until PASS or 3 iterations
-```
+
+### Mandatory Closed-Loop Rules
+1. **Lock camera & lighting**: Keep camera position, focal length, resolution, and lighting fixed across rounds (`camera_lock_*.json`). **Never** "improve" the match by nudging the camera or hiding flaws in shadow.
+2. **Grid the concept & match landmark cells**: Overlay the identical `10x10` calibrated grid (`A..J × 1..10`) + vertical ruler on both Concept and 3D render. Check key landmarks (nose tip, brow, eyes, ear canal, chin, hairline) cell-by-cell until they land in the exact same grid cells across all 8 views (`render_8view_turnaround()` in `bpy_recipes.md` Sec 11).
+3. **Read the 4 quantitative channels**:
+   - **Silhouette mask & IoU**: Red = excess 3D mass to shave; Blue = missing mass to pull out.
+   - **Difference heatmap** (+ optional depth map): Exposes bangs, seams, neck dents, and gaps.
+   - **Auto-cropped Top-K zooms**: Inspect localized Ref/Prev/Curr close-ups labeled by grid cell instead of re-reading full-res images.
+   - **Multi-angle regression guard**: Reject any round that drops another angle's IoU (`regressed_views` must stay empty so fixing the front never caves in the back of the head).
+4. **Control tokens**: Run all pixel math locally in Python; inspect **only 1–2 combined diagnostic sheets per round** and keep a round ledger (`round_N_ledger.json`).
+5. **Holdout test views (anti-overfitting)**: Reserve 2–3 unseen angles with alternate raking lighting (`render_holdout_views()` in `bpy_recipes.md` Sec 11) strictly for **final sign-off**—never edit against them during the optimization loop.
 
 ### Gap categories (prioritize top-down)
 
-1. Camera / framing wrong
-2. Silhouette / proportions wrong
+1. Camera / framing wrong (fix ONCE at Phase 1, then lock)
+2. Silhouette / landmark grid-cell offset (`silhouette_iou` red/blue mass delta)
 3. Too flat / boxy (missing tier-2 breaks)
-4. Materials too uniform / wrong value range
-5. Lighting direction or exposure wrong
-6. Missing hero features (decals, windows, env)
-7. Micro-detail density mismatch
+4. Localized interior defects (auto-cropped heatmap zones: dents, bangs, seam gaps)
+5. Materials too uniform / wrong value range
+6. Lighting direction or exposure wrong
+7. Missing hero features (decals, windows, env)
 
 ## Skill Routing (Reference Tasks)
 

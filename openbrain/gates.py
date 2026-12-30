@@ -554,6 +554,176 @@ class GateEngine:
             conn.commit()
             return True
 
+    def request_human_decision(
+        self,
+        task_id: str,
+        question: str,
+        recommended_pick: str,
+        rationale: str,
+        scope: Optional[str] = None,
+        pref_key: Optional[str] = None,
+    ) -> Tuple[bool, Dict[str, Any]]:
+        """
+        Attaches a structured Gumloop-style judgment call (Question, Pick, Why) to a human gate.
+        Pauses task progress until the owner resolves the decision.
+        """
+        task = self.graph.get_task(task_id)
+        if not task:
+            return False, {"error": f"Task {task_id} not found."}
+
+        effective_scope = (scope or task.get("line_name") or "global").strip().lower()
+        effective_key = (pref_key or hashlib.sha256(question.strip().lower().encode("utf-8")).hexdigest()[:12]).strip().lower()
+
+        meta = task.get("gate_metadata") or {}
+        decision_req = {
+            "question": question.strip(),
+            "recommended_pick": recommended_pick.strip(),
+            "rationale": rationale.strip(),
+            "scope": effective_scope,
+            "pref_key": effective_key,
+            "requested_at": datetime.now().isoformat(),
+            "resolved": False,
+        }
+        meta["decision_request"] = decision_req
+
+        with self.graph._get_conn() as conn:
+            conn.execute(
+                """
+                UPDATE task_nodes
+                SET gate_type = 'human',
+                    gate_status = 'pending',
+                    gate_metadata = ?,
+                    status = 'blocked',
+                    updated_at = CURRENT_TIMESTAMP
+                WHERE id = ?
+                """,
+                (json.dumps(meta), task_id)
+            )
+            conn.commit()
+        return True, decision_req
+
+    def resolve_human_decision(
+        self,
+        task_id: str,
+        decision_text: str,
+        approver: str = "owner",
+        persist_preference: bool = True,
+        pref_key: Optional[str] = None,
+        scope: Optional[str] = None,
+        memory_engine: Any = None,
+    ) -> Tuple[bool, Dict[str, Any]]:
+        """
+        Resolves a pending structured human decision, unblocks the task, and persists the
+        answer as a standing line/repo preference so future jobs do not ask twice.
+        """
+        task = self.graph.get_task(task_id)
+        if not task:
+            return False, {"error": f"Task {task_id} not found."}
+
+        meta = task.get("gate_metadata") or {}
+        req = meta.get("decision_request") or {}
+        effective_scope = (scope or req.get("scope") or task.get("line_name") or "global").strip().lower()
+        effective_key = (
+            pref_key
+            or req.get("pref_key")
+            or hashlib.sha256(decision_text.strip().lower().encode("utf-8")).hexdigest()[:12]
+        ).strip().lower()
+        rationale = req.get("question", "") or f"Owner decision on {task_id}"
+
+        req["resolved"] = True
+        req["decision_text"] = decision_text.strip()
+        req["resolved_by"] = approver
+        req["resolved_at"] = datetime.now().isoformat()
+        meta["decision_request"] = req
+        meta["approved_by"] = approver
+        meta["approved_at"] = req["resolved_at"]
+        meta["notes"] = decision_text.strip()
+
+        pref_id = None
+        with self.graph._get_conn() as conn:
+            conn.execute(
+                """
+                UPDATE task_nodes
+                SET gate_status = 'passed',
+                    gate_metadata = ?,
+                    status = 'open',
+                    updated_at = CURRENT_TIMESTAMP
+                WHERE id = ?
+                """,
+                (json.dumps(meta), task_id)
+            )
+            if persist_preference and memory_engine is None:
+                import uuid as _uuid
+                from openbrain.secret_scrubber import mask_secrets
+                scrubbed_rule = mask_secrets(decision_text.strip())
+                scrubbed_rationale = mask_secrets(rationale)
+                pref_id = str(_uuid.uuid4())
+                conn.execute(
+                    """
+                    CREATE TABLE IF NOT EXISTS line_preferences (
+                        id TEXT PRIMARY KEY,
+                        scope TEXT NOT NULL,
+                        pref_key TEXT NOT NULL,
+                        rule_text TEXT NOT NULL,
+                        rationale TEXT DEFAULT '',
+                        source_task_id TEXT DEFAULT NULL,
+                        decided_by TEXT DEFAULT 'owner',
+                        active INTEGER DEFAULT 1,
+                        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                        UNIQUE(scope, pref_key)
+                    )
+                    """
+                )
+                conn.execute(
+                    """
+                    INSERT INTO line_preferences (id, scope, pref_key, rule_text, rationale, source_task_id, decided_by, active)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, 1)
+                    ON CONFLICT(scope, pref_key) DO UPDATE SET
+                        rule_text = excluded.rule_text,
+                        rationale = excluded.rationale,
+                        source_task_id = excluded.source_task_id,
+                        decided_by = excluded.decided_by,
+                        active = 1,
+                        updated_at = CURRENT_TIMESTAMP
+                    """,
+                    (pref_id, effective_scope, effective_key, scrubbed_rule, scrubbed_rationale, task_id, approver)
+                )
+                row = conn.execute(
+                    "SELECT id FROM line_preferences WHERE scope = ? AND pref_key = ?",
+                    (effective_scope, effective_key)
+                ).fetchone()
+                if row:
+                    pref_id = row["id"]
+            conn.commit()
+
+        if persist_preference and memory_engine is not None:
+            pref_id = memory_engine.save_preference(
+                scope=effective_scope,
+                pref_key=effective_key,
+                rule_text=decision_text.strip(),
+                rationale=rationale,
+                source_task_id=task_id,
+                decided_by=approver,
+            )
+            if hasattr(memory_engine, "record_decision_trail"):
+                memory_engine.record_decision_trail(
+                    decision_summary=f"[{effective_scope}/{effective_key}] {decision_text.strip()}",
+                    rationale=rationale,
+                    alternatives=req.get("recommended_pick", ""),
+                    tradeoffs=req.get("rationale", ""),
+                    task_id=task_id,
+                    tags=f"decision,owner_preference,{effective_scope}",
+                )
+
+        return True, {
+            "task_id": task_id,
+            "scope": effective_scope,
+            "pref_key": effective_key,
+            "decision_text": decision_text.strip(),
+            "persisted_preference_id": pref_id,
+        }
+
     def _set_gate_status(self, task_id: str, status: str):
         with self.graph._get_conn() as conn:
             conn.execute(
