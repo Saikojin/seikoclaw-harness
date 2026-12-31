@@ -395,5 +395,12 @@ Use this self-contained checklist when building realistic or stylized scenes wit
 | **10** | **Volumetric fog** | Bounded fog cube (preferred for speed) or `World` Volume output → `ShaderNodeVolumeScatter` (or `ShaderNodeVolumePrincipled`) with `Density` `0.005–0.04` and `Anisotropy` `0.4–0.75` for directional light shafts; enable `use_volumetric_shadows` in EEVEE Next. |
 | **11** | **Emissive bloom** | Drive bright emitters with Principled `Emission Strength` `2.0–8.0`, then enable Compositor (`scene.use_nodes = True`) with `CompositorNodeGlare` (`glare_type='FOG_GLOW'`, `threshold=1.0`, `size=7`, `mix=-0.3`). *(Blender 4.2+ EEVEE Next moved bloom into the Compositor.)* |
 | **12** | **ACES / AgX filmic tone mapping** | Set `scene.view_settings.view_transform = 'AgX'` (Blender 4+/5+ native filmic rolloff; or `'Filmic'`, or `'ACES 1.3 - SDR Video'` when an ACES OCIO config is loaded), `look = 'AgX - Medium High Contrast'`, and tune `exposure` (`0.0–0.4`). |
+| **13** | **Contact shadows** | Ground thin seams/feet with `ShaderNodeAmbientOcclusion` cavity darkening + tight EEVEE Next Raytraced Shadow / Sun `angle` (`1.5°–3.5°`) and contact-shadow bias tuning. |
+| **14** | **Color grading** | Add subtle post-tonemap `CompositorNodeColorBalance` (`correction_method='LIFT_GAMMA_GAIN'`) in the Compositor to unify shadow/highlight warmth without clipping silhouettes. |
+
+> **Bonus Production BPY Recipes in [bpy_recipes.md](references/bpy_recipes.md):**
+> - **Sec 14:** Procedural Organic **SDF Modeling** + exposed Geometry Nodes sockets (`interface.new_socket`).
+> - **Sec 15:** **Anti-Plastic PBR Weathering** (Bevel/Pointiness edge wear + AO grime + roughness noise); verify with `validate_blender_asset.py --check-pbr-variation`.
+> - **Sec 16:** Fast **AI Heavy Static Prop Decimate + Cycles Normal/AO Bake** for 200K+ neural meshes.
 
 

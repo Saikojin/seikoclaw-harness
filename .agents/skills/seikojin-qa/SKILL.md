@@ -156,7 +156,11 @@ When a task transitions to `in_qa` (or executor finishes implementation):
 5. **Capture Multi-Modal Proof**:
    - Capture in-game/in-app screenshot to `captures/R<n>_<feature>.png`.
    - Record application stdout/stderr and engine logs to `captures/rounds.log`.
-6. **Evaluate Gate Verdict**:
+6. **NavMesh Bot Playtest & Stuck-Spot Remediation Loop (3D / Level-Based Games)**:
+   - Expose `__GAME_TEST_HOOKS__.getNavPath()` (or `getObjectives()` + `getNearestObstacle()`) and run `templates/bot-playtest.template.ts` from start to finish.
+   - Whenever the bot stalls (`displacement < 0.2m` across advancing frames), inspect the auto-captured `stuck-spot-<n>.png`, exact world coordinates `{x, y, z}`, `targetWaypoint`, and `nearestObstacle` (e.g., overlapping road tile clipping stairs or missing navmesh link).
+   - Fix the root level/collider/navmesh defect, re-run the bot to confirm 0 stuck spots and `p95FrameTimeMs` within budget, and **commit each green playtest checkpoint to Git** before advancing to the next level or system.
+7. **Evaluate Gate Verdict**:
    - **PASS**: All observable visual, audio, physics, and state criteria met $\rightarrow$ certify `[GATE: QA]` in `task.md` and unblock downstream tasks:
      ```bash
      python seikoclaw.py gate --task <task-id> --certify-qa --worker "Seikojin-QA" --notes "100% pass on [E2E_CONTRACT]"

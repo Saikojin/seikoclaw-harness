@@ -185,12 +185,19 @@ Before generating or importing offline WAV/OGG assets (adapted from OpenDCAI `Ga
 2. **Match clip length to exact game-code timing**: Derive `requested_duration_sec` directly from the code that triggers it (weapon fire-rate interval, animation clip length, ambience loop period) and verify actual delivered `duration_sec` before import.
 3. **One-shot hygiene**: Strip all leading silence so hits land on the exact trigger frame, and keep decay tails shorter than the retrigger interval so rapid fire does not turn into audio mush.
 4. **Looping ambience hygiene**: Verify seamless wrap points with zero click or level jump.
-5. **Fix length at the asset, never in gameplay code**: Trim, normalize, and fade clips in your audio tool/pipeline before engine import — never hack around bad clip durations by cutting playback mid-sound inside gameplay scripts.
+5. **Fix length at the asset, never in gameplay code**: Trim, normalize, and fade clips in your audio tool/pipeline before engine import — never hack around bad clip durations by cutting playback mid-sound inside gameplay scripts. Use the repo `ffmpeg` batch lever:
+   ```bash
+   # 3D positional SFX (mono required for HRTF/3D pan, silence-trimmed, -18 LUFS web / -24 LUFS PC)
+   python scripts/prep_audio_assets.py assets/audio/raw/sfx --out assets/audio/sfx --format ogg --mono --lufs -18 --max-duration-sec 1.5
+   # Looping ambience beds (stereo, preserves exact loop wrap points)
+   python scripts/prep_audio_assets.py assets/audio/raw/ambience --out assets/audio/ambience --format ogg --loop --lufs -24
+   ```
 
 ## References
 
 - `references/adaptive-music.md` — vertical layering vs horizontal re-sequencing,
   transition timing (bars/quantize), stingers, intensity mapping, and crossfades.
+- `references/spatial-audio-and-occlusion.md` — `ffmpeg` batch prep, Web Audio HRTF `PannerNode` + `AudioListener` camera sync, raycast wall occlusion low-pass filters, and Reverb Zones across Web Audio, Godot, Unity, Unreal, and FMOD/Wwise.
 
 ## Related skills
 

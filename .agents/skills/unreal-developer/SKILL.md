@@ -231,6 +231,11 @@ The following engineering rules address critical failure modes identified during
 - **Stylized VFX:** Implement stylized looks (`ink`, `frost`, `cyber`) via dedicated multi-layer material instances and post-processing rather than overriding stock `NS_Fire` colors alone.
 - **Animation Binding:** When attaching Niagara AnimNotifyStates to strike/motion sockets, run peak-velocity timing detection in dry-run mode first (`Apply=false`), verify trigger window and scale, then apply to an approved animation asset and pair every looping spawn with explicit `Deactivate()` cleanup. See `gamedev-unreal-niagara`.
 
+### I. Control Rig Foot IK, Secondary Motion (`AnimDynamics`) & Chaos Destruction
+- **Foot Grounding (No Ice-Skating):** Wire a **Control Rig** (`PBIK` Full-Body IK + per-foot `SphereTraceByChannel` + pelvis Z-drop + `FootLock` curve blending) in the Animation Blueprint so characters adapt cleanly to slopes and stairs.
+- **Secondary Motion:** Drive capes, hair, pouches, and tails with **`AnimDynamics`** or **`RigidBody`** AnimGraph nodes bound to the character Physics Asset instead of baking rigid keyframes (see `../../skill-packs/blender/bld-rigging/references/runtime-ik-and-spring-bones.md`).
+- **Chaos Destruction + Dynamic NavMesh:** Use `GeometryCollection` + `FieldSystem` strain/anchor fields with `NavigationMesh.RuntimeGeneration = Dynamic` so collapsed masonry recalculates AI paths automatically (see `../../skill-packs/blender/bld-physics-sim/references/destruction-pipeline.md`).
+
 ---
 
 ## 6. Troubleshooting & Common Failure Modes
@@ -267,5 +272,7 @@ Self-contained lighting, material, water, and post-processing reference when inv
 | **10** | **Volumetric fog** | On `ExponentialHeightFog`: enable `bEnableVolumetricFog = true`, set `VolumetricFogScatteringDistribution` (`0.5–0.75` for directional god rays), `VolumetricFogExtinctionScale`, and `DirectionalLight.VolumetricScatteringIntensity = 1.0–2.5`. Add local Volumetric Fog Materials on `Fog` domain meshes. |
 | **11** | **Emissive bloom** | Drive `EmissiveColor` with linear HDR values (`2.0–12.0`); on an unbound `PostProcessVolume`, set `BloomMethod = BM_SOG` (or `BM_FFT` Convolution for hero cinema), `BloomIntensity = 0.4–0.8`, `BloomThreshold = 1.0`. |
 | **12** | **ACES filmic tone mapping** | UE5 enables the **ACES Filmic Tonemapper** by default (`r.TonemapperFilm 1`). Tune filmic contrast and highlight rolloff in `PostProcessVolume → Film`: `FilmSlope = 0.88`, `FilmToe = 0.55`, `FilmShoulder = 0.26` (keep `ColorGrading` subtle, never disable filmic curve). |
+| **13** | **Contact shadows** | Set `DirectionalLight → ContactShadowLength = 0.05–0.15` (screen-space fraction, `bContactShadowLengthInWS = false`) to ground fine feet, foliage, and prop seams that miss shadow-map texels. |
+| **14** | **Color grading (LUT)** | Bind a neutral-to-graded 16³–32³ LUT in `PostProcessVolume → Color Grading → Misc → ColorGradingLUT` (`ColorGradingIntensity = 0.6–1.0`) or tune `ColorSaturation`/`ColorContrast`/`WhiteTemp` subtly after ACES. |
 
 

@@ -149,3 +149,4 @@ Never stop at `ARMATURE_AUTO`. Agents can systematically inspect hundreds of sea
 |-------|-----------|-----------|
 | Humanoid rig | `references/humanoid-rig.md` | Characters |
 | Mechanical rig | `references/mechanical-rig.md` | Props, vehicles |
+| Rigify, Foot IK & Spring Bones | `references/runtime-ik-and-spring-bones.md` | Rigify `bpy` generation (`DEF-*` export), ground/slope/stair Foot IK (Godot/Unity/Unreal/Three.js), and Verlet/Spring secondary motion for hair, capes, and tails |

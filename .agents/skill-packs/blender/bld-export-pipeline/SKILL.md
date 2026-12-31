@@ -57,14 +57,28 @@ Bake Animation: ON (if animated)
 Path Mode: Copy (embed textures)
 ```
 
-## GLTF Settings
+## GLTF Settings & Build-Side Compression Delivery
 
 ```
 Format: GLB (single file) or GLTF Separate
 Include: Selected Objects
 Transform: +Y Up
-Compression: Draco (if supported by engine)
+Compression: Meshopt (preferred for animated/web) or Draco + KTX2 textures
 ```
+
+After exporting raw `.glb` files from Blender, run the repo compression & delivery budget gate before committing to web/mobile builds (shrinks multi-GB project folders to `<120 MB`):
+
+```bash
+# Audit bundle sizes and preview commands without modifying files
+python scripts/optimize_gltf_assets.py assets/models --dry-run --budget-mb 120
+
+# Compress with Meshopt + KTX2 (1024px texture cap) and enforce a 120 MB delivery budget
+python scripts/optimize_gltf_assets.py assets/models --out dist/assets/models \
+  --mesh-codec meshopt --texture-codec ktx2 --max-texture-size 1024 --budget-mb 120
+```
+
+- Prefer **Meshopt (`EXT_meshopt_compression`)** over Draco when shipping skinned/animated meshes or targeting fast browser decode times; use **Draco** for heavy static architecture.
+- Convert PBR textures to **KTX2 Basis Universal** (`UASTC` for normal/ORM maps, `ETC1S` for diffuse/albedo) so textures stay compressed in GPU VRAM, not just on disk.
 
 ## Export Verification Matrix
 

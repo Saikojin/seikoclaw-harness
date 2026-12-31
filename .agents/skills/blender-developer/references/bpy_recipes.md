@@ -1414,6 +1414,244 @@ def render_front_motion_strip(target_obj, out_dir, steps=16, view="front", panel
     return {"sheet": sheet_path, "panels": rendered}
 ```
 
+---
+
+## 14. Procedural Organic SDF Modeling & Parametric Geometry Nodes (`bpy` 4.2+ / 5.x)
+
+Build smooth organic forms (boulders, alien flora, stylized rocks, creature blockouts) using **Signed Distance Fields (SDF)** inside Geometry Nodes (`Volume Cube` → SDF math + smooth-union → `Volume to Mesh`) with **every parameter exposed as modifier inputs** (`interface.new_socket`) so art direction can iterate without rewriting scripts:
+
+```python
+import bpy
+
+
+def build_sdf_organic_rock(
+    name: str = "SM_SDF_OrganicRock",
+    radius: float = 0.85,
+    noise_scale: float = 2.4,
+    noise_strength: float = 0.22,
+    voxel_res: int = 48,
+):
+    """Create a parametric SDF-driven organic mesh in Geometry Nodes with exposed sockets."""
+    mesh = bpy.data.meshes.new(f"{name}_Mesh")
+    obj = bpy.data.objects.new(name, mesh)
+    bpy.context.collection.objects.link(obj)
+
+    mod = obj.modifiers.new(name="GN_SDF_Organic", type="NODES")
+    ng = bpy.data.node_groups.new(name=f"GN_{name}", type="GeometryNodeTree")
+    mod.node_group = ng
+
+    # Expose parameters in Blender 4.0+ / 5.x NodeTreeInterface
+    ng.interface.new_socket("Geometry", in_out="OUTPUT", socket_type="NodeSocketGeometry")
+    s_rad = ng.interface.new_socket("Radius", in_out="INPUT", socket_type="NodeSocketFloat")
+    s_rad.default_value = radius
+    s_scale = ng.interface.new_socket("NoiseScale", in_out="INPUT", socket_type="NodeSocketFloat")
+    s_scale.default_value = noise_scale
+    s_amp = ng.interface.new_socket("NoiseStrength", in_out="INPUT", socket_type="NodeSocketFloat")
+    s_amp.default_value = noise_strength
+    s_res = ng.interface.new_socket("VoxelResolution", in_out="INPUT", socket_type="NodeSocketInt")
+    s_res.default_value = voxel_res
+
+    nodes, links = ng.nodes, ng.links
+    n_in = nodes.new("NodeGroupInput")
+    n_out = nodes.new("NodeGroupOutput")
+    n_pos = nodes.new("GeometryNodeInputPosition")
+
+    # Sphere SDF: length(p) - radius
+    n_len = nodes.new("ShaderNodeVectorMath")
+    n_len.operation = "LENGTH"
+    n_sub = nodes.new("ShaderNodeMath")
+    n_sub.operation = "SUBTRACT"
+
+    # 3D FBM noise displacement in SDF domain: (noise - 0.5) * strength
+    n_noise = nodes.new("ShaderNodeTexNoise")
+    n_noise.inputs["Detail"].default_value = 4.0
+    n_noise.inputs["Roughness"].default_value = 0.55
+    n_center = nodes.new("ShaderNodeMath")
+    n_center.operation = "SUBTRACT"
+    n_center.inputs[1].default_value = 0.5
+    n_mul = nodes.new("ShaderNodeMath")
+    n_mul.operation = "MULTIPLY"
+    n_sdf = nodes.new("ShaderNodeMath")
+    n_sdf.operation = "ADD"
+    # Invert sign so interior (sdf < 0) has positive density for Volume to Mesh
+    n_neg = nodes.new("ShaderNodeMath")
+    n_neg.operation = "MULTIPLY"
+    n_neg.inputs[1].default_value = -1.0
+
+    n_vcube = nodes.new("GeometryNodeVolumeCube")
+    n_vcube.inputs["Min"].default_value = (-1.6, -1.6, -1.6)
+    n_vcube.inputs["Max"].default_value = (1.6, 1.6, 1.6)
+    n_v2m = nodes.new("GeometryNodeVolumeToMesh")
+    n_v2m.inputs["Threshold"].default_value = 0.0
+    n_smooth = nodes.new("GeometryNodeSetShadeSmooth")
+
+    links.new(n_pos.outputs["Position"], n_len.inputs[0])
+    links.new(n_len.outputs["Value"], n_sub.inputs[0])
+    links.new(n_in.outputs["Radius"], n_sub.inputs[1])
+    links.new(n_pos.outputs["Position"], n_noise.inputs["Vector"])
+    links.new(n_in.outputs["NoiseScale"], n_noise.inputs["Scale"])
+    links.new(n_noise.outputs["Fac"], n_center.inputs[0])
+    links.new(n_center.outputs["Value"], n_mul.inputs[0])
+    links.new(n_in.outputs["NoiseStrength"], n_mul.inputs[1])
+    links.new(n_sub.outputs["Value"], n_sdf.inputs[0])
+    links.new(n_mul.outputs["Value"], n_sdf.inputs[1])
+    links.new(n_sdf.outputs["Value"], n_neg.inputs[0])
+    links.new(n_neg.outputs["Value"], n_vcube.inputs["Density"])
+    for axis in ("Resolution X", "Resolution Y", "Resolution Z"):
+        links.new(n_in.outputs["VoxelResolution"], n_vcube.inputs[axis])
+    links.new(n_vcube.outputs["Volume"], n_v2m.inputs["Volume"])
+    links.new(n_v2m.outputs["Mesh"], n_smooth.inputs["Geometry"])
+    links.new(n_smooth.outputs["Geometry"], n_out.inputs["Geometry"])
+    return obj
+```
+
+---
+
+## 15. Anti-Plastic PBR Weathering Material (`create_weathered_pbr_material`)
+
+Eliminates uniform plastic-looking AI/procedural materials by wiring **Bevel/Pointiness edge wear**, **inverted-AO cavity grime**, and **multi-scale roughness variation** directly into `Principled BSDF`:
+
+```python
+import bpy
+
+
+def create_weathered_pbr_material(
+    name: str = "MAT_Weathered_Metal",
+    base_rgba=(0.24, 0.27, 0.31, 1.0),
+    edge_rgba=(0.68, 0.71, 0.75, 1.0),
+    dirt_rgba=(0.08, 0.06, 0.05, 1.0),
+    metallic: float = 0.85,
+    rough_min: float = 0.25,
+    rough_max: float = 0.72,
+):
+    """Build an anti-plastic Principled BSDF with edge wear, AO grime, and roughness noise."""
+    mat = bpy.data.materials.new(name=name)
+    mat.use_nodes = True
+    nt = mat.node_tree
+    nodes, links = nt.nodes, nt.links
+    bsdf = next(n for n in nodes if n.type == "BSDF_PRINCIPLED")
+    bsdf.inputs["Metallic"].default_value = metallic
+
+    # 1. Object-space procedural noise for roughness + micro-bump breakup
+    n_coord = nodes.new("ShaderNodeTexCoord")
+    n_noise = nodes.new("ShaderNodeTexNoise")
+    n_noise.inputs["Scale"].default_value = 9.0
+    n_noise.inputs["Detail"].default_value = 8.0
+    n_noise.inputs["Roughness"].default_value = 0.62
+    n_rmap = nodes.new("ShaderNodeMapRange")
+    n_rmap.inputs["To Min"].default_value = rough_min
+    n_rmap.inputs["To Max"].default_value = rough_max
+
+    links.new(n_coord.outputs["Object"], n_noise.inputs["Vector"])
+    links.new(n_noise.outputs["Fac"], n_rmap.inputs["Value"])
+    links.new(n_rmap.outputs["Result"], bsdf.inputs["Roughness"])
+
+    n_bump = nodes.new("ShaderNodeBump")
+    n_bump.inputs["Strength"].default_value = 0.08
+    n_bump.inputs["Distance"].default_value = 0.01
+    links.new(n_noise.outputs["Fac"], n_bump.inputs["Height"])
+    links.new(n_bump.outputs["Normal"], bsdf.inputs["Normal"])
+
+    # 2. Cavity dirt from Ambient Occlusion + edge wear from Geometry Pointiness
+    n_ao = nodes.new("ShaderNodeAmbientOcclusion")
+    n_ao.samples = 16
+    n_ao.inputs["Distance"].default_value = 0.35
+    n_ao.inputs["Color"].default_value = base_rgba
+
+    n_mix_dirt = nodes.new("ShaderNodeMix")
+    n_mix_dirt.data_type = "RGBA"
+    n_mix_dirt.inputs["A"].default_value = dirt_rgba
+    links.new(n_ao.outputs["AO"], n_mix_dirt.inputs["Factor"])
+    links.new(n_ao.outputs["Color"], n_mix_dirt.inputs["B"])
+
+    n_geom = nodes.new("ShaderNodeNewGeometry")
+    n_ramp = nodes.new("ShaderNodeValToRGB")
+    n_ramp.color_ramp.elements[0].position = 0.51
+    n_ramp.color_ramp.elements[1].position = 0.58
+    links.new(n_geom.outputs["Pointiness"], n_ramp.inputs["Fac"])
+
+    n_mix_edge = nodes.new("ShaderNodeMix")
+    n_mix_edge.data_type = "RGBA"
+    n_mix_edge.inputs["B"].default_value = edge_rgba
+    links.new(n_ramp.outputs["Color"], n_mix_edge.inputs["Factor"])
+    links.new(n_mix_dirt.outputs["Result"], n_mix_edge.inputs["A"])
+    links.new(n_mix_edge.outputs["Result"], bsdf.inputs["Base Color"])
+    return mat
+```
+
+---
+
+## 16. Fast AI-Generated Heavy Static Prop Cleanup (`decimate_and_bake_static_prop`)
+
+Neural 3D models (Tripo, Hunyuan3D, TRELLIS) frequently arrive at 200K–500K triangles. For **non-deforming static props**, use this fast silhouette-preserving decimate + Cycles Normal/AO bake path (for deforming characters, always use Section 8 QuadriFlow + rig-aware retopo instead):
+
+```python
+import bpy
+
+
+def decimate_and_bake_static_prop(
+    high_obj,
+    target_tris: int = 8000,
+    tex_size: int = 2048,
+    cage_extrusion: float = 0.03,
+):
+    """Decimate a heavy static AI mesh to a fixed triangle budget and bake Normal + AO maps."""
+    scene = bpy.context.scene
+    scene.render.engine = "CYCLES"
+    scene.cycles.samples = 32
+
+    # 1. Duplicate high-poly into low-poly target
+    low_obj = high_obj.copy()
+    low_obj.data = high_obj.data.copy()
+    low_obj.name = f"{high_obj.name}_Low"
+    bpy.context.collection.objects.link(low_obj)
+
+    current_tris = sum(len(p.vertices) - 2 for p in low_obj.data.polygons)
+    if current_tris > target_tris and current_tris > 0:
+        mod = low_obj.modifiers.new(name="DecimateBudget", type="DECIMATE")
+        mod.decimate_type = "COLLAPSE"
+        mod.ratio = max(0.01, min(1.0, target_tris / float(current_tris)))
+        bpy.ops.object.select_all(action="DESELECT")
+        low_obj.select_set(True)
+        bpy.context.view_layer.objects.active = low_obj
+        bpy.ops.object.modifier_apply(modifier=mod.name)
+
+    # 2. Automatic non-overlapping UV unwrap on low-poly
+    bpy.ops.object.mode_set(mode="EDIT")
+    bpy.ops.mesh.select_all(action="SELECT")
+    bpy.ops.uv.smart_project(angle_limit=1.15, island_margin=0.02)
+    bpy.ops.object.mode_set(mode="OBJECT")
+
+    # 3. Create bake target images (Normal + AO) and bake Selected-to-Active
+    mat = bpy.data.materials.new(name=f"MAT_{low_obj.name}")
+    mat.use_nodes = True
+    low_obj.data.materials.clear()
+    low_obj.data.materials.append(mat)
+    nodes = mat.node_tree.nodes
+
+    baked = {}
+    for bake_type, colorspace in (("NORMAL", "Non-Color"), ("AO", "Non-Color")):
+        img = bpy.data.images.new(f"{low_obj.name}_{bake_type}", width=tex_size, height=tex_size)
+        img.colorspace_settings.name = colorspace
+        tex_node = nodes.new("ShaderNodeTexImage")
+        tex_node.image = img
+        nodes.active = tex_node
+
+        bpy.ops.object.select_all(action="DESELECT")
+        high_obj.select_set(True)
+        low_obj.select_set(True)
+        bpy.context.view_layer.objects.active = low_obj
+        bpy.ops.object.bake(
+            type=bake_type,
+            use_selected_to_active=True,
+            cage_extrusion=cage_extrusion,
+            margin=8,
+        )
+        baked[bake_type] = img
+    return low_obj, baked
+```
+
+
 
 
 

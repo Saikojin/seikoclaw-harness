@@ -72,6 +72,10 @@ toward 0 to release the IK smoothly.
 - Enable **Foot IK** on the locomotion states.
 - Raycast down from each foot, then `SetIKPosition`/`SetIKRotation` to the surface point and
   normal so feet plant on slopes instead of clipping or floating.
+- **Modern Unity 6.3 LTS Alternative (`com.unity.animation.rigging`)**: For multi-pass Foot IK,
+  pelvis drop on stairs, weapon two-hand grips, aim constraints, and **Spring Bones** for
+  hair/capes/tails, prefer `RigBuilder` + `TwoBoneIKConstraint` / `MultiAimConstraint` + Verlet
+  `LateUpdate` spring chains — see `../../../blender/bld-rigging/references/runtime-ik-and-spring-bones.md`.
 
 ## Gotchas
 

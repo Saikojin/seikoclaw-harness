@@ -166,6 +166,9 @@ func ground_under(global_from: Vector2) -> Dictionary:
 - For `_integrate_forces`, joints, one-way collision, `PhysicsServer` direct access,
   shape queries (`intersect_shape`), and 3D `move_and_collide`, read
   `references/bodies-and-queries.md`.
+- For **structural destruction with support-graph collapse** (`freeze = true` → dynamic
+  Jolt bodies + debounced async `NavigationRegion3D.bake_navigation_mesh(true)`), read
+  `../../../skill-packs/blender/bld-physics-sim/references/destruction-pipeline.md`.
 - Jolt specifics: Godot docs "Using Jolt Physics"
   (`https://docs.godotengine.org/en/stable/tutorials/physics/using_jolt_physics.html`).
 

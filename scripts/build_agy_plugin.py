@@ -117,9 +117,12 @@ GAMEDEV_PORTABLE_SCRIPTS: Tuple[str, ...] = (
     "scripts/check_evidence.py",
     "scripts/check_spec_coverage.py",
     "scripts/inspect_web_canvas.mjs",
+    "scripts/optimize_gltf_assets.py",
+    "scripts/prep_audio_assets.py",
 )
 
 BLENDER_PORTABLE_SCRIPTS: Tuple[str, ...] = (
+    "scripts/optimize_gltf_assets.py",
     "scripts/validate_blender_asset.py",
     "scripts/visual_diff_ruler.py",
 )
