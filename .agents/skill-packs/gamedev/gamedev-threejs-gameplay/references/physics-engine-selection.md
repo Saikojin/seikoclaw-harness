@@ -98,6 +98,7 @@ Tune in units that map cleanly to scene scale, with named constants. Set frictio
 - Balls, mini-golf, pool, pinball: rolling friction/damping, restitution, cushion bounce, hole capture, max velocity.
 - Arcade vehicles: combine kinematic control logic with collision response rather than relying on raw rigid-body simulation.
 - Character controllers: capsule colliders, locked rotations, kinematic movement — unless ragdoll is actually wanted.
+- **Destructible structures & NavMesh invalidation**: Assemble walls/pillars from separable pieces with a **structural support graph** (base removal collapses unsupported pieces above) and debounce NavMesh/obstacle updates after rubble settles — see `../../../blender/bld-physics-sim/references/destruction-pipeline.md`.
 
 ## Failure modes
 

@@ -158,6 +158,7 @@ def validate_bpy_mesh_object(
     rigged: bool = False,
     min_quad_ratio: float = 0.85,
     max_influences: int = 4,
+    check_pbr_variation: bool = False,
 ) -> ValidationResult:
     """Validates a single Blender MESH object inside bpy runtime."""
     res = ValidationResult(target_name=obj.name)
@@ -324,6 +325,21 @@ def validate_bpy_mesh_object(
                 res.add_error(f"Material '{mat.name}' lacks a 'BSDF_PRINCIPLED' shader node.")
             else:
                 p_node = principled_nodes[0]
+                if check_pbr_variation:
+                    rough_inp = p_node.inputs.get("Roughness")
+                    norm_inp = p_node.inputs.get("Normal")
+                    trans_inp = p_node.inputs.get("Transmission Weight") or p_node.inputs.get("Transmission")
+                    emit_inp = p_node.inputs.get("Emission Strength")
+                    is_glass = bool(trans_inp and getattr(trans_inp, "default_value", 0.0) > 0.5)
+                    is_emissive = bool(emit_inp and getattr(emit_inp, "default_value", 0.0) > 0.5)
+                    has_rough_var = bool(rough_inp and rough_inp.is_linked)
+                    has_normal_var = bool(norm_inp and norm_inp.is_linked)
+                    if not is_glass and not is_emissive and not has_rough_var and not has_normal_var:
+                        res.set_metric("flat_pbr_materials", res.metrics.get("flat_pbr_materials", 0) + 1)
+                        res.add_warning(
+                            f"Material '{mat.name}' uses flat scalar roughness with no roughness/normal map or procedural noise "
+                            f"(plastic AI look risk — add edge wear/AO/noise via bpy_recipes.md Sec 15)."
+                        )
                 # Check for texture nodes and verify file paths
                 tex_nodes = [n for n in mat.node_tree.nodes if n.type == 'TEX_IMAGE']
                 for t_node in tex_nodes:
@@ -396,6 +412,7 @@ def validate_active_scene(
     rigged: bool = False,
     min_quad_ratio: float = 0.85,
     max_influences: int = 4,
+    check_pbr_variation: bool = False,
 ) -> Dict[str, Any]:
     """Validates all MESH objects in the active Blender scene."""
     if not HAS_BPY:
@@ -423,6 +440,7 @@ def validate_active_scene(
             rigged=rigged,
             min_quad_ratio=min_quad_ratio,
             max_influences=max_influences,
+            check_pbr_variation=check_pbr_variation,
         )
         if not obj_report.passed:
             all_passed = False
@@ -549,6 +567,7 @@ def validate_glb_file(
     orientation_meta: Optional[str] = None,
     rigged: bool = False,
     max_influences: int = 4,
+    check_pbr_variation: bool = False,
 ) -> ValidationResult:
     """Validates a binary glTF (.glb) file against the glTF 2.0 specification."""
     res = ValidationResult(target_name=os.path.basename(filepath))
@@ -628,6 +647,31 @@ def validate_glb_file(
 
     res.set_metric("mesh_count", len(meshes))
     res.set_metric("material_count", len(materials))
+
+    if check_pbr_variation:
+        flat_pbr_count = 0
+        for m_idx, mat in enumerate(materials):
+            mat_name = mat.get("name", f"material_{m_idx}")
+            pbr = mat.get("pbrMetallicRoughness", {})
+            exts = mat.get("extensions", {})
+            emissive = mat.get("emissiveFactor", [0, 0, 0])
+            is_unlit_or_glass = (
+                "KHR_materials_unlit" in exts
+                or "KHR_materials_transmission" in exts
+                or (isinstance(emissive, list) and any(v > 0.5 for v in emissive))
+            )
+            has_variation = bool(
+                pbr.get("metallicRoughnessTexture")
+                or mat.get("normalTexture")
+                or mat.get("occlusionTexture")
+            )
+            if not is_unlit_or_glass and not has_variation:
+                flat_pbr_count += 1
+                res.add_warning(
+                    f"Material '{mat_name}' has flat scalar PBR values with no metallicRoughnessTexture, "
+                    f"normalTexture, or occlusionTexture (plastic AI look risk)."
+                )
+        res.set_metric("flat_pbr_materials", flat_pbr_count)
 
     # Calculate total triangle count & optionally verify closed-mesh winding
     total_tris = 0
@@ -879,6 +923,11 @@ def main() -> int:
         help="Maximum bone influences per vertex for rigged meshes (default: 4)"
     )
     parser.add_argument(
+        "--check-pbr-variation",
+        action="store_true",
+        help="Warn if non-glass/non-emissive PBR materials lack roughness/normal/AO variation maps (anti-plastic check)"
+    )
+    parser.add_argument(
         "--json",
         action="store_true",
         help="Force JSON output to stdout"
@@ -897,6 +946,7 @@ def main() -> int:
                 orientation_meta=args.orientation_meta,
                 rigged=args.rigged,
                 max_influences=args.max_influences,
+                check_pbr_variation=args.check_pbr_variation,
             )
             print(report.to_json())
             return 0 if report.passed else 1
@@ -916,6 +966,7 @@ def main() -> int:
             rigged=args.rigged,
             min_quad_ratio=args.min_quad_ratio,
             max_influences=args.max_influences,
+            check_pbr_variation=args.check_pbr_variation,
         )
         print(json.dumps(scene_report, indent=2))
         return 0 if scene_report["passed"] else 1

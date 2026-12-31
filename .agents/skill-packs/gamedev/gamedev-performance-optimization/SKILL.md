@@ -118,6 +118,15 @@ share state (most bind several textures per batch), so ordering and atlasing dec
 Measure draw calls before and after — the count should drop, and so should GPU frame time.
 ```
 
+### 4.5 Frustum & Occlusion Culling (Don't Shade What's Hidden)
+
+Draw-call batching alone won't save interior/city scenes where 80% of geometry sits behind walls:
+- **Three.js**: `InstancedMesh` performs a single coarse frustum check on its whole bounding sphere (default `frustumCulled = true` can cull *none* or *all* instances). For large open worlds, use **`THREE.BatchedMesh`** (supports **per-instance frustum culling** and heterogeneous LOD geometries in 1 draw call) or partition `InstancedMesh` into spatial chunks/BVH cells.
+- **Godot 4.7**: Enable `Project Settings → Rendering → Occlusion Culling → Use Occlusion Culling`, place `OccluderInstance3D` (`BoxOccluder3D`, `QuadOccluder3D`, or baked `ArrayOccluder3D`) inside thick walls/buildings, and verify culled count in the Visual Profiler.
+- **Unity 6.3 LTS**: Mark opaque walls/floors as **Occluder Static** and interiors/props as **Occludee Static**, bake in **Window → Rendering → Occlusion Culling**, and inspect the live culling visualization in Scene View.
+- **Unreal Engine 5.5–5.8**: Combine **Nanite** (automatic cluster/triangle occlusion) with **HLOD** for distant static geometry, Precomputed Visibility Volumes for closed arenas, and verify with `stat initviews` (check `Occluded Primitives`).
+- **Automated Regression Gate**: Assert sustained `p95FrameTimeMs <= 16.67` (desktop 60 FPS) or `<= 25ms` (CI headless-GPU margin) during movement sweeps in `templates/bot-playtest.template.ts`.
+
 ### 5. Kill per-frame allocations (GC spikes = stutter)
 
 ```csharp

@@ -43,9 +43,11 @@ of scope; prefer glTF over OBJ/FBX for runtime.
    the Meshopt decoder so DRACO meshes, KTX2 textures, and meshopt-compressed
    buffers load. Since r185 the DRACO and KTX2 loaders find their bundled
    decoder files on their own.
-6. **Validate changed glTF files when the project already has the tool.** Run
-   `gltf-transform validate path/to/model.glb` for each changed `.gltf` or `.glb`;
-   fix reported errors before loading.
+6. **Compress and validate glTF bundles for delivery.** Run build-side compression
+   (`python scripts/optimize_gltf_assets.py assets/models --out public/models --mesh-codec meshopt --texture-codec ktx2 --max-texture-size 1024 --budget-mb 120`)
+   and validate changed files with `gltf-transform validate path/to/model.glb` before loading.
+   For large worlds, stream heavy zone `.glb`s on demand and dispose out-of-range zones
+   (see `references/loaders-and-animation.md`).
 7. **Verify what loaded** — log the scene graph and `gltf.animations`, and confirm
    the model is visible (right scale, lit) and the clip actually plays.
 

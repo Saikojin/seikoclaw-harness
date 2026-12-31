@@ -121,6 +121,9 @@ func pop_in(node: Control) -> void:
 - For state machine transitions/conditions, root motion, one-shot/blend nodes, method &
   call tracks, `SpriteFrames`/`AnimatedSprite2D`, and Tween easing/chaining/callbacks,
   read `references/animation-tree-and-tween.md`.
+- For **Foot IK** (slope/stair grounding via `SkeletonModifier3D` / `IKModifier3D`) and
+  **Spring Bones** (`SpringBoneSimulator3D` + capsule colliders for hair/capes/tails),
+  read `../../../skill-packs/blender/bld-rigging/references/runtime-ik-and-spring-bones.md`.
 
 ## Related skills
 

@@ -57,10 +57,15 @@ Curve Input → Curve to Mesh (profile) → Subdivide → Set Material
     → Multiple curves from single path node
 ```
 
-### Rock Formation
+### Rock Formation & Organic SDF Volumes
 ```
+# Hard-faceted rock:
 Ico Sphere → Displace (noise) → Decimate → Instance Scatter
+
+# Smooth organic SDF form (rocks, alien flora, creature blockouts):
+Volume Cube → SDF Math (Sphere/Capsule + Smooth-Min + 3D Noise) → Volume to Mesh → Set Shade Smooth
 ```
+Expose all SDF parameters via Blender 4+/5+ `node_tree.interface.new_socket(...)` so iteration never requires editing code (full copy-pasteable `bpy` recipe in `../../../skills/blender-developer/references/bpy_recipes.md` Section 14).
 
 ## Randomization
 

@@ -127,6 +127,13 @@ Scale ceremony to the user's request—never force a full 5-stage pipeline onto 
    - Follow [`references/asset-recovery-and-routing.md`](../../../references/asset-recovery-and-routing.md) as the default asset sourcing and job-recovery policy:
      - **Zero-Extra-Key Default**: Use local **`llmworkbench`** (`expand_game_prompt_local`) for prompt contracts, **Gemini** (`image-generator`) for 2D concepts/textures/skies/UI art, local **Effigy GPU Foundry** (`effigy-asset-pipeline`) / **Blender MCP** / **Poly Haven CC0** for 3D models & rigs, and procedural **Web Audio** (+ optional Sorceress MCP) for SFX/music.
      - **Optional Cloud Connectors**: Run `python scripts/probe_asset_credentials.py --check-local` before assuming any local service or optional key (`GEMINI_API_KEY`, `TRIPO_API_KEY`, `ELEVENLABS_API_KEY`) is missing. Classify failures before falling back; never silently downgrade hero art on a single transient error, and inspect outputs between stages (`concept → model → rig → anim`).
+2.5. **Optional Studio Fan-Out (Parallel Specialist Lanes for Broad Builds)**:
+   - For full-game or multi-discipline Stage C builds, avoid running every asset category serially in one agent context. Split production across **4 partitioned specialist subagents** (recorded in [`seikoclaw-operating-map`](../seikoclaw-operating-map/SKILL.md) so zero files collide):
+     - **Characters Lane** (`assets/characters/`): Hero/enemy concepts, Effigy/Blender sculpt-retopo-bake, Rigify/Foot IK/Spring Bones, animations.
+     - **Environments Lane** (`assets/environments/`): Procedural Blender SDF/Geometry Nodes, modular tiles, terrain, lighting/HDRIs.
+     - **Props Lane** (`assets/props/`): Rigid assemblies, static prop decimate+bake (`bpy_recipes.md` Sec 16), weathered PBR materials, destructible pieces.
+     - **Audio Lane** (`assets/audio/`): Multi-take SFX variations, `scripts/prep_audio_assets.py` (`ffmpeg` trim/LUFS/mono), spatial reverb/occlusion maps.
+   - The **Main Coordinator** owns `docs/design/game_manifest.json`, `C5` Asset Ledger validation (`validate_blender_asset.py --check-pbr-variation`, `optimize_gltf_assets.py --budget-mb`), and scene integration.
 3. **Execute Staged Art Pipeline (C0..C5)**:
    - `C0 - Palettes & Shading`: Generate color ramps and lighting models using [`gamedev-shader-programming`](../../skill-packs/gamedev/gamedev-shader-programming/SKILL.md).
    - `C1 - Environment & Terrain`: Modular tilesets / backdrops into `assets/`. For 3D or isometric environments, use `blender-developer` to query [`polyhaven-assets`](../polyhaven-assets/SKILL.md) for CC0 textures/HDRIs or generate procedural blockouts and props (protected by `[GATE: BLENDER_VALIDATION]`).

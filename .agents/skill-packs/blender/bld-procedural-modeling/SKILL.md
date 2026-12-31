@@ -35,7 +35,7 @@ Define Parameters → Build Procedural System → Validate Variations
 
 | System | Primary Tool | Output |
 |--------|--------------|--------|
-| Rocks | Geo Nodes + noise | Static mesh |
+| Rocks / Organic forms | Geo Nodes SDF (`Volume Cube` → `Volume to Mesh`) + noise | Static mesh (see `bpy_recipes.md` Sec 14) |
 | Buildings | Geo Nodes stack | Modular pieces |
 | Roads | Curve + Geo Nodes | Mesh strip |
 | Pipes | Curve to mesh | Network |

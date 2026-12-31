@@ -126,3 +126,89 @@ Most "model looks wrong" issues are authoring problems, not loader bugs:
   `AnimationClip.findByName`).
 - Prefer `.glb` (single binary file) for the web; it bundles geometry, textures,
   and animation into one request.
+
+## Build-Side Compression Pipeline (Meshopt / Draco + KTX2)
+
+Raw Blender/AI exports often weigh 50–300 MB per scene. Always run a build-side
+compression pass before shipping browser games:
+
+```bash
+# 1. Audit sizes & verify total bundle budget (e.g., <= 120 MB)
+python scripts/optimize_gltf_assets.py raw-assets/models --dry-run --budget-mb 120
+
+# 2. Compress geometry (meshopt or draco) + GPU-compressed KTX2 textures (1K cap)
+python scripts/optimize_gltf_assets.py raw-assets/models --out public/assets/models \
+  --mesh-codec meshopt --texture-codec ktx2 --max-texture-size 1024 --budget-mb 120
+```
+
+Direct CLI equivalents when invoking tools manually:
+```bash
+# gltf-transform (Meshopt + KTX2 UASTC/ETC1S + dedup/prune/weld)
+npx @gltf-transform/cli optimize in.glb out.glb --compress meshopt --texture-compress ktx2 --texture-size 1024
+
+# gltfpack (ultra-fast Meshopt + KTX2)
+gltfpack -i in.glb -o out.glb -cc -tc
+```
+
+## Lazy Zone Streaming & GPU Disposal (Large Worlds)
+
+Never `Promise.all` an entire multi-zone world on boot. Load the starting zone + player
+first, then stream distant zones on proximity and dispose evicted zones cleanly:
+
+```ts
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+interface ZoneEntry {
+  id: string;
+  url: string;
+  center: THREE.Vector3;
+  loadRadius: number;
+  unloadRadius: number;
+  root?: THREE.Object3D;
+  loading?: boolean;
+}
+
+export function disposeObjectTree(root: THREE.Object3D): void {
+  root.traverse((obj) => {
+    const mesh = obj as THREE.Mesh;
+    if (mesh.geometry) mesh.geometry.dispose();
+    const mats = Array.isArray(mesh.material) ? mesh.material : mesh.material ? [mesh.material] : [];
+    for (const mat of mats) {
+      for (const value of Object.values(mat)) {
+        if (value && typeof (value as THREE.Texture).dispose === 'function') {
+          (value as THREE.Texture).dispose();
+        }
+      }
+      mat.dispose();
+    }
+  });
+}
+
+export async function updateZoneStreaming(
+  zones: ZoneEntry[],
+  playerPos: THREE.Vector3,
+  scene: THREE.Scene,
+  loader: GLTFLoader,
+): Promise<void> {
+  for (const z of zones) {
+    const dist = playerPos.distanceTo(z.center);
+    if (!z.root && !z.loading && dist <= z.loadRadius) {
+      z.loading = true;
+      loader.loadAsync(z.url).then((gltf) => {
+        // Re-check distance in case player left while fetching
+        if (playerPos.distanceTo(z.center) <= z.unloadRadius) {
+          z.root = gltf.scene;
+          scene.add(gltf.scene);
+        } else {
+          disposeObjectTree(gltf.scene);
+        }
+      }).finally(() => { z.loading = false; });
+    } else if (z.root && dist > z.unloadRadius) {
+      scene.remove(z.root);
+      disposeObjectTree(z.root);
+      z.root = undefined;
+    }
+  }
+}
+```

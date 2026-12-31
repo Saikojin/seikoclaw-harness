@@ -86,16 +86,22 @@ public bool CanReach(NavMeshAgent agent, Vector3 destination)
 }
 ```
 
-### 3. Bake at runtime (for procedurally built or streamed levels)
+### 3. Bake at runtime (for procedurally built, streamed, or destructible levels)
 
 ```csharp
 using Unity.AI.Navigation;   // the package namespace (NavMeshSurface)
 
 [SerializeField] private NavMeshSurface surface;
 
-// After spawning level geometry, build the navmesh in code.
+// Initial runtime build after spawning level geometry:
 public void RebuildNav() => surface.BuildNavMesh();
+
+// Non-blocking incremental update after structural destruction debris settles:
+public AsyncOperation UpdateNavAfterDestruction() => surface.UpdateNavMesh(surface.navMeshData);
 ```
+
+See `../../../skill-packs/blender/bld-physics-sim/references/destruction-pipeline.md` for
+combining structural support-graph collapse with debounced NavMesh rebuilding.
 
 ### 4. Dynamic obstacle that carves the mesh
 

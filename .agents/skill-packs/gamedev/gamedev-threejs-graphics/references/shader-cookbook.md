@@ -403,3 +403,77 @@ composer.addPass(new ShaderPass(VignetteShader)); // Display-space finishing pas
 - **Fake contact shadow** — flat `PlaneGeometry` with a radial-gradient `CanvasTexture`, `{ transparent: true, depthWrite: false }`, under the object; scale/fade alpha with height. **When:** hovering or moving props that don't warrant a shadow map. **Cost:** one draw call, no shadow pass. **Read:** anchors floating objects so position reads.
 - **Emissive LOD signals** — swap `emissiveIntensity` or material by distance so far pickups/beacons still read, add geometry detail only up close. **When:** dense repeated signals. **Cost:** a material/uniform swap. **Read:** keep the signal color constant across LOD so identity survives the transition.
 - **Matcap props** — `new THREE.MeshMatcapMaterial({ matcap })` bakes lighting into one texture; no lights or env needed. **When:** background/stylized props. **Cost:** the cheapest lit-looking material, one texture. **Read:** matcap ignores scene lights, so never use it where a dynamic light or state glow must show on the surface.
+
+---
+
+## WebGPU + TSL (`three/tsl`) Node Materials & Post-Processing (r186+)
+
+When opting into `THREE.WebGPURenderer`, custom GLSL (`ShaderMaterial` / `onBeforeCompile`) is **incompatible**. Author custom surface effects and post-processing in **TSL (Three.js Shading Language)**, which compiles cleanly to **WGSL** (WebGPU) with automatic GLSL fallback (WebGL 2):
+
+### 1. TSL Anti-Plastic Surface Material (Edge Wear + Roughness Breakup + Fresnel Rim)
+```ts
+import * as THREE from 'three/webgpu';
+import {
+  color, float, mix, mx_noise_float, normalView, positionLocal,
+  positionViewDirection, pow, saturate, dot,
+} from 'three/tsl';
+
+export function createWeatheredMetalTSL(baseHex = 0x4b5563, rimHex = 0x93c5fd) {
+  const mat = new THREE.MeshStandardNodeMaterial({ metalness: 0.85 });
+
+  // Procedural multi-scale roughness breakup so metal never looks like uniform plastic
+  const macroNoise = mx_noise_float(positionLocal.mul(2.5)).mul(0.5).add(0.5);
+  const microNoise = mx_noise_float(positionLocal.mul(18.0)).mul(0.5).add(0.5);
+  const wearMask = saturate(macroNoise.mul(0.7).add(microNoise.mul(0.3)));
+
+  mat.colorNode = mix(color(baseHex), color(baseHex).mul(1.35), wearMask.mul(0.35));
+  mat.roughnessNode = mix(float(0.22), float(0.68), wearMask);
+
+  // Subtle view-space Fresnel rim separation
+  const ndotv = saturate(dot(normalView, positionViewDirection));
+  const rim = pow(float(1.0).sub(ndotv), float(3.2)).mul(0.35);
+  mat.emissiveNode = color(rimHex).mul(rim);
+  return mat;
+}
+```
+
+### 2. WebGPU `PostProcessing` Graph (GTAO + Selective Bloom + Filmic Color Grading)
+```ts
+import * as THREE from 'three/webgpu';
+import { pass, mrt, output, normalView, vec3, float, mix } from 'three/tsl';
+import { ao } from 'three/addons/tsl/display/GTAONode.js';
+import { bloom } from 'three/addons/tsl/display/BloomNode.js';
+
+export function createWebGPUPostProcessing(
+  renderer: THREE.WebGPURenderer,
+  scene: THREE.Scene,
+  camera: THREE.Camera,
+) {
+  const postProcessing = new THREE.PostProcessing(renderer);
+  const scenePass = pass(scene, camera);
+  scenePass.setMRT(mrt({ output, normal: normalView }));
+
+  const sceneColor = scenePass.getTextureNode('output');
+  const sceneDepth = scenePass.getTextureNode('depth');
+  const sceneNormal = scenePass.getTextureNode('normal');
+
+  // Screen-space GTAO (grounds contact crevices)
+  const aoPass = ao(sceneDepth, sceneNormal, camera);
+  aoPass.resolutionScale = 0.5;
+  const occluded = sceneColor.mul(aoPass.getTextureNode().r);
+
+  // Selective HDR bloom (emissives > 1.05 only)
+  const bloomPass = bloom(sceneColor, 0.35, 0.25, 1.05);
+
+  // Subtle color grading: warm highlights, cool shadow lift, controlled contrast
+  const combined = occluded.add(bloomPass);
+  const graded = combined.mul(vec3(1.03, 1.0, 0.97)).pow(vec3(float(1.02)));
+
+  postProcessing.outputNode = graded;
+  return postProcessing;
+}
+```
+
+### 3. Contact Shadows & Color Grading (WebGL & WebGPU Checklist)
+- **Contact Shadows:** Shadow maps alone miss thin feet/prop contact gaps because of `bias`/`normalBias`. Pair tight directional shadows with either **screen-space GTAO** (WebGPU `GTAONode` / WebGL `GTAOPass`), **baked AO contact decals** under characters/props, or **tight `ContactShadowLength`** (Unreal/Godot).
+- **Color Grading (LUT / Lift-Gamma-Gain):** Always grade *after* ACES/AgX tone mapping (`LUTPass` with a 32³ `.cube` LUT in WebGL, or a TSL color-transform node in WebGPU). Keep saturation and vignette restrained so gameplay telegraphs stay readable.
