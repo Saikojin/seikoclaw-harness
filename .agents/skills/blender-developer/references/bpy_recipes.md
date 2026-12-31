@@ -1651,6 +1651,66 @@ def decimate_and_bake_static_prop(
     return low_obj, baked
 ```
 
+---
+
+## 17. Procedural Plant & Foliage Generation (Weber & Penn + `VC_Wind` + Radial Normals + LOD/UCX)
+
+Zero-addon parametric tree, shrub, palm, bamboo, fern, and grass generation using `.agents/skills/blender-developer/scripts/procedural_foliage.py` directly inside `execute_blender_code`:
+
+```python
+import sys, json
+sys.path.append("d:/DevWorkspace/SeikoClaw-Harness/.agents/skills/blender-developer/scripts")
+sys.path.append("d:/DevWorkspace/SeikoClaw-Harness/scripts")
+
+import procedural_foliage as pf
+import validate_blender_asset as vba
+
+# 1. Inspect available presets:
+# ['bamboo_clump', 'broadleaf_oak', 'conifer_fir', 'forest_fern', 'meadow_grass_clump',
+#  'silver_birch', 'stylized_hero_tree', 'tropical_palm', 'weeping_willow', 'woodland_shrub']
+print(pf.list_species())
+
+# 2. Generate complete game-ready hero tree (LOD0..LOD3 + trunk-only UCX + VC_Wind + radial normals)
+manifest = pf.build_plant_in_blender(
+    species_id="broadleaf_oak",
+    seed=42,
+    asset_name="SM_Tree_Oak_01",
+    generate_lods=True,
+    generate_collision=True,
+    clear_scene=True,
+    export_fbx="d:/DevWorkspace/GameProject/assets/foliage/SM_Tree_Oak_01.fbx",
+    export_glb="d:/DevWorkspace/GameProject/assets/foliage/SM_Tree_Oak_01.glb",
+    manifest_out="d:/DevWorkspace/GameProject/assets/foliage/SM_Tree_Oak_01.plant.json",
+)
+
+# 3. Validate with foliage=True (allows open alpha leaf cards while checking VC_Wind, UVs, grounding & budget)
+report = vba.validate_active_scene(max_tris=15000, foliage=True, check_pbr_variation=True)
+print(json.dumps(report, indent=2))
+assert report["passed"], f"Foliage validation failed: {report}"
+```
+
+**Batch Biome Kit Generator (Multiple Seeds & Species in One Pass):**
+```python
+biome_kit = [
+    ("broadleaf_oak", 101, "SM_Tree_Oak_A"),
+    ("broadleaf_oak", 202, "SM_Tree_Oak_B"),
+    ("conifer_fir", 303, "SM_Tree_Fir_A"),
+    ("woodland_shrub", 404, "SM_Shrub_Woodland_A"),
+    ("forest_fern", 505, "SM_Fern_Forest_A"),
+    ("meadow_grass_clump", 606, "SM_Grass_Meadow_A"),
+]
+for species, seed, name in biome_kit:
+    pf.build_plant_in_blender(
+        species_id=species,
+        seed=seed,
+        asset_name=name,
+        clear_scene=True,
+        export_fbx=f"assets/foliage/{name}.fbx",
+        manifest_out=f"assets/foliage/{name}.plant.json",
+    )
+```
+
+
 
 
 
