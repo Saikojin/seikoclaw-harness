@@ -60,8 +60,8 @@
     "semantic_hash": ""
   },
   "openbrain/gates.py": {
-    "mtime": 1798588013.2791739,
-    "seen": 1798588389.0082316,
+    "mtime": 1798596879.8054762,
+    "seen": 1798734705.2374446,
     "ast_hash": "3d3fa6d816be4d27e9076ccaedd1990d",
     "semantic_hash": ""
   },
@@ -72,8 +72,8 @@
     "semantic_hash": ""
   },
   "openbrain/memory_engine.py": {
-    "mtime": 1798587391.916777,
-    "seen": 1798587745.3973517,
+    "mtime": 1798596879.8059747,
+    "seen": 1798734705.2376285,
     "ast_hash": "a00c7161fc10043b76ab3301f8bcbc0a",
     "semantic_hash": ""
   },
@@ -89,8 +89,8 @@
     "semantic_hash": ""
   },
   "openbrain/task_graph.py": {
-    "mtime": 1798588013.4148202,
-    "seen": 1798588389.0087163,
+    "mtime": 1798596879.8069754,
+    "seen": 1798734705.2378678,
     "ast_hash": "4f5d9d9a396a79e58366a02c900ad677",
     "semantic_hash": ""
   },
@@ -125,8 +125,8 @@
     "semantic_hash": ""
   },
   "seikoclaw.py": {
-    "mtime": 1798588013.8192577,
-    "seen": 1798588389.0144324,
+    "mtime": 1798596879.8109746,
+    "seen": 1798734705.2404063,
     "ast_hash": "a49ec6df2454dec13e8284c2f5b8c1d7",
     "semantic_hash": ""
   },
@@ -203,8 +203,8 @@
     "semantic_hash": ""
   },
   ".agents/skills/asset-generator/SKILL.md": {
-    "mtime": 1798590092.900003,
-    "seen": 1798590175.9099357,
+    "mtime": 1798596879.6184561,
+    "seen": 1798734705.3011887,
     "ast_hash": "7465407f946f89641596aacfcca1a084",
     "semantic_hash": ""
   },
@@ -263,9 +263,9 @@
     "semantic_hash": ""
   },
   ".agents/skills/game-forge/SKILL.md": {
-    "mtime": 1798590093.2307653,
-    "seen": 1798590175.9152715,
-    "ast_hash": "c7999e54cef7c4edcef046d4808f8b66",
+    "mtime": 1798734619.951806,
+    "seen": 1798734705.3075523,
+    "ast_hash": "4436389b55d2f12d4c0460ce3d868d70",
     "semantic_hash": ""
   },
   ".agents/skills/game-prototype-builder/SKILL.md": {
@@ -449,9 +449,9 @@
     "semantic_hash": ""
   },
   ".agents/skills/seikojin-qa/SKILL.md": {
-    "mtime": 1796519905.748912,
-    "seen": 1798587745.4342132,
-    "ast_hash": "79c6556094c78bf32b7c3c89dcfea08c",
+    "mtime": 1798734487.6852012,
+    "seen": 1798734705.3207347,
+    "ast_hash": "bcd4f2772ce01f3230e771a572547274",
     "semantic_hash": ""
   },
   ".agents/skills/seikojin-qa/resources/personas/Engineer.md": {
@@ -659,8 +659,8 @@
     "semantic_hash": ""
   },
   "openbrain/__init__.py": {
-    "mtime": 1798587551.7421267,
-    "seen": 1798587745.3966892,
+    "mtime": 1798596879.8044765,
+    "seen": 1798734705.2372804,
     "ast_hash": "b1a653b7e6614643340cc8451f663872",
     "semantic_hash": ""
   },
@@ -1499,15 +1499,15 @@
     "semantic_hash": ""
   },
   ".agents/skills/blender-developer/SKILL.md": {
-    "mtime": 1798596049.5554793,
-    "seen": 1798596241.800976,
-    "ast_hash": "ece3fd1174c67632ac75c8f5c9f52868",
+    "mtime": 1798734619.8871484,
+    "seen": 1798734705.3013813,
+    "ast_hash": "e1163ce437ff28e35bde72fc9f1d0375",
     "semantic_hash": ""
   },
   ".agents/skills/blender-developer/references/bpy_recipes.md": {
-    "mtime": 1798596015.8801932,
-    "seen": 1798596241.801085,
-    "ast_hash": "fced294c9f202edc637f2e1ab7a65ddd",
+    "mtime": 1798734619.8694801,
+    "seen": 1798734705.3014498,
+    "ast_hash": "e1016b7700132e1e5b3e31038f281bae",
     "semantic_hash": ""
   },
   ".agents/skills/json-canvas/SKILL.md": {
@@ -1619,9 +1619,9 @@
     "semantic_hash": ""
   },
   ".agents/skills/unreal-developer/SKILL.md": {
-    "mtime": 1798319621.1196094,
-    "seen": 1798587745.4366148,
-    "ast_hash": "2b4cbb6ce65225d2abc4c0a449884a48",
+    "mtime": 1798734569.468076,
+    "seen": 1798734705.3234158,
+    "ast_hash": "ee6066f0c567e484b420189764d91c0e",
     "semantic_hash": ""
   },
   "scripts/polyhaven.py": {
@@ -1679,20 +1679,20 @@
     "semantic_hash": ""
   },
   "scripts/fetch_asset_references.py": {
-    "mtime": 1798595908.6615372,
-    "seen": 1798596241.6989517,
+    "mtime": 1798596879.8084745,
+    "seen": 1798734705.2390661,
     "ast_hash": "799292606f35174d388eb3feae73e6bd",
     "semantic_hash": ""
   },
   "scripts/validate_blender_asset.py": {
-    "mtime": 1798589967.4806256,
-    "seen": 1798590175.8670218,
-    "ast_hash": "93bf46a5b860efe641a637edf9ad697d",
+    "mtime": 1798734619.9673202,
+    "seen": 1798734705.2404003,
+    "ast_hash": "d924c4671088b191c2f5b77cfc48c676",
     "semantic_hash": ""
   },
   "tests/test_blender_validator.py": {
-    "mtime": 1798589967.491658,
-    "seen": 1798590175.8723419,
+    "mtime": 1798596879.8124745,
+    "seen": 1798734705.249365,
     "ast_hash": "2407b83f06abeda1b2456209cdbbb6e3",
     "semantic_hash": ""
   },
@@ -3725,8 +3725,8 @@
     "semantic_hash": ""
   },
   ".agents/skills/effigy-asset-pipeline/SKILL.md": {
-    "mtime": 1798596049.758765,
-    "seen": 1798596241.8047576,
+    "mtime": 1798596879.619454,
+    "seen": 1798734705.303922,
     "ast_hash": "9ffe468b572de680ec309aae45dcd703",
     "semantic_hash": ""
   },
@@ -4001,9 +4001,9 @@
     "semantic_hash": ""
   },
   "templates/bot-playtest.template.ts": {
-    "mtime": 1796068506.042446,
-    "seen": 1796511744.2497957,
-    "ast_hash": "3f310e57c176a237f23cfe9229b65061",
+    "mtime": 1798734487.6726933,
+    "seen": 1798734705.2493575,
+    "ast_hash": "23eb9e647ccd4312bd09173213f322a6",
     "semantic_hash": ""
   },
   "tests/test_evidence.py": {
@@ -4031,8 +4031,8 @@
     "semantic_hash": ""
   },
   "references/asset-recovery-and-routing.md": {
-    "mtime": 1798590093.124339,
-    "seen": 1798590175.9286537,
+    "mtime": 1798596879.8074746,
+    "seen": 1798734705.3285112,
     "ast_hash": "b305975dae73784cba3256d71ab0568f",
     "semantic_hash": ""
   },
@@ -4223,8 +4223,8 @@
     "semantic_hash": ""
   },
   "scripts/vibe_motion.py": {
-    "mtime": 1798595948.7829509,
-    "seen": 1798596241.7008698,
+    "mtime": 1798596879.8094747,
+    "seen": 1798734705.2404025,
     "ast_hash": "0cfaaf394c7dd75d58d34c42601907bb",
     "semantic_hash": ""
   },
@@ -4319,8 +4319,8 @@
     "semantic_hash": ""
   },
   "sidecars/vibe-motion/vibe_motion_utils/motion_utils/generate.py": {
-    "mtime": 1798595948.7534256,
-    "seen": 1798596241.706712,
+    "mtime": 1798596879.8109746,
+    "seen": 1798734705.2460864,
     "ast_hash": "3d28a44572adec722505f35c303cf588",
     "semantic_hash": ""
   },
@@ -4385,8 +4385,8 @@
     "semantic_hash": ""
   },
   "sidecars/vibe-motion/vibe_motion_utils/pipeline.py": {
-    "mtime": 1798595948.7689693,
-    "seen": 1798596241.7077632,
+    "mtime": 1798596879.8114748,
+    "seen": 1798734705.2470534,
     "ast_hash": "51feb732d1a6350adef0ec3924d3e2b1",
     "semantic_hash": ""
   },
@@ -4505,8 +4505,8 @@
     "semantic_hash": ""
   },
   "tests/test_vibe_motion_sidecar.py": {
-    "mtime": 1798596139.6826854,
-    "seen": 1798596241.716017,
+    "mtime": 1798596879.8129745,
+    "seen": 1798734705.2525132,
     "ast_hash": "72a4556c114fdb0965e302d69848a030",
     "semantic_hash": ""
   },
@@ -4607,8 +4607,8 @@
     "semantic_hash": ""
   },
   ".agents/skills/vibe-motion/SKILL.md": {
-    "mtime": 1798596049.3565004,
-    "seen": 1798596241.8313713,
+    "mtime": 1798596879.620454,
+    "seen": 1798734705.3238485,
     "ast_hash": "e93af11e991f375f2a3cb35327312e24",
     "semantic_hash": ""
   },
@@ -4949,8 +4949,8 @@
     "semantic_hash": ""
   },
   "CHECKSUMS.txt": {
-    "mtime": 1798596187.063628,
-    "seen": 1798596241.8345494,
+    "mtime": 1798596879.620955,
+    "seen": 1798734705.3266335,
     "ast_hash": "5956d120d08abd261830a0947afbf826",
     "semantic_hash": ""
   },
@@ -4967,14 +4967,14 @@
     "semantic_hash": ""
   },
   "scripts/build_agy_plugin.py": {
-    "mtime": 1798596089.2004404,
-    "seen": 1798596241.6980736,
+    "mtime": 1798596879.8084745,
+    "seen": 1798734705.2384145,
     "ast_hash": "cb1afd3294ab95feb723a9264836e606",
     "semantic_hash": ""
   },
   "tests/test_build_agy_plugin.py": {
-    "mtime": 1798596089.2187986,
-    "seen": 1798596241.70992,
+    "mtime": 1798596879.8124745,
+    "seen": 1798734705.2493672,
     "ast_hash": "5284b563e7f2549ff21250b67cab4bd2",
     "semantic_hash": ""
   },
@@ -5111,14 +5111,14 @@
     "semantic_hash": ""
   },
   ".agents/hooks/session-start.py": {
-    "mtime": 1798588013.146906,
-    "seen": 1798588388.972286,
+    "mtime": 1798596879.614954,
+    "seen": 1798734705.1962624,
     "ast_hash": "9c8f52a36739c5073f8dd5c186695d32",
     "semantic_hash": ""
   },
   "tests/test_agy_hooks.py": {
-    "mtime": 1798587726.6718867,
-    "seen": 1798587745.414463,
+    "mtime": 1798596879.8119745,
+    "seen": 1798734705.2493603,
     "ast_hash": "15719e9c73e7a280fce0e535ff235cfc",
     "semantic_hash": ""
   },
@@ -5387,9 +5387,9 @@
     "semantic_hash": ""
   },
   ".agents/skill-packs/gamedev/gamedev-threejs-gameplay/assets/threejs-vite-game/tests/bot-playtest.template.ts": {
-    "mtime": 1796519905.720012,
-    "seen": 1798587745.351319,
-    "ast_hash": "018b7d73e534e9aa0bf8a7d0b7983f2a",
+    "mtime": 1798734487.6726933,
+    "seen": 1798734705.2008452,
+    "ast_hash": "23eb9e647ccd4312bd09173213f322a6",
     "semantic_hash": ""
   },
   ".agents/skill-packs/gamedev/gamedev-threejs-gameplay/assets/threejs-vite-game/tests/visual-regression.template.ts": {
@@ -5483,8 +5483,8 @@
     "semantic_hash": ""
   },
   ".agents/skill-packs/blender/bld-animation/SKILL.md": {
-    "mtime": 1798596015.8946924,
-    "seen": 1798596241.7177517,
+    "mtime": 1798596879.6154537,
+    "seen": 1798734705.2540812,
     "ast_hash": "3093421106b586f0afb2c57e8a32dff0",
     "semantic_hash": ""
   },
@@ -5495,8 +5495,8 @@
     "semantic_hash": ""
   },
   ".agents/skill-packs/blender/bld-animation/references/walk-cycle.md": {
-    "mtime": 1798596015.911383,
-    "seen": 1798596241.7178938,
+    "mtime": 1798596879.6154537,
+    "seen": 1798734705.2543316,
     "ast_hash": "0b5888a203a120e97630d2b687b8ba33",
     "semantic_hash": ""
   },
@@ -5579,8 +5579,8 @@
     "semantic_hash": ""
   },
   ".agents/skill-packs/blender/bld-blender-director/SKILL.md": {
-    "mtime": 1798590068.0263999,
-    "seen": 1798590175.8756273,
+    "mtime": 1798596879.6159532,
+    "seen": 1798734705.256288,
     "ast_hash": "15af3bce03cb8d7f6f25710d1c3546df",
     "semantic_hash": ""
   },
@@ -5699,8 +5699,8 @@
     "semantic_hash": ""
   },
   ".agents/skill-packs/blender/bld-character-artist/SKILL.md": {
-    "mtime": 1798596049.6545477,
-    "seen": 1798596241.7223954,
+    "mtime": 1798596879.616454,
+    "seen": 1798734705.2582948,
     "ast_hash": "6bfd1df4e8dd7fa9818975e5ac7b5fa2",
     "semantic_hash": ""
   },
@@ -5903,9 +5903,9 @@
     "semantic_hash": ""
   },
   ".agents/skill-packs/blender/bld-export-pipeline/SKILL.md": {
-    "mtime": 1796519905.6249955,
-    "seen": 1798587745.416824,
-    "ast_hash": "da535f517df2c5b1d94b94cb7efdf379",
+    "mtime": 1798734453.7317827,
+    "seen": 1798734705.26175,
+    "ast_hash": "d77bb9f0ebecf67a4dce17f3031d3588",
     "semantic_hash": ""
   },
   ".agents/skill-packs/blender/bld-export-pipeline/references/engine-import.md": {
@@ -6137,9 +6137,9 @@
     "semantic_hash": ""
   },
   ".agents/skill-packs/blender/bld-geometry-nodes/SKILL.md": {
-    "mtime": 1796519905.63298,
-    "seen": 1798587745.4168737,
-    "ast_hash": "5140f8165bab2892ee4593482c2879dd",
+    "mtime": 1798734619.923433,
+    "seen": 1798734705.2654724,
+    "ast_hash": "6d868f63d9ce37504f5989e03c688af9",
     "semantic_hash": ""
   },
   ".agents/skill-packs/blender/bld-geometry-nodes/references/building-generators.md": {
@@ -6515,9 +6515,9 @@
     "semantic_hash": ""
   },
   ".agents/skill-packs/blender/bld-physics-sim/references/destruction-pipeline.md": {
-    "mtime": 1796519905.6458895,
-    "seen": 1798587745.4169543,
-    "ast_hash": "3450f62b37785f27705a429538596044",
+    "mtime": 1798734569.4785843,
+    "seen": 1798734705.2714088,
+    "ast_hash": "65ea5f3a66c9fe4210396b4b442718f5",
     "semantic_hash": ""
   },
   ".agents/skill-packs/blender/bld-physics-sim/references/rigid-body-presets.md": {
@@ -6545,9 +6545,9 @@
     "semantic_hash": ""
   },
   ".agents/skill-packs/blender/bld-procedural-modeling/SKILL.md": {
-    "mtime": 1796519905.6468897,
-    "seen": 1798587745.4169598,
-    "ast_hash": "5b44b710fc8931d328def595915f9da4",
+    "mtime": 1798734619.936163,
+    "seen": 1798734705.2717485,
+    "ast_hash": "26ed5d9c4f9fae6b9b73ae12f81f7603",
     "semantic_hash": ""
   },
   ".agents/skill-packs/blender/bld-prop-artist/SKILL.md": {
@@ -6647,8 +6647,8 @@
     "semantic_hash": ""
   },
   ".agents/skill-packs/blender/bld-retopology/SKILL.md": {
-    "mtime": 1798590068.0609858,
-    "seen": 1798590175.8893383,
+    "mtime": 1798596879.616454,
+    "seen": 1798734705.2736251,
     "ast_hash": "13d7a4641c9d3105203e8cfc95cec2c8",
     "semantic_hash": ""
   },
@@ -6689,9 +6689,9 @@
     "semantic_hash": ""
   },
   ".agents/skill-packs/blender/bld-rigging/SKILL.md": {
-    "mtime": 1798596015.9284148,
-    "seen": 1798596241.7503788,
-    "ast_hash": "f7f01c4971919af14e7a901b893ecc2e",
+    "mtime": 1798734523.7941945,
+    "seen": 1798734705.274969,
+    "ast_hash": "5c330628b2e572e4a2e7b70928ae5e5e",
     "semantic_hash": ""
   },
   ".agents/skill-packs/blender/bld-rigging/references/humanoid-rig.md": {
@@ -6761,8 +6761,8 @@
     "semantic_hash": ""
   },
   ".agents/skill-packs/blender/bld-sculpting/SKILL.md": {
-    "mtime": 1798590068.0364025,
-    "seen": 1798590175.890435,
+    "mtime": 1798596879.6169546,
+    "seen": 1798734705.2761555,
     "ast_hash": "416362f2d3daf65fc0d27fb5b4c6032d",
     "semantic_hash": ""
   },
@@ -7049,8 +7049,8 @@
     "semantic_hash": ""
   },
   ".agents/skill-packs/blender/references/polycount-budgets.md": {
-    "mtime": 1798590068.0845125,
-    "seen": 1798590175.8939667,
+    "mtime": 1798596879.617454,
+    "seen": 1798734705.2809267,
     "ast_hash": "e1cb801bbc5c80e9b3e0ccefb36a0ae2",
     "semantic_hash": ""
   },
@@ -7061,8 +7061,8 @@
     "semantic_hash": ""
   },
   ".agents/skill-packs/blender/references/reference-image-match.md": {
-    "mtime": 1798596049.452695,
-    "seen": 1798596241.7620065,
+    "mtime": 1798596879.6179545,
+    "seen": 1798734705.2810016,
     "ast_hash": "ef90efc66a8c3458b4ab12b34a5ce171",
     "semantic_hash": ""
   },
@@ -7193,9 +7193,9 @@
     "semantic_hash": ""
   },
   ".agents/skill-packs/gamedev/gamedev-audio-design/SKILL.md": {
-    "mtime": 1796519905.6688912,
-    "seen": 1798587745.4171083,
-    "ast_hash": "90f3284c2b605815f3fcfc4423192b90",
+    "mtime": 1798734453.7072556,
+    "seen": 1798734705.2830906,
+    "ast_hash": "03abfdfa6796273291d1d184dcc57c2f",
     "semantic_hash": ""
   },
   ".agents/skill-packs/gamedev/gamedev-audio-design/references/adaptive-music.md": {
@@ -7535,9 +7535,9 @@
     "semantic_hash": ""
   },
   ".agents/skill-packs/gamedev/gamedev-godot-animation/SKILL.md": {
-    "mtime": 1796519905.6871526,
-    "seen": 1798587745.417183,
-    "ast_hash": "52a6c0698fb5b486cafedf9c11b56ab6",
+    "mtime": 1798734523.89119,
+    "seen": 1798734705.289957,
+    "ast_hash": "f0a41effc3e72895164d4d8146023c28",
     "semantic_hash": ""
   },
   ".agents/skill-packs/gamedev/gamedev-godot-animation/references/animation-tree-and-tween.md": {
@@ -7625,9 +7625,9 @@
     "semantic_hash": ""
   },
   ".agents/skill-packs/gamedev/gamedev-godot-physics/SKILL.md": {
-    "mtime": 1796519905.6913745,
-    "seen": 1798587745.4172025,
-    "ast_hash": "c66bd95536056395a2574a148ca95a23",
+    "mtime": 1798734569.5040202,
+    "seen": 1798734705.2913425,
+    "ast_hash": "561a5c4140d63545bf4ab900335b67f3",
     "semantic_hash": ""
   },
   ".agents/skill-packs/gamedev/gamedev-godot-physics/references/bodies-and-queries.md": {
@@ -7745,9 +7745,9 @@
     "semantic_hash": ""
   },
   ".agents/skill-packs/gamedev/gamedev-performance-optimization/SKILL.md": {
-    "mtime": 1796519905.6965907,
-    "seen": 1798587745.417229,
-    "ast_hash": "e5d445263b07cd15541a0efbbbf4a847",
+    "mtime": 1798734487.6948233,
+    "seen": 1798734705.2927096,
+    "ast_hash": "e6318a26365f267e0dfb1225766cd5fb",
     "semantic_hash": ""
   },
   ".agents/skill-packs/gamedev/gamedev-performance-optimization/references/profiling-and-budgets.md": {
@@ -8117,9 +8117,9 @@
     "semantic_hash": ""
   },
   ".agents/skill-packs/gamedev/gamedev-threejs-gameplay/references/physics-engine-selection.md": {
-    "mtime": 1796519905.720563,
-    "seen": 1798587745.417312,
-    "ast_hash": "599df7937e12b6bc12cf74a6188493af",
+    "mtime": 1798734569.4899926,
+    "seen": 1798734705.2967997,
+    "ast_hash": "56442710d8d0c8992b956221a6833328",
     "semantic_hash": ""
   },
   ".agents/skill-packs/gamedev/gamedev-threejs-gameplay/references/ui-patterns.md": {
@@ -8129,15 +8129,15 @@
     "semantic_hash": ""
   },
   ".agents/skill-packs/gamedev/gamedev-threejs-gltf-loading/SKILL.md": {
-    "mtime": 1796519905.7222226,
-    "seen": 1798587745.4173152,
-    "ast_hash": "255ca92ce8495555387ab5722bdbdf76",
+    "mtime": 1798734453.7636945,
+    "seen": 1798734705.296869,
+    "ast_hash": "fa8b0e2b7beba955b5c8aa2ed4e7a52e",
     "semantic_hash": ""
   },
   ".agents/skill-packs/gamedev/gamedev-threejs-gltf-loading/references/loaders-and-animation.md": {
-    "mtime": 1796519905.7222226,
-    "seen": 1798587745.4173167,
-    "ast_hash": "7bf03c88ddb0ff60dcab29b1464876ae",
+    "mtime": 1798734453.7952814,
+    "seen": 1798734705.2968705,
+    "ast_hash": "218498f4c6ff9501b0c176cc87b2a0f5",
     "semantic_hash": ""
   },
   ".agents/skill-packs/gamedev/gamedev-threejs-graphics/SKILL.md": {
@@ -8153,9 +8153,9 @@
     "semantic_hash": ""
   },
   ".agents/skill-packs/gamedev/gamedev-threejs-graphics/references/shader-cookbook.md": {
-    "mtime": 1798319621.1160054,
-    "seen": 1798587745.4173214,
-    "ast_hash": "59f2d54fc9b4ec02b3a3950cd8146205",
+    "mtime": 1798734569.4392335,
+    "seen": 1798734705.2970018,
+    "ast_hash": "ac4e19aa0981ea9ce4d53d03372ffbc4",
     "semantic_hash": ""
   },
   ".agents/skill-packs/gamedev/gamedev-threejs-graphics/references/technical-art.md": {
@@ -8237,9 +8237,9 @@
     "semantic_hash": ""
   },
   ".agents/skill-packs/gamedev/gamedev-unity-animation/references/blend-trees-and-ik.md": {
-    "mtime": 1796519905.7294843,
-    "seen": 1798587745.4173396,
-    "ast_hash": "fc3453337c4f97cdfdc80a0cfc91ce6c",
+    "mtime": 1798734523.988405,
+    "seen": 1798734705.2984378,
+    "ast_hash": "afc652c7d299279c3458d3ad1251ab54",
     "semantic_hash": ""
   },
   ".agents/skill-packs/gamedev/gamedev-unity-build-pipeline/SKILL.md": {
@@ -8279,9 +8279,9 @@
     "semantic_hash": ""
   },
   ".agents/skill-packs/gamedev/gamedev-unity-navmesh/SKILL.md": {
-    "mtime": 1796519905.7322457,
-    "seen": 1798587745.4173484,
-    "ast_hash": "1ce9ef9261a13861f22c3ba89da88f6a",
+    "mtime": 1798734569.5197723,
+    "seen": 1798734705.2992656,
+    "ast_hash": "2ef650fe5896a668a71054adc4b7d431",
     "semantic_hash": ""
   },
   ".agents/skill-packs/gamedev/gamedev-unity-physics/SKILL.md": {
@@ -8411,9 +8411,9 @@
     "semantic_hash": ""
   },
   ".agents/skills/gamedev-threejs/SKILL.md": {
-    "mtime": 1798319621.118065,
-    "seen": 1798587745.4264235,
-    "ast_hash": "8bb2afc886d26f44cdffeef3f3c51d38",
+    "mtime": 1798734569.456111,
+    "seen": 1798734705.3086,
+    "ast_hash": "40d3be453764019be4d3a23bf662d722",
     "semantic_hash": ""
   },
   ".agents/skill-packs/gamedev/gamedev-threejs-graphics/assets/scorecard-anchors/scene-1.jpg": {
@@ -8453,45 +8453,45 @@
     "semantic_hash": ""
   },
   "openbrain/factory_lines.py": {
-    "mtime": 1798588013.5545015,
-    "seen": 1798588389.0082302,
-    "ast_hash": "83a4f172c76ae6cc97391c435c5f0208",
+    "mtime": 1798596879.8049767,
+    "seen": 1798734705.237443,
+    "ast_hash": "50d7796c59b8774204c57c9b03d4053d",
     "semantic_hash": ""
   },
   "openbrain/github_tracker.py": {
-    "mtime": 1798587551.5966177,
-    "seen": 1798587745.3971376,
-    "ast_hash": "4b0b72fbcbdcac3d2c69b297ad1699ee",
+    "mtime": 1798596879.8054762,
+    "seen": 1798734705.237446,
+    "ast_hash": "2127afe20e08928cf070490f06879833",
     "semantic_hash": ""
   },
   "openbrain/outcomes.py": {
-    "mtime": 1798587392.1770332,
-    "seen": 1798587745.397355,
-    "ast_hash": "6ec4420def95f5dbc21ef3ef025d2fca",
+    "mtime": 1798596879.8064752,
+    "seen": 1798734705.2376306,
+    "ast_hash": "7ff6f97708bf68b94b6c5d3bdd1a7475",
     "semantic_hash": ""
   },
   "openbrain/worker_adapter.py": {
-    "mtime": 1798588013.691089,
-    "seen": 1798588389.008896,
-    "ast_hash": "de2eee72978d25e224f6b2bcba0a7b95",
+    "mtime": 1798596879.8074746,
+    "seen": 1798734705.2380514,
+    "ast_hash": "0e932419d6f964fdf7a8f71c98e67152",
     "semantic_hash": ""
   },
   "scripts/audit_context_bloat.py": {
-    "mtime": 1798587478.6381967,
-    "seen": 1798587745.3989115,
-    "ast_hash": "3eb02851a5bd24eb875fb0c16f72e26d",
+    "mtime": 1798596879.8079748,
+    "seen": 1798734705.2383473,
+    "ast_hash": "215749ab4838c8b6ce7ae6de73d5291b",
     "semantic_hash": ""
   },
   "scripts/intake_harness_hygiene.py": {
-    "mtime": 1798588013.0163617,
-    "seen": 1798588389.012512,
-    "ast_hash": "4be6742ecb87830110df9c75783ce76f",
+    "mtime": 1798596879.808975,
+    "seen": 1798734705.2394702,
+    "ast_hash": "bfae6abbaf6b3231d483d87bc99d1425",
     "semantic_hash": ""
   },
   "tests/test_software_factory.py": {
-    "mtime": 1798588096.4656281,
-    "seen": 1798588389.0216916,
-    "ast_hash": "e8ce2e206a953d1420204210f0e39708",
+    "mtime": 1798596879.8129745,
+    "seen": 1798734705.2520535,
+    "ast_hash": "4ae8a1b90b28113ce82bbcc2662ad0df",
     "semantic_hash": ""
   },
   ".agents/skill-packs/gamedev/gamedev-unity-rendering-lookdev/SKILL.md": {
@@ -8531,27 +8531,57 @@
     "semantic_hash": ""
   },
   ".seikoclaw/lines/harness-hygiene.yaml": {
-    "mtime": 1798588013.9537454,
-    "seen": 1798588389.1088657,
-    "ast_hash": "07f9ef39dfe498758b420db19ac8ddde",
+    "mtime": 1798596879.620955,
+    "seen": 1798734705.326631,
+    "ast_hash": "7ec43a8bcba58c15999938d8ffd1dd82",
     "semantic_hash": ""
   },
   "templates/factory-line.yaml": {
-    "mtime": 1798588014.0882354,
-    "seen": 1798588389.11525,
-    "ast_hash": "4acbd6722150146e60c3a714299e1a86",
+    "mtime": 1798596879.8114748,
+    "seen": 1798734705.3300467,
+    "ast_hash": "9fadfcdfeacba96f64a191f459e02daa",
     "semantic_hash": ""
   },
   "scripts/visual_diff_ruler.py": {
-    "mtime": 1798595886.9064548,
-    "seen": 1798596241.7008731,
-    "ast_hash": "04b96068b31485980e70219806def2bb",
+    "mtime": 1798596879.8099744,
+    "seen": 1798734705.2404044,
+    "ast_hash": "0fc2c56d2d685967270574b3206a0f78",
     "semantic_hash": ""
   },
   "tests/test_visual_diff_ruler.py": {
-    "mtime": 1798596082.066326,
-    "seen": 1798596241.7160206,
-    "ast_hash": "9bb561acbd211dcd5afce0c16ded0cf4",
+    "mtime": 1798596879.8134754,
+    "seen": 1798734705.2525153,
+    "ast_hash": "51aa0f02e73841d2c524fb722edc0b5a",
+    "semantic_hash": ""
+  },
+  "scripts/optimize_gltf_assets.py": {
+    "mtime": 1798734437.5291908,
+    "seen": 1798734705.2394736,
+    "ast_hash": "ca1234526ef3b7158c99ff60212273de",
+    "semantic_hash": ""
+  },
+  "scripts/prep_audio_assets.py": {
+    "mtime": 1798734437.5593417,
+    "seen": 1798734705.2396417,
+    "ast_hash": "3b722caeceeeb8c0b3c514cb059ad4f8",
+    "semantic_hash": ""
+  },
+  "tests/test_asset_pipeline_upgrades.py": {
+    "mtime": 1798734645.344694,
+    "seen": 1798734705.2493625,
+    "ast_hash": "d6b231a099019aad2373f0fcbf035d3f",
+    "semantic_hash": ""
+  },
+  ".agents/skill-packs/blender/bld-rigging/references/runtime-ik-and-spring-bones.md": {
+    "mtime": 1798734523.7001536,
+    "seen": 1798734705.2752008,
+    "ast_hash": "c047ef2dc75f47df572f3ea9f1ed5692",
+    "semantic_hash": ""
+  },
+  ".agents/skill-packs/gamedev/gamedev-audio-design/references/spatial-audio-and-occlusion.md": {
+    "mtime": 1798734437.592088,
+    "seen": 1798734705.283197,
+    "ast_hash": "e585221006e5f50bcc780e8e186e881d",
     "semantic_hash": ""
   }
 }

@@ -17,6 +17,7 @@ The **Unreal Engine Developer** skill provides autonomous, bi-directional contro
 | UCLASS/UPROPERTY, Gameplay Ability, C++ | [gamedev-unreal-cpp-gameplay](../../skill-packs/gamedev/gamedev-unreal-cpp-gameplay/SKILL.md) |
 | Enhanced Input, InputMappingContext, triggers | [gamedev-unreal-enhanced-input](../../skill-packs/gamedev/gamedev-unreal-enhanced-input/SKILL.md) |
 | Niagara systems, emitters, GPU particles | [gamedev-unreal-niagara](../../skill-packs/gamedev/gamedev-unreal-niagara/SKILL.md) |
+| Procedural plants, PCG biomes, ISM foliage, wind WPO, Nanite foliage | [gamedev-unreal-foliage](../../skill-packs/gamedev/gamedev-unreal-foliage/SKILL.md) |
 | UE5 PBR, Lumen, VSM shadows, SSS, water, fog, ACES | [gamedev-unreal-rendering-lookdev](../../skill-packs/gamedev/gamedev-unreal-rendering-lookdev/SKILL.md) |
 | Cooking, packaging, UAT, platform builds | [gamedev-unreal-packaging](../../skill-packs/gamedev/gamedev-unreal-packaging/SKILL.md) |
 
@@ -141,6 +142,13 @@ Connect mathematical models from [`game-systems-modeler`](file:///d:/DevWorkspac
 2. Generate Unreal `DataTable` JSON / CSV schemas matching `FCombatBalanceRow` or `FProgressionRow`.
 3. Import into Unreal DataTables or populate Blueprint default properties via `set_blueprint_property`.
 
+### Pipeline 4: Procedural Plant & Biome Pipeline (Blender → UE5 PCG / Instanced Foliage)
+Generate zero-plugin foliage in Blender and manage biome scatter procedurally in UE5 (full recipes in [gamedev-unreal-foliage](../../skill-packs/gamedev/gamedev-unreal-foliage/SKILL.md)):
+1. Author parametric species (`broadleaf_oak`, `conifer_fir`, `woodland_shrub`, `forest_fern`, `meadow_grass_clump`, etc.) via `.agents/skills/blender-developer/scripts/procedural_foliage.py` with `VC_Wind` vertex colors, radial canopy normals, `LOD0..LOD3`, trunk-only `UCX_`, and `<Asset>.plant.json`.
+2. Batch-import via Unreal Editor Python (`VertexColorImportOption = REPLACE`, `FBXNIM_IMPORT_NORMALS`, `import_mesh_lo_ds = True`) and auto-generate `FoliageType_InstancedStaticMesh` assets directly from `.plant.json`.
+3. Bind `M_Foliage_Master` (`MSM_TwoSidedFoliage` + `MPC_Wind` 3-tier WPO reading `VC_Wind.RGBA`).
+4. Populate levels using a 3-layer **UE5 PCG** graph (Canopy Trees → Understory Shrubs → Groundcover Ferns/Grass) with `Difference` exclusion masks for roads, buildings, and combat arenas.
+
 ---
 
 ## 4. Execution Rules & Best Practices
@@ -235,6 +243,10 @@ The following engineering rules address critical failure modes identified during
 - **Foot Grounding (No Ice-Skating):** Wire a **Control Rig** (`PBIK` Full-Body IK + per-foot `SphereTraceByChannel` + pelvis Z-drop + `FootLock` curve blending) in the Animation Blueprint so characters adapt cleanly to slopes and stairs.
 - **Secondary Motion:** Drive capes, hair, pouches, and tails with **`AnimDynamics`** or **`RigidBody`** AnimGraph nodes bound to the character Physics Asset instead of baking rigid keyframes (see `../../skill-packs/blender/bld-rigging/references/runtime-ik-and-spring-bones.md`).
 - **Chaos Destruction + Dynamic NavMesh:** Use `GeometryCollection` + `FieldSystem` strain/anchor fields with `NavigationMesh.RuntimeGeneration = Dynamic` so collapsed masonry recalculates AI paths automatically (see `../../skill-packs/blender/bld-physics-sim/references/destruction-pipeline.md`).
+
+### J. Foliage Performance, Trunk-Only Collision & VSM/WPO Discipline
+- **Rule:** Never leave foliage `WorldPositionOffsetDisableDistance` unbounded (`0`) under Virtual Shadow Maps (VSM), never auto-generate convex collision around tree canopies, and never re-import foliage FBX with `VertexColorImportOption = IGNORE` (wipes `VC_Wind`).
+- **Implementation:** Enforce `world_position_offset_disable_distance` (`1500–4500 cm`), enable `NaniteSettings.PreserveArea = true` when using Nanite foliage, disable `CastShadow` on dense meadow grass, and import trunk-only `UCX_` proxies. See [gamedev-unreal-foliage](../../skill-packs/gamedev/gamedev-unreal-foliage/SKILL.md).
 
 ---
 

@@ -262,14 +262,15 @@ import sys
 sys.path.append("d:/DevWorkspace/SeikoClaw-Harness/scripts")
 import validate_blender_asset
 
-# Run in-scene assertion on active scene meshes (pass rigged=True for characters/creatures)
+# Run in-scene assertion on active scene meshes (pass rigged=True for characters, foliage=True for trees/plants)
 report = validate_blender_asset.validate_active_scene(
     max_tris=15000,
     allow_unapplied_scale=False,
     ground_tolerance=0.005,
     check_manifold=True,
     no_ngons=False,
-    rigged=False,  # Set True for deforming characters: enforces >=85% quads, 0 n-gons, <=4 weights/vert, 0 unskinned verts
+    rigged=False,   # Set True for deforming characters: enforces >=85% quads, 0 n-gons, <=4 weights/vert, 0 unskinned verts
+    foliage=False,  # Set True for trees/plants: allows open alpha-card canopies while enforcing VC_Wind, UVs, grounding & trunk UCX
 )
 print(validate_blender_asset.json.dumps(report, indent=2))
 assert report["passed"], f"DCC Validation Failed: {report}"
@@ -329,7 +330,7 @@ References are downloaded to `captures/refs/<asset_name>/ref_01.jpg` along with 
        --view-name "face_090" --grid 10 --min-iou 0.90 \
        --out-dir "captures/ruler/hero"
    ```
-3. Evaluate against [art/BAR.md](../../art/BAR.md) and reference images across the 5 Visual Pillars:
+3. Evaluate against `art/BAR.md` and reference images across the 5 Visual Pillars:
    - *Silhouette & Proportions*: Head-to-handle ratios, lid curves, bevel widths.
    - *Material Values & Metallicity*: Roughness, specular highlights, color temperature.
    - *Readability & Key Features*: Described details (latches, runes, straps) clearly visible.
@@ -402,5 +403,6 @@ Use this self-contained checklist when building realistic or stylized scenes wit
 > - **Sec 14:** Procedural Organic **SDF Modeling** + exposed Geometry Nodes sockets (`interface.new_socket`).
 > - **Sec 15:** **Anti-Plastic PBR Weathering** (Bevel/Pointiness edge wear + AO grime + roughness noise); verify with `validate_blender_asset.py --check-pbr-variation`.
 > - **Sec 16:** Fast **AI Heavy Static Prop Decimate + Cycles Normal/AO Bake** for 200K+ neural meshes.
+> - **Sec 17:** **Procedural Plant & Foliage Generation** (`scripts/procedural_foliage.py` — Weber & Penn parametric branching across 10 species presets, crossed leaf cards, radial canopy normals, 4-channel `VC_Wind`, LOD0–LOD3 + impostor, trunk-only `UCX_`, and `.plant.json` Unreal manifest); verify with `validate_blender_asset.py --foliage`.
 
 

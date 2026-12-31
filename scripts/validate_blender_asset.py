@@ -159,6 +159,7 @@ def validate_bpy_mesh_object(
     min_quad_ratio: float = 0.85,
     max_influences: int = 4,
     check_pbr_variation: bool = False,
+    foliage: bool = False,
 ) -> ValidationResult:
     """Validates a single Blender MESH object inside bpy runtime."""
     res = ValidationResult(target_name=obj.name)
@@ -166,6 +167,19 @@ def validate_bpy_mesh_object(
     if obj.type != 'MESH':
         res.add_error(f"Object '{obj.name}' is of type '{obj.type}', expected 'MESH'")
         return res
+
+    # Detect open-card foliage meshes & trunk-only collision proxies when foliage=True
+    lower_name = obj.name.lower()
+    is_ucx_proxy = lower_name.startswith("ucx_")
+    is_foliage_mesh = foliage and (
+        any(tok in lower_name for tok in ("leaf", "leaves", "foliage", "canopy", "frond", "grass", "fern", "card", "impostor", "plant", "tree", "shrub", "bush"))
+        or any(
+            m is not None and any(tok in m.name.lower() for tok in ("leaf", "foliage", "canopy", "grass", "fern"))
+            for m in (obj.data.materials or [])
+        )
+    )
+    effective_check_manifold = False if (foliage and is_foliage_mesh and not is_ucx_proxy) else check_manifold
+    effective_check_winding = False if (foliage and is_foliage_mesh and not is_ucx_proxy) else check_winding
 
     # 1. Transform & Scale Verification
     scale = obj.scale
@@ -230,10 +244,10 @@ def validate_bpy_mesh_object(
     res.set_metric("loose_verts", len(loose_verts))
     res.set_metric("loose_edges", len(loose_edges))
 
-    if check_manifold and non_manifold_edges:
+    if effective_check_manifold and non_manifold_edges:
         res.add_error(f"Found {len(non_manifold_edges)} non-manifold edges. Mesh is not watertight.")
 
-    if check_manifold and non_manifold_verts:
+    if effective_check_manifold and non_manifold_verts:
         res.add_error(f"Found {len(non_manifold_verts)} non-manifold vertices.")
 
     if loose_verts:
@@ -287,7 +301,7 @@ def validate_bpy_mesh_object(
             )
 
     # Winding / signed volume check for closed meshes (catches inside-out inverted normals)
-    if check_winding and len(bm.faces) >= 4 and len(non_manifold_edges) == 0:
+    if effective_check_winding and len(bm.faces) >= 4 and len(non_manifold_edges) == 0:
         signed_vol = bm.calc_volume(signed=True)
         res.set_metric("signed_volume", round(signed_vol, 6))
         if signed_vol < -1e-7:
@@ -298,11 +312,24 @@ def validate_bpy_mesh_object(
 
     bm.free()
 
-    # 5. UV Mapping
+    # 5. UV Mapping & Foliage Wind Vertex Color Contract
     uv_layers = mesh.uv_layers
     res.set_metric("uv_layer_count", len(uv_layers))
     if not uv_layers or not uv_layers.active:
-        res.add_warning("No active UV map found on mesh.")
+        if not is_ucx_proxy:
+            res.add_warning("No active UV map found on mesh.")
+
+    if foliage and not is_ucx_proxy:
+        color_attrs = list(getattr(mesh, "color_attributes", []))
+        color_names = [attr.name for attr in color_attrs]
+        has_wind_vc = any(n.lower() in ("vc_wind", "wind", "color", "color_0") for n in color_names)
+        res.set_metric("color_attributes", color_names)
+        res.set_metric("has_wind_vertex_colors", has_wind_vc)
+        if not has_wind_vc:
+            res.add_warning(
+                f"Foliage mesh '{obj.name}' lacks a 'VC_Wind' vertex color attribute "
+                f"(R=trunk sway, G=branch phase, B=leaf flutter, A=canopy AO) required for zero-plugin wind shaders."
+            )
 
     # 6. Materials & Shaders
     materials = mesh.materials
@@ -413,6 +440,7 @@ def validate_active_scene(
     min_quad_ratio: float = 0.85,
     max_influences: int = 4,
     check_pbr_variation: bool = False,
+    foliage: bool = False,
 ) -> Dict[str, Any]:
     """Validates all MESH objects in the active Blender scene."""
     if not HAS_BPY:
@@ -428,6 +456,8 @@ def validate_active_scene(
     chirality_entries = []
 
     for obj in mesh_objects:
+        if foliage and obj.hide_viewport and "_LOD" in obj.name and not obj.name.endswith("_LOD0"):
+            continue
         obj_report = validate_bpy_mesh_object(
             obj=obj,
             max_tris=max_tris,
@@ -441,6 +471,7 @@ def validate_active_scene(
             min_quad_ratio=min_quad_ratio,
             max_influences=max_influences,
             check_pbr_variation=check_pbr_variation,
+            foliage=foliage,
         )
         if not obj_report.passed:
             all_passed = False
@@ -568,6 +599,7 @@ def validate_glb_file(
     rigged: bool = False,
     max_influences: int = 4,
     check_pbr_variation: bool = False,
+    foliage: bool = False,
 ) -> ValidationResult:
     """Validates a binary glTF (.glb) file against the glTF 2.0 specification."""
     res = ValidationResult(target_name=os.path.basename(filepath))
@@ -852,6 +884,25 @@ def validate_glb_file(
                                 f"out-of-bounds joint indices (>= {joint_count})."
                             )
 
+    if foliage:
+        has_wind_vc = False
+        has_uvs = False
+        for mesh in meshes:
+            for prim in mesh.get("primitives", []):
+                attrs = prim.get("attributes", {})
+                if any(k.startswith("COLOR_") or k.upper() in ("_VC_WIND", "VC_WIND") for k in attrs):
+                    has_wind_vc = True
+                if any(k.startswith("TEXCOORD_") for k in attrs):
+                    has_uvs = True
+        res.set_metric("has_wind_vertex_colors", has_wind_vc)
+        res.set_metric("has_uv_coordinates", has_uvs)
+        if not has_wind_vc:
+            res.add_warning(
+                "Foliage GLB lacks vertex color attributes (COLOR_0 / VC_Wind) for hierarchical wind shaders."
+            )
+        if not has_uvs:
+            res.add_error("Foliage GLB lacks TEXCOORD_0 UV coordinates required for leaf alpha cards.")
+
     return res
 
 
@@ -928,6 +979,11 @@ def main() -> int:
         help="Warn if non-glass/non-emissive PBR materials lack roughness/normal/AO variation maps (anti-plastic check)"
     )
     parser.add_argument(
+        "--foliage",
+        action="store_true",
+        help="Foliage-aware validation: allows open alpha-card leaf meshes while checking VC_Wind vertex colors, UVs, and grounding"
+    )
+    parser.add_argument(
         "--json",
         action="store_true",
         help="Force JSON output to stdout"
@@ -947,6 +1003,7 @@ def main() -> int:
                 rigged=args.rigged,
                 max_influences=args.max_influences,
                 check_pbr_variation=args.check_pbr_variation,
+                foliage=args.foliage,
             )
             print(report.to_json())
             return 0 if report.passed else 1
@@ -967,6 +1024,7 @@ def main() -> int:
             min_quad_ratio=args.min_quad_ratio,
             max_influences=args.max_influences,
             check_pbr_variation=args.check_pbr_variation,
+            foliage=args.foliage,
         )
         print(json.dumps(scene_report, indent=2))
         return 0 if scene_report["passed"] else 1
